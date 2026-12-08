@@ -1,0 +1,185 @@
+// 3D 감상실 데모 (형 2026-11-29): ?demo=1 이면 Roon·서버 없이 브라우저 안에서 무료 음원(CC0)을 재생.
+// 감상실 코드는 그대로 두고, 감상실이 묻는 주소(/rl/now, /rl/control, /api/play …)에 이 파일이 대신 답함.
+// 음원: The Open Goldberg Variations — Kimiko Ishizaka, CC0 1.0 (https://archive.org/details/OpenGoldbergVariations)
+const Q = new URLSearchParams(location.search);
+{ /* 데모 앨범 목록은 언제나 (형 2026-12-04: Roon·Local로 올린 뒤 Demo 칸이 비던 것) — 가로채기는 ?demo=1 일 때만 */
+  const D = '/demo/audio/';
+  const T = (dir, list) => list.map(([title, secs, n], i) => ({ title, secs, src: D + dir + String(n || i + 1).padStart(2, '0') + '.mp3' })); // n = 파일 번호 (중간 곡을 빼도 파일은 그대로)
+  const ALBUMS = [ // 장르별 무료 음반 (형 2026-11-29) — 모두 Internet Archive, 권리는 lic에
+    /* 형 2026-12-03: 샘플러(전체 잇기) 없앰 — 한 작품(3~4곡) = 독립 앨범 한 장, 악장은 모두 */
+    { id: 'demo-grieg', genre: 'Orchestral', title: 'Grieg: Peer Gynt Suite No.1', artist: 'Czech National Symphony Orchestra', cover: D + 'grieg1/cover.jpg?v=2', year: 2012, lic: 'Public Domain', src: 'https://archive.org/details/MusopenCollectionAsFlac', art: 'Cover: illustration by Ari (ChatGPT)',
+      tracks: T('grieg1/', [['I. Morning Mood', 229], ['II. Åse’s Death', 274], ['III. Anitra’s Dance', 240], ['IV. In the Hall of the Mountain King', 154]]) },
+    { id: 'demo-dvorak12', genre: 'Strings', title: 'Dvořák: String Quartet No.12 “American”', artist: 'Musopen String Quartet', cover: D + 'dvorak12/cover.jpg?v=2', year: 2012, lic: 'Public Domain', src: 'https://archive.org/details/MusopenCollectionAsFlac', art: 'Cover: illustration by Ari (ChatGPT)',
+      tracks: T('dvorak12/', [['I. Allegro ma non troppo', 476], ['II. Lento', 472], ['III. Molto vivace', 250], ['IV. Finale. Vivace ma non troppo', 352]]) },
+    { id: 'demo-mozart40', genre: 'Orchestral', title: 'Mozart: Symphony No.40 in G minor, K.550', artist: 'Czech National Symphony Orchestra', cover: D + 'mozart40/cover.jpg?v=2', year: 2012, lic: 'Public Domain', src: 'https://archive.org/details/MusopenCollectionAsFlac', art: 'Cover: illustration by Ari (ChatGPT)',
+      tracks: T('mozart40/', [['I. Molto allegro', 359], ['II. Andante', 456], ['III. Menuetto. Allegretto', 273], ['IV. Allegro assai', 285]]) },
+    { id: 'demo-italian', genre: 'Orchestral', title: 'Mendelssohn: Symphony No.4 “Italian”', artist: 'Czech National Symphony Orchestra', cover: D + 'italian/cover.jpg?v=2', year: 2012, lic: 'Public Domain', src: 'https://archive.org/details/MusopenCollectionAsFlac', art: 'Cover: illustration by Ari (ChatGPT)',
+      tracks: T('italian/', [['I. Allegro vivace', 463], ['II. Andante con moto', 348], ['III. Con moto moderato', 426], ['IV. Saltarello. Presto', 368]]) },
+    { id: 'demo-goldberg', genre: 'Classical', title: 'Bach: Goldberg Variations, BWV 988', artist: 'Kimiko Ishizaka, piano', cover: D + 'cover-full.jpg', year: 2012, lic: 'CC0', src: 'https://archive.org/details/OpenGoldbergVariations',
+      tracks: T('', [['Aria', 299], ['Variatio 1', 115], ['Variatio 2', 123], ['Variatio 3 · Canone all’Unisono', 116]]) },
+    { id: 'demo-artfugue', genre: 'Classical', title: 'Bach: The Art of the Fugue, BWV 1080', artist: 'Kimiko Ishizaka, piano', cover: D + 'artfugue/cover.jpg', year: 2017, lic: 'CC0', src: 'https://archive.org/details/pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080',
+      tracks: T('artfugue/', [['Contrapunctus 1', 185], ['Contrapunctus 2', 156], ['Contrapunctus 3', 157], ['Contrapunctus 4', 283]]) },
+    { id: 'demo-wtc1', genre: 'Classical', title: 'Bach: The Well-Tempered Clavier, Book 1', artist: 'Kimiko Ishizaka, piano', cover: D + 'wtc1/cover.jpg', year: 2015, lic: 'Public Domain', src: 'https://archive.org/details/bach-well-tempered-clavier-book-1',
+      tracks: T('wtc1/', [['Prelude No.1 in C major, BWV 846', 163], ['Fugue No.1 in C major, BWV 846', 116], ['Prelude No.2 in C minor, BWV 847', 107], ['Fugue No.2 in C minor, BWV 847', 116]]) },
+    { id: 'demo-chopin', genre: 'Classical', title: 'Chopin: La Passion', artist: 'Mugur G. Anghelache, piano', cover: D + 'chopin/cover.jpg', year: 2017, lic: 'CC BY 4.0', src: 'https://archive.org/details/pandacd-796-chopin-la-passion',
+      tracks: T('chopin/', [['Nocturne in B-flat minor, Op.9 No.1', 347], ['Prelude in D-flat major, Op.28 No.15', 416], ['Nocturne in E-flat major, Op.9 No.2', 282], ['Waltz in C-sharp minor, Op.64 No.2', 266]]) },
+    { id: 'demo-satie', genre: 'Classical', title: 'Satie: Je te veux', artist: 'Mugur G. Anghelache, piano', cover: D + 'satie/cover.jpg', year: 2018, lic: 'CC BY 4.0', src: 'https://archive.org/details/pandacd-797-erik-satie-je-te-veux',
+      tracks: T('satie/', [['Je te veux', 327], ['Gymnopédie No.1', 222], ['Gymnopédie No.2', 168], ['Gymnopédie No.3', 160]]) },
+    { id: 'demo-jazz', genre: 'Jazz', title: 'Teh Jazzes', artist: 'Kevin MacLeod', cover: D + 'jazz2/cover.jpg', year: 2017, lic: 'CC BY 4.0', src: 'https://archive.org/details/KevinMacLeod_2019-04_Discography',
+      photo: { by: 'William P. Gottlieb, 52nd Street 1948 (Library of Congress, Public Domain)', src: 'https://commons.wikimedia.org/wiki/File:52nd_Street,_New_York,_by_Gottlieb,_1948.jpg' }, /* 표지 = 퍼블릭 도메인 사진 (정식 표지가 없는 음반) */
+      tracks: T('jazz2/', [['Backbay Lounge', 267], ['Bossa Antigua', 283], ['Apero Hour', 283]]) },
+    { id: 'demo-folk', genre: 'Acoustic', title: 'To Anywhere', artist: 'Zak Whitefield', cover: D + 'folk/cover.jpg', year: 2014, lic: 'Public Domain', src: 'https://archive.org/details/Hfr040-ZakWhitefield-ToAnywhere..',
+      tracks: T('folk/', [['Companion', 205], ['Lullaby', 194], ['Paradise', 188, 4], ['Street Dreamers', 184, 5]]) },
+    { id: 'demo-latin', genre: 'Latin', title: 'Roles y Oficios', artist: 'Orquesta de Perros', cover: D + 'latin/cover.jpg', year: '', lic: 'CC BY 3.0', src: 'https://archive.org/details/OrquestaDePerros-RolesYOficios',
+      tracks: T('latin/', [['Los Polacos', 230], ['Las inéditas ventajas del puerta', 198], ['Fotocopias', 130]]) },
+    /* 형 2026-12-03: 표지 있는 무료 음반 여섯 장 (1·3·4·5·9·10번) */
+    { id: 'demo-endofline', genre: 'Jazz', title: 'End of Line', artist: 'Quantum Jazz', cover: D + 'endofline/cover.jpg', year: 2011, lic: 'CC BY-SA 3.0', src: 'https://archive.org/details/End_of_Line-11636',
+      tracks: T('endofline/', [['If I Can’t Dance It’s Not My Revolution', 484], ['Jingle Jazz', 485], ['All About The Sun', 346], ['Passing Fields', 453]]) },
+    { id: 'demo-stars', genre: 'Acoustic', title: 'Addressed to the Stars', artist: 'Josh Woodward', cover: D + 'stars/cover.jpg', year: 2016, lic: 'CC BY 4.0', src: 'https://archive.org/details/pandacd-706-addressed-to-the-stars',
+      tracks: T('stars/', [['Release', 231], ['Knock', 174], ['After the Flames', 194], ['My Favorite Regret', 267]]) },
+    { id: 'demo-golley', genre: 'Acoustic', title: 'Weaving the Pieces', artist: 'Sarah Golley', cover: D + 'golley/cover.jpg', year: 2016, lic: 'CC BY 3.0', src: 'https://archive.org/details/pandacd-4879-weaving-the-pieces',
+      tracks: T('golley/', [['Structures of Us', 397], ['Have You None?', 116], ['Venom', 363], ['Autumn Aspirations', 326]]) },
+    { id: 'demo-pianopaint', genre: 'Piano Solo', title: 'Piano Paintings', artist: 'Lena Selyanina, piano', cover: D + 'pianopaint/cover.jpg', year: 2009, lic: 'CC BY 3.0', src: 'https://archive.org/details/mt022',
+      tracks: T('pianopaint/', [['Footsteps', 375], ['Spring', 452], ['Spirit of St. Louis', 198], ['An Empty Stage', 173]]) },
+    { id: 'demo-sele', genre: 'Instrumental', title: 'Sele', artist: 'Jahzzar', cover: D + 'sele/cover.jpg', year: 2013, lic: 'CC BY-SA 3.0', src: 'https://archive.org/details/Jahzzar_Sele',
+      tracks: T('sele/', [['Eve', 158], ['Family Tree', 157], ['Snowman', 141], ['Good Night', 84]]) },
+  ];
+  /* 장르별 묶음 (형 2026-12-03): 클래식 → 재즈 → … 순서, 묶음 안은 제목순(클래식은 작곡가 A→Z). 새 장르는 GROUPS에 추가, 없으면 맨 뒤 */
+  const GROUPS = ['Classical', 'Jazz', 'Acoustic', 'Latin', 'Instrumental'];
+  const groupOf = (g) => (['Strings', 'Orchestral', 'Piano'].includes(g) ? 'Classical' : g === 'Piano Solo' ? 'Instrumental' : g);
+  const gi = (x) => { const n = GROUPS.indexOf(groupOf(x.genre)); return n < 0 ? GROUPS.length : n; };
+  ALBUMS.sort((a, b) => gi(a) - gi(b) || a.title.localeCompare(b.title, 'en'));
+  window.__demoAlbums = ALBUMS.map((x) => ({ id: x.id, title: x.title, artist: x.artist, cover: x.cover, genre: x.genre, group: groupOf(x.genre), n: x.tracks.length }));   /* 앨범 목록 판에서 씀 (형 2026-12-02) */
+  if (Q.get('demo') === '1') {
+  let PICK = null; try { PICK = ALBUMS.find((x) => x.id === localStorage.getItem('apDemoAlbum')) || null; } catch (e) {}   /* 목록에서 고른 앨범 (처음엔 첫 장) */
+  PICK = PICK || ALBUMS[0]; window.__demoCur = PICK.id; window.__demoArtist = PICK.artist;
+  /* 아이폰 윗줄용 작곡가 풀네임 + 작품 (형 2026-12-03). 앨범 제목이 작품이 아닌 두 장(쇼팽·사티)은 작곡가만 */
+  const FULL = { Bach: 'Johann Sebastian Bach', Chopin: 'Frédéric Chopin', 'Dvořák': 'Antonín Dvořák', Grieg: 'Edvard Grieg', Mendelssohn: 'Felix Mendelssohn', Mozart: 'Wolfgang Amadeus Mozart', Satie: 'Erik Satie' };
+  const hdr = () => { const m = PICK.title.match(/^([^:]+): (.+)$/), f = m && FULL[m[1]]; window.__demoWork = f ? f + (['demo-chopin', 'demo-satie'].includes(PICK.id) ? '' : ': ' + m[2]) : ''; window.__demoComposer = f || ''; window.__demoPiece = f && !['demo-chopin', 'demo-satie'].includes(PICK.id) ? m[2] : ''; /* 아이폰 세로 세 줄용: 작곡가 / 작품 (형 2026-12-06) */ }; hdr();
+  let A = { id: 'demo', title: PICK.title, artist: PICK.artist, year: PICK.year || '', format: 'MP3 · ' + PICK.lic, tracks: PICK.tracks.map((t) => ({ ...t, cover: PICK.cover })) };
+  A.cover = A.tracks[0].cover; const coverReady = Promise.resolve(); // 표지는 곡마다 자기 음반 것 (형 2026-11-29: 하나씩 자기 순서 오면)
+  const au = new Audio(); au.preload = 'auto';
+  let idx = 0, stopped = true, want = false, vol = 60; /* want: 형이 틀어 달라고 한 상태 — 이게 아니면 저절로 소리 내지 않음 (형 2026-11-30: 아무것도 안 했는데 2번 곡이 나옴) */ au.volume = vol / 100;
+  let shown = '', seekNo = 0; const load = (i) => { seekNo++; /* 새로 걸면 기다리던 예전 위치 이동은 버림 */ idx = Math.max(0, Math.min(A.tracks.length - 1, i | 0)); au.src = A.tracks[idx].src; const cv = A.tracks[idx].cover; if (cv && cv !== shown && window.alSetCover) { shown = cv; window.alSetCover(cv); } };
+  const atFrac = (f) => { const my = ++seekNo, go = () => { if (my !== seekNo) return; au.currentTime = (au.duration || A.tracks[idx].secs) * f; }; if (au.readyState >= 1) go(); else au.addEventListener('loadedmetadata', go, { once: true }); };
+  // 소리 빛 (형 2026-11-30: 샘플이니 보여 주기 — 곡목 아래, 출처 줄 바로 위). 실제 소리를 나눠 낮은음→높은음 = 왼쪽→오른쪽
+  let ac = null, an = null, fd = null;
+  const TOUCH = Q.get('phone') === '1' || matchMedia('(pointer: coarse)').matches; /* 휴대폰: 소리 빛 장치 안 씀 — 아이폰에서 잠기면 소리가 통째로 안 남 (형 2026-11-30) */
+  const glowOn = () => { if (TOUCH) return; if (ac) { if (ac.state === 'suspended') ac.resume(); return; } try { ac = new (window.AudioContext || window.webkitAudioContext)(); const src = ac.createMediaElementSource(au); an = ac.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.8; src.connect(an); an.connect(ac.destination); fd = new Uint8Array(an.frequencyBinCount); const sp = ac.createChannelSplitter(2); src.connect(sp); const aL = ac.createAnalyser(), aR = ac.createAnalyser(); aL.fftSize = aR.fftSize = 1024; sp.connect(aL, 0); sp.connect(aR, 1); const bL = new Float32Array(1024), bR = new Float32Array(1024); /* 레벨 미터용 왼·오른쪽 소리 크기 (형 2026-12-01) — 실제 나오는 소리를 잼 */
+      const rms = (an2, b) => { an2.getFloatTimeDomainData(b); let q = 0; for (let i = 0; i < b.length; i++) q += b[i] * b[i]; return Math.sqrt(q / b.length); }; window.__demoLevel = () => (au.paused ? null : [rms(aL, bL), rms(aR, bR)]); } catch (e) { ac = null; } };
+  /* 아이폰 레벨 미터 (형 2026-12-04: CD 2 바늘 안 움직임): 소리 길은 건드리지 않고, 미리 재어 둔 그 곡의 크기(.lv, 50ms마다 왼·오른쪽)를 지금 재생 위치로 읽음 */
+  if (TOUCH) { const LV = {}; window.__demoLevel = () => { if (au.paused) return null; const u = A.tracks[idx].src.replace(/\.mp3$/, '.lv'); if (LV[u] === undefined) { LV[u] = null; fetch(u).then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => { if (b) LV[u] = new Uint8Array(b); }).catch(() => {}); } const d = LV[u], i = Math.floor(au.currentTime * 20) * 2; if (!d || i + 1 >= d.length) return null; const g = (q) => (q ? Math.pow(10, (q / 4 - 63.75) / 20) * au.volume : 0); return [g(d[i]), g(d[i + 1])]; }; }
+  /* 아이폰 (형 2026-12-02: LP 바늘을 끌어 놓으면 무음) — 끌기는 '누름'으로 안 쳐서 소리가 막힘. 처음 톡 누르는 순간 소리 길을 열어 두고, 막혔으면 다음 톡에 바로 이어서 재생 */
+  let unlocked = false, pending = false, tip = null;
+  const showTip = (on) => { if (!TOUCH) return; /* 안내는 소리가 실제로 막혔을 때만 (2026-12-02 시뮬레이터: 처음 한 번만 띄우니 두 번째 방문부터 바늘을 내려도 무음에 안내도 없었음). 한 번 톡 누르면 그 방문 동안은 다시 안 막힘, 4초 뒤 사라짐 */ if (on && !tip) { tip = document.createElement('div'); tip.textContent = 'Tap once for sound'; tip.style.cssText = 'position:fixed;left:50%;top:45%;transform:translateX(-50%);z-index:40;padding:10px 16px;border-radius:14px;background:rgba(20,20,22,.8);color:#fff;font-size:13px;pointer-events:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)'; document.body.appendChild(tip); } if (!on && tip) { tip.remove(); tip = null; } };
+  const onTap = () => { if (tip) showTip(false); /* 톡 누르면 안내는 무조건 사라짐 (형 2026-12-02: 안 사라짐) */ if (pending) { pending = false; play(); return; } if (unlocked || !au.paused) return; unlocked = true; const m = au.muted; au.muted = true; const p = au.play(); if (p && p.then) p.then(() => { if (!want) au.pause(); au.muted = m; }).catch(() => { unlocked = false; au.muted = m; }); };
+  if (TOUCH) { for (const t of ['touchend', 'pointerup', 'click']) addEventListener(t, onTap, true); }
+  const play = () => { stopped = false; want = true; au.muted = false; glowOn(); try { hushRoon(); } catch (e) {} /* 이어 듣기·다음 곡에서도 Roon은 멈춤 — 하나 틀면 다른 건 꺼짐 (형 2026-12-07) */ const p = au.play(); if (p && p.catch) p.then(() => { pending = false; showTip(false); }).catch(() => { if (TOUCH && want) { pending = true; showTip(true); clearTimeout(window.__tipT); window.__tipT = setTimeout(() => showTip(false), 4000); } }); }; /* 다시 막혀도 안내는 4초 뒤 사라짐 */
+  load(0);
+  au.addEventListener('ended', () => { if (!want) { au.muted = false; load(0); return; } if (idx < A.tracks.length - 1) { load(idx + 1); play(); } else if (localStorage.getItem('apAfter') !== 'stop') nextAlbum(); else { stopped = true; load(0); } });
+  /* 앨범이 끝나면 다음 데모 앨범 (형 2026-12-08 '앨범 끝나면 이어서') — 설정 '앨범이 끝나면: 멈춤'이면 예전처럼 멈춤 */
+  const nextAlbum = () => { PICK = ALBUMS[(ALBUMS.indexOf(PICK) + 1) % ALBUMS.length]; try { localStorage.setItem('apDemoAlbum', PICK.id); } catch (e) {} window.__demoCur = PICK.id; window.__demoArtist = PICK.artist; hdr();
+    A = { id: 'demo', title: PICK.title, artist: PICK.artist, year: PICK.year || '', format: 'MP3 · ' + PICK.lic, tracks: PICK.tracks.map((t) => ({ ...t, cover: PICK.cover })) }; A.cover = A.tracks[0].cover; shown = A.cover; load(0); play(); };
+  const state = () => (stopped ? 'stopped' : au.paused ? 'paused' : 'playing');
+  const SR = {}; /* 곡 표본율 → 포맷 표시 '16/44.1 MP3' (형 2026-12-06: 비트/해상도 형식) — 파일 앞부분만 읽어 MP3 머리에서 꺼냄 */
+  const kz = (hz) => String(+(hz / 1000).toFixed(1));
+  const rateOf = (u) => { if (SR[u] !== undefined) return SR[u]; SR[u] = 0;
+    const get = (a) => real(u, { headers: { Range: 'bytes=' + a + '-' + (a + 4095) } }).then((r) => r.arrayBuffer().then((b) => ({ b: new Uint8Array(b), o: r.status === 206 ? a : 0 })));
+    get(0).then((x) => { const b = x.b; if (b[0] === 73 && b[1] === 68 && b[2] === 51) { const o = 10 + ((b[6] & 127) << 21 | (b[7] & 127) << 14 | (b[8] & 127) << 7 | (b[9] & 127)); return x.o === 0 && b.length > o + 4 ? { b: b.subarray(o), o: 0 } : get(o).then((y) => (y.o ? y : { b: y.b.subarray(o), o: 0 })); } return x; })
+      .then((x) => { const b = x.b; for (let i = 0; i < b.length - 3; i++) if (b[i] === 255 && (b[i + 1] & 224) === 224) { const v = (b[i + 1] >> 3) & 3, l = (b[i + 1] >> 1) & 3, s = (b[i + 2] >> 2) & 3, br = b[i + 2] >> 4; if (v !== 1 && l && s !== 3 && br && br !== 15) { SR[u] = [44100, 48000, 32000][s] / (v === 3 ? 1 : v === 2 ? 2 : 4); return; } } }).catch(() => {});
+    return 0; };
+  const fmtOf = () => { const r = rateOf(A.tracks[idx].src); return r ? '16/' + kz(r) + ' MP3' : 'MP3'; };
+  const now = () => ({ ok: true, zone: 'demo', selected: 'demo', state: state(), line1: A.tracks[idx].title, line2: A.artist, line3: A.title, format: fmtOf(),
+    seek: au.currentTime || 0, length: au.duration || A.tracks[idx].secs, volume: { type: 'number', value: vol, min: 0, max: 100, muted: false },
+    can: { prev: true, next: true, pause: true, play: true } });
+  const J = (o) => Promise.resolve(new Response(JSON.stringify(o), { headers: { 'Content-Type': 'application/json' } }));
+  const real = window.fetch.bind(window); window.apRealFetch = real; /* 데모 중에도 진짜 Roon 상태를 볼 수 있게 (형 2026-12-05) */
+  /* 데모 곡도 DAC로 (형 2026-12-06): 출력이 'DAC · Roon'이고 재생할 곳이 이 컴퓨터 출력(Mac · …)이면 Analog Play Connect의 재생기로 보냄.
+     Roon 존이면 Roon은 데모 파일을 못 트니 이 기기에서 재생하고 그 순간 한 줄 알림 */
+  let ext = '', extAt = 0;   /* 지금 Connect로 트는 중이면 그 주소 */
+  const say = (txt) => { let d = document.getElementById('dnote2'); if (!d) { d = document.createElement('div'); d.id = 'dnote2'; d.style.cssText = 'position:fixed;left:50%;top:45%;transform:translateX(-50%);z-index:40;max-width:86vw;text-align:center;padding:10px 16px;border-radius:14px;background:rgba(20,20,22,.8);color:#fff;font-size:13px;pointer-events:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)'; document.body.appendChild(d); }
+    d.textContent = txt; d.style.display = ''; clearTimeout(say.t); say.t = setTimeout(() => { d.style.display = 'none'; }, 4500); };
+  const route = async () => { if (window.apHome) return ''; let out = ''; try { out = localStorage.getItem('apOut'); } catch (e) {} if (out !== 'roon') return '';
+    const c = window.apConnBase() || await window.apConnFind(); const s = c ? await real(c + '/status', { cache: 'no-store' }).then((r) => r.json()).catch(() => null) : null;
+    if (!s) { say('Analog Play Connect not found. Playing on this device.'); return ''; }
+    if (/^(Mac|PC|Computer) · /.test(String(('saved' in s ? s.saved : s.zone) || ''))) return c;
+    say('Demo albums can’t play through Roon. Playing on this device.'); return ''; };
+  const goExt = (c, i, f) => real(c + '/api/demoplay', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: PICK.id, title: A.title, artist: A.artist, index: i, fraction: f || 0,
+    tracks: A.tracks.map((t) => ({ path: t.src.replace(D, ''), title: t.title, secs: t.secs })) }) }).then((r) => r.ok).catch(() => false);
+  const hushRoon = async () => { /* 데모를 이 기기에서 틀면 Roon에서 나오던 음악은 멈춤 — 두 군데 소리가 섞이던 것 (형 2026-12-05) */
+    try { const c = window.apHome ? location.origin + '/rl' : (window.apConnBase() || await window.apConnFind()); if (!c) return;
+      const n = await real(c + '/now', { cache: 'no-store' }).then((r) => r.json());
+      if (n && n.ok !== false && n.state === 'playing' && !/^demo:/.test(String(n.albumId || '')) && n.zone && n.zone !== 'demo') await real(c + '/control', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'pause', zone: n.zone }) });
+    } catch (e) {} };
+  const start = async (i, f) => { try { localStorage.setItem('apLast', 'demo'); } catch (e) {} /* 마지막으로 튼 것 = 데모 (다시 열 때 기준) */ const c = await route(); if (c && await goExt(c, i, f)) { ext = c; extAt = Date.now(); want = false; au.pause(); stopped = true; return; }
+    ext = ''; hushRoon(); load(i); if ((f || 0) > 0.01) atFrac(f); play(); };
+  const extNow = () => real(ext + '/now', { cache: 'no-store' }).then((r) => r.json()).then((n) => { if (n && n.albumId === 'demo:' + PICK.id && (n.state !== 'stopped' || Date.now() - extAt < 4000)) return J({ ...n, line2: A.artist, line3: A.title });
+    if (Date.now() - extAt > 4000) ext = ''; return J(now()); }).catch(() => J(now()));
+  window.fetch = (u, opt = {}) => {
+    let p = ''; try { p = new URL(String(u), location.href).pathname; } catch (e) {}
+    let b = {}; try { b = opt.body ? JSON.parse(opt.body) : {}; } catch (e) {}
+    if (p.startsWith('/api/album/demo')) return coverReady.then(() => J(A));
+    if (p === '/api/albums' && /[?&]local=1/.test(String(u))) return real(u, opt);   /* 앨범 판 Local 칸: 진짜 목록 (형 2026-12-04) */
+    if (p === '/api/albums') return coverReady.then(() => J({ albums: [A] }));
+    if (p === '/rl/now') return ext ? extNow() : J(now());
+    if (ext && (p === '/rl/control' || p === '/rl/seek' || p === '/rl/volume')) return real(ext + p.slice(3), opt);   /* Connect로 트는 중: 단추도 그쪽으로 */
+    if (p === '/rl/tracks') return J({ ok: true, album: A.title, artist: A.artist, tracks: A.tracks.map((t) => ({ title: t.title })) });
+    if (p === '/rl/control') {
+      const a = b.action;
+      if (a === 'pause') { au.pause(); want = false; }
+      else if (a === 'play') play();
+      else if (a === 'playpause') { if (au.paused) play(); else { au.pause(); want = false; } }
+      else if (a === 'stop') { au.pause(); stopped = true; want = false; }
+      else if (a === 'next') { load(idx + 1); play(); }
+      else if (a === 'previous') { load(idx - 1); play(); }
+      return J({ ok: true });
+    }
+    if (p === '/rl/seek') { const f = b.fraction || 0; if (f < 0.004) load(idx); else atFrac(f); /* 처음부터 = 곡을 새로 걸기: 위치 이동에 기대면 듣던 자리에서 나올 수 있음 (형 2026-12-04: LP 재생은 무조건 처음부터) */ return J({ ok: true }); }
+    if (p === '/rl/volume') { vol = Math.max(0, Math.min(100, Number(b.value) || 0)); au.volume = vol / 100; return J({ ok: true }); }
+    if (p === '/api/play' || p === '/rl/tracks/play') return start(b.index || 0, b.fraction || 0).then(() => J({ ok: true }));
+    if (p.startsWith('/rl/library/') || p === '/rl/search' || p === '/rl/play' || p === '/rl/status' || p === '/rl/zone') { if (window.apHome) return real(u, opt); /* 공개 주소: Analog Play Connect로 (형 2026-12-05) */
+      const q = String(u).includes('?') ? String(u).slice(String(u).indexOf('?')) : ''; return (async () => { const c = window.apConnBase() || await window.apConnFind(); if (!c) throw new Error('no connect'); return real(c + p.slice(3) + q, opt); })(); }   /* 앨범 판의 Roon 칸 (형 2026-12-04): 진짜 Roon으로 — 집 연결이 없으면 실패해서 안내만 나옴 */
+    if (p.startsWith('/rl/')) return J({ ok: false });
+    return real(u, opt);
+  };
+  document.documentElement.classList.add('demo');
+  addEventListener('DOMContentLoaded', () => { // 아이폰 사파리: 홈 화면에 추가하면 전체 화면 — 처음 한 번만 한 줄
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent); let seen = false; try { seen = !!localStorage.getItem('alA2HS'); } catch (e) {}
+    if (!ios || navigator.standalone || seen) return;
+    const d = document.createElement('div'); d.className = 'a2hs'; d.innerHTML = '<span>Share → Add to Home Screen for full screen</span><button aria-label="Close">×</button>'; document.body.appendChild(d);
+    d.querySelector('button').addEventListener('click', () => { d.remove(); try { localStorage.setItem('alA2HS', '1'); } catch (e) {} });
+  });
+  addEventListener('DOMContentLoaded', () => {
+    const cv = document.createElement('canvas'); cv.className = 'glow'; (document.querySelector('.info .np') || document.body).appendChild(cv); /* NOW PLAYING 위 선 = 소리 빛의 바닥 선 (형 2026-12-03) */ const g = cv.getContext('2d');
+    const COL = [[255, 80, 190], [190, 90, 255], [40, 170, 255], [80, 220, 255], [255, 255, 255], [150, 230, 200], [120, 120, 255], [200, 110, 255]]; // 분홍 → 보라 → 파랑 → 하늘 → 흰빛 → 민트 → 남보라
+    const N = COL.length, lv = new Float32Array(N);
+    const edges = Array.from({ length: N + 1 }, (_, i) => Math.round(40 * Math.pow(16000 / 40, i / N))); // 40Hz~16kHz를 귀에 맞게 고르게
+    const frame = () => {
+      const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+      if (w && (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr))) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+      const RA = window.__radio, A2 = RA && RA.on && RA.an ? RA.an : an && !au.paused ? an : null, live = !!A2; if (live) { if (!fd || fd.length !== A2.frequencyBinCount) fd = new Uint8Array(A2.frequencyBinCount); A2.getByteFrequencyData(fd); } /* 라디오를 켜면 라디오 소리로 (형 2026-11-30) */
+      const hz = A2 ? A2.context.sampleRate / A2.fftSize : 1;
+      for (let i = 0; i < N; i++) {
+        let v = 0;
+        if (live) { const a = Math.max(1, Math.floor(edges[i] / hz)), b = Math.max(a + 1, Math.floor(edges[i + 1] / hz)); let m = 0; for (let k = a; k < b && k < fd.length; k++) m = Math.max(m, fd[k]); v = Math.pow(m / 255, 1.6); }
+        lv[i] += (v - lv[i]) * (v > lv[i] ? 0.35 : 0.08);
+      }
+      const W = cv.width, H = cv.height, base = H - 2 * dpr; g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < N; i++) {
+        const x = W * (0.1 + 0.8 * (i + 0.5) / N), r = W / N * 1.15, ht = (0.06 + 0.94 * lv[i]) * (base - 2), [R, G, B] = COL[i];
+        g.save(); g.translate(x, base); g.scale(1, ht / r);
+        const gr = g.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, `rgba(${R},${G},${B},${0.55 + 0.4 * lv[i]})`); gr.addColorStop(0.5, `rgba(${R},${G},${B},${0.18 + 0.2 * lv[i]})`); gr.addColorStop(1, `rgba(${R},${G},${B},0)`);
+        g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, Math.PI, 2 * Math.PI); g.fill(); g.restore();
+      }
+      const ln = g.createLinearGradient(0, 0, W, 0); for (let i = 0; i < N; i++) { const [R, G, B] = COL[i], a = 0.6 + 0.4 * lv[i]; ln.addColorStop((i + 0.5) / N, `rgba(${Math.min(255, R + 60 * a)},${Math.min(255, G + 60 * a)},${Math.min(255, B + 60 * a)},${a})`); }
+      
+      g.fillStyle = ln; g.fillRect(0, base - 1 * dpr, W, 2 * dpr); g.globalCompositeOperation = 'source-over';
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
+  addEventListener('DOMContentLoaded', () => { // 출처: 다섯 음반 모두 (CC BY는 표기가 조건)
+    const c = document.querySelector('.credit'); if (c) { c.innerHTML = '<span class="cpy">© 2026 Analog Play. All rights reserved.</span> · <a href="/demo/credits.html" target="_blank" rel="noopener">Credits</a>'; return; } /* Copyright (형 2026-12-08 'B 문구') */ /* 형 2026-11-30: 출처는 새 창에 — 화면을 덮고 버튼을 가렸음 */ if (c) c.insertAdjacentHTML('beforeend', ' · Music: ' + ALBUMS.map((x) => '<a href="' + x.src + '" target="_blank" rel="noopener">' + x.artist + '</a> (' + x.lic + ')').join(', ') + ALBUMS.filter((x) => x.photo).map((x) => ' · Cover photo: <a href="' + x.photo.src + '" target="_blank" rel="noopener">' + x.photo.by + '</a>').join(''));
+  });
+}
+}

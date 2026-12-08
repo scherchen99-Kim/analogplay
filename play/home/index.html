@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Analog Play</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><link rel="manifest" href="../app.webmanifest"><meta name="apple-mobile-web-app-title" content="Analog Play"><script>/* 시험용(우리 컴퓨터 주소)일 땐 홈 화면 아이콘을 빨간색·이름 AP Test로 — 정식 앱과 헷갈리지 않게 (형 2026-12-07) */if(location.hostname!=="classicalatlas.me"){document.querySelectorAll("link[rel=apple-touch-icon],link[rel=icon],link[rel=manifest]").forEach(l=>{l.href=l.getAttribute("href").replace(/(apple-touch-icon|favicon-32)\.png/,"$1-test.png").replace("app.webmanifest","app-test.webmanifest")});document.querySelector("meta[name=apple-mobile-web-app-title]").content="AP Test"}</script><meta name="theme-color" content="#0e0e0f"><script>/* 휴대폰: 고른 바탕색을 그리기 전에 먼저 칠함 → 사파리 위·아래 막대도 그 색 (형 2026-12-05) */(function(){try{var R={black:"9,9,10",navy:"28,42,90",red:"214,15,28",orange:"224,98,26",green:"18,128,60",blue:"21,104,220",pink:"208,42,104"},k=localStorage.getItem("alBg");if(k==="purple"){k="navy";localStorage.setItem("alBg",k);localStorage.getItem("alListenMono")==="purple"&&localStorage.setItem("alListenMono","navy")}/* 보라 → 네이비 (형 2026-12-07) */if(k==="black"){k="";localStorage.removeItem("alBg");localStorage.getItem("alListenMono")==="black"&&localStorage.setItem("alListenMono","")}/* 첫 화면 줄에서 검정 뺌 → 무지개(기기마다 제 색)로 (형 2026-12-08) */if(!R[k]||!(Math.min(screen.width,screen.height)<600&&navigator.maxTouchPoints>0))return;var c="rgb("+R[k]+")";document.querySelector('meta[name="theme-color"]').content=c;document.write("<style>html,body{background:"+c+"}</style>")}catch(e){}})()</script><meta property="og:type" content="website"><meta property="og:site_name" content="Analog Play"><meta property="og:title" content="Analog Play"><meta property="og:description" content="A 3D listening room: LP, CD, tape, radio and TV."><meta property="og:url" content="https://classicalatlas.me/play/"><meta property="og:image" content="https://classicalatlas.me/play/icons/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="A 3D listening room: LP, CD, tape, radio and TV."><!-- 홈 화면 아이콘·카톡 미리보기 (형 2026-12-04) -->
+
+<style>
+@font-face{font-family:'Pretendard';font-weight:45 920;font-display:swap;src:local('Pretendard Variable'),url(../../listen/PretendardVariable.woff2) format('woff2')}
+html,body{margin:0;height:100%;background:#0a0a0b;color:#fff;overflow:hidden;font-family:Pretendard,-apple-system,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+.logo{position:fixed;left:50%;top:16vh;transform:translateX(-50%);width:min(31vw,58vh);height:auto;z-index:5;pointer-events:none}
+@media (orientation:portrait){.logo{top:calc(var(--sat) + 22vh);width:min(76vw,44vh)}}
+.logo{overflow:visible;--st:var(--sat)}
+/* 로고는 원판 한가운데: 뒤·옆 기기보다 앞, 맨 앞 기기보다 뒤 (형 2026-12-03) */
+#stage>.logo{z-index:82}
+@media (orientation:portrait){#stage>.logo{z-index:68}}
+.logo .lt path{fill:#fff}
+#label{fill:#000;transition:fill .35s} #stage #label{fill:var(--bgc,#000)} /* 로고 가운데 = 고른 바탕색 (형 2026-12-04) */
+.gv{fill:none;stroke:#fff;stroke-width:.56}
+#hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 9vh);z-index:6;display:none;opacity:0;transition:opacity .5s;text-align:center;font-size:13px;letter-spacing:.2em;margin-right:-.2em;pointer-events:none}
+#veil{cursor:pointer;position:fixed;inset:0;background:#000;z-index:4;display:none}
+/* 무대: 아리 무채색 빈 무대 (형 2026-12-03: 고리 선 없음, 우리 3D처럼 흰 조명) — 그림자는 따로(-sh.png): 조명·기기 크기로 바닥 가려짐을 계산한 것, 늘 모든 기기 아래에 깔림 */
+#stage{position:fixed;inset:0;background:center/cover no-repeat}
+.dev{position:absolute;left:0;top:0;transform-origin:50% 100%;will-change:transform,filter}
+.dev img{display:block;width:100%;height:auto;pointer-events:none}
+.sh{position:absolute;left:0;top:0;z-index:1;pointer-events:none;will-change:transform} #stage.room .pool{display:none} #stage.room .sh{filter:drop-shadow(0 0 0 #000)}
+/* 제품명: 기기마다 하나씩 발밑에 붙어 함께 움직임 (형 2026-12-03) */
+.cap{position:absolute;left:0;top:0;width:0;white-space:nowrap;display:flex;flex-direction:column;align-items:center;transform-origin:0 0;pointer-events:none;z-index:130;will-change:transform,opacity}
+/* 무대 조명 (형 2026-12-03): 양쪽 위 여러 곳에 고정. 제품이 빛 속으로 들어오고 나감. dim=둘레 어둠, pool=바닥 빛, beam=내려오는 빛줄기 */
+.dim,.pool,.beam{position:absolute;pointer-events:none}
+.dim{inset:0;z-index:0}
+.pool{z-index:0;background:radial-gradient(38% 48% at 40% 50%,rgba(255,255,255,0.15),rgba(255,255,255,0.099) 40%,rgba(255,255,255,0.030) 70%,transparent),radial-gradient(38% 48% at 60% 50%,rgba(255,255,255,0.15),rgba(255,255,255,0.099) 40%,rgba(255,255,255,0.030) 70%,transparent),radial-gradient(31% 48% at 32% 50%,rgba(255,255,255,0.09),rgba(255,255,255,0.059) 40%,rgba(255,255,255,0.018) 70%,transparent),radial-gradient(31% 48% at 68% 50%,rgba(255,255,255,0.09),rgba(255,255,255,0.059) 40%,rgba(255,255,255,0.018) 70%,transparent),radial-gradient(48% 48% at 50% 50%,rgba(255,255,255,0.10),rgba(255,255,255,0.066) 40%,rgba(255,255,255,0.020) 70%,transparent)}
+#tint{position:absolute;inset:0;z-index:0;mix-blend-mode:screen;pointer-events:none;display:none;transition:background-color .35s} /* 고른 배경색을 무대에 바로 — 검은 곳은 그 색, 조명은 그 위에 더해짐 (형 2026-12-04) */
+.beam{left:0;top:0;z-index:2;mix-blend-mode:screen}
+.cap b{font-size:25px;font-weight:800;letter-spacing:.14em;margin-right:-.14em;line-height:1}
+.cap span{margin-top:10px;font-size:13px;letter-spacing:.08em;margin-right:-.08em;opacity:.65;line-height:1}
+.fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .45s ease-in;z-index:99}
+.fade.on{opacity:1}
+@media (orientation:portrait) and (max-width:500px){.cap b{font-size:20px}}
+html.h #hint{font-size:3.25vw}
+@media (orientation:landscape) and (max-height:500px){.cap b{font-size:17px}.cap span{font-size:10.5px;margin-top:5px}}
+.cap i{font-style:normal} .cap i+i::before{content:' · '}
+/* 아이폰 세로 (형 2026-12-03: 좁은 화면에서 돌리지 말고 한 대씩 크게, 옆으로 밀기) — 데스크탑·가로는 원판 그대로 */
+html.h .cap b{font-size:5.5vw} html.h .cap span{margin-top:2.5vw;font-size:3.25vw;line-height:1.5;text-align:center;letter-spacing:.03em;margin-right:0} html.h .cap i{display:block} html.h .cap i+i::before{content:none}
+#dots{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 2.4vh);display:none;justify-content:center;gap:3vw;z-index:84;pointer-events:none} html.h #dots{display:flex;bottom:calc(env(safe-area-inset-bottom,0px) + 2.4vh + 46px)} #dots u{width:1.5vw;height:1.5vw;border-radius:50%;background:#fff;opacity:.25}
+/* 감상실 배경색 (형 2026-12-04: 기기 색과 헷갈리지 않게 첫 화면에서 따로 — 한 번 고르면 모든 기기에). 아이폰만. 값은 listen.js BGC·BGP 와 같게 */
+#bg{position:fixed;right:calc(env(safe-area-inset-right,0px) + 14px);top:calc(var(--sat) + 14px);z-index:3;display:none;align-items:center;border-radius:22px;border:1px solid transparent;touch-action:manipulation} #bg.ph{display:flex} html.h #bg{top:auto;right:auto;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 1.4vh)} /* 세로: 기기 점 아래 중앙 (형 2026-12-04) */
+#bg button{all:unset;width:36px;height:42px;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent} html.h .cap span{opacity:.85}
+#bg button i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)} #bg button.on i{outline:1.5px solid #fff;outline-offset:3px}
+/* 처음 한 번 안내 (형 2026-12-04): 기기 양옆 화살표 + SWIPE TO SELECT, 5초 뒤나 손대면 사라짐. 아이폰 세로만 */
+#guide{display:none;position:fixed;inset:0;z-index:86;pointer-events:none;opacity:0;transition:opacity .6s} html.h #guide{display:block} html.h #guide.on{opacity:1}
+#guide svg{position:absolute;width:26px;height:26px;margin-top:-13px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round} #guide svg:first-child{left:9px;animation:gl 1.3s ease-in-out infinite alternate} #guide svg:nth-child(2){right:9px;animation:gr 1.3s ease-in-out infinite alternate}
+@keyframes gl{from{transform:translateX(5px)}to{transform:translateX(-3px)}} @keyframes gr{from{transform:translateX(-5px)}to{transform:translateX(3px)}}
+#guide b{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 2.4vh + 66px);text-align:center;font-size:3.25vw;font-weight:500;letter-spacing:.2em;margin-right:-.2em;line-height:1}
+@media (max-height:600px){#guide b{bottom:calc(env(safe-area-inset-bottom,0px) + 2.4vh + 57px);font-size:10px!important}} /* 작은 아이폰 */
+:root{--sat:env(safe-area-inset-top,0px)}
+html:not(.h) #bg.ph{top:auto;right:auto;left:50%;transform:translateX(-50%);bottom:auto} /* 아이폰 가로: 색 고르기를 글자 아래 가운데로 (형 2026-12-06) — 높이는 size()에서 */
+</style></head><body>
+<svg id="s" class="logo" viewBox="44 62 390 110" xmlns="http://www.w3.org/2000/svg">
+  <defs><clipPath id="row1"><rect x="140" y="60" width="300" height="52"/></clipPath><clipPath id="row2"><rect x="140" y="112" width="300" height="60"/></clipPath></defs>
+  <g id="disc">
+    <g id="grooves"><circle class="gv" cx="96.26" cy="116.51" r="23.08"/><circle class="gv" cx="96.26" cy="116.51" r="25.73"/><circle class="gv" cx="96.26" cy="116.51" r="28.39"/><circle class="gv" cx="96.26" cy="116.51" r="31.05"/><circle class="gv" cx="96.26" cy="116.51" r="33.71"/><circle class="gv" cx="96.26" cy="116.51" r="36.38"/><circle class="gv" cx="96.26" cy="116.51" r="39.04"/><circle class="gv" cx="96.26" cy="116.51" r="41.69"/><circle class="gv" cx="96.26" cy="116.51" r="44.35"/></g>
+    <circle id="trace" cx="96.26" cy="116.51" r="47.01" fill="none" stroke="#fff" stroke-width=".9"/>
+    <circle id="body" cx="96.26" cy="116.51" r="0" fill="#fff"/>
+    <g id="spin">
+      <circle id="label" cx="96.26" cy="116.51" r="0" fill="#000"/>
+      <path id="arrow" d="M90.74,107.6l14.87,8.91-14.87,8.9V107.6Z" fill="#fff"/>
+    </g>
+  </g>
+  <g id="w1" clip-path="url(#row1)"><g class="lt"><path d="M151.97,106.98v-18.43c0-8.99,4.84-13.82,13.82-13.82h15.67c8.99,0,13.83,4.83,13.83,13.82v18.43c0,3-1.62,4.61-4.61,4.61h-10.14c-3,0-4.61-1.61-4.61-4.61v-10.04h-4.61v10.04c0,3-1.61,4.61-4.61,4.61h-10.13C153.58,111.59,151.97,109.98,151.97,106.98ZM175.93,92.33v-11.15c0-1.2-.64-1.85-1.84-1.85h-.92c-1.2,0-1.85.65-1.85,1.85v11.15H175.93Z"/></g><g class="lt"><path d="M199.89,106.98v-23.04c0-5.99,3.23-9.21,9.22-9.21h24.88c5.99,0,9.22,3.22,9.22,9.21v23.04c0,3-1.61,4.61-4.61,4.61h-10.14c-2.99,0-4.61-1.61-4.61-4.61v-25.8c0-1.2-.64-1.85-1.84-1.85h-.92c-1.2,0-1.84.65-1.84,1.85v25.8c0,3-1.62,4.61-4.61,4.61h-10.14C201.51,111.59,199.89,109.98,199.89,106.98Z"/></g><g class="lt"><path d="M247.82,106.98v-18.43c0-8.99,4.83-13.82,13.82-13.82h15.67c8.98,0,13.82,4.83,13.82,13.82v18.43c0,3-1.61,4.61-4.61,4.61h-10.13c-3,0-4.61-1.61-4.61-4.61v-10.04h-4.61v10.04c0,3-1.61,4.61-4.61,4.61h-10.14C249.43,111.59,247.82,109.98,247.82,106.98ZM271.78,92.33v-11.15c0-1.2-.65-1.85-1.84-1.85h-.93c-1.19,0-1.84.65-1.84,1.85v11.15H271.78Z"/></g><g class="lt"><path d="M295.74,102.38v-23.05c0-2.99,1.61-4.6,4.61-4.6h10.14c2.99,0,4.6,1.61,4.6,4.6v14.29h13.6c2.99,0,4.61,1.61,4.61,4.61v8.75c0,3-1.62,4.61-4.61,4.61h-23.73C298.97,111.59,295.74,108.37,295.74,102.38Z"/></g><g class="lt"><path d="M337.9,88.55c0-8.99,4.84-13.82,13.83-13.82h15.67c8.98,0,13.82,4.83,13.82,13.82v9.22c0,8.98-4.84,13.82-13.82,13.82h-15.67c-8.99,0-13.83-4.84-13.83-13.82V88.55ZM359.1,106.98h.92c1.2,0,1.85-.64,1.85-1.84v-23.96c0-1.2-.65-1.85-1.85-1.85h-.92c-1.2,0-1.84.65-1.84,1.85v23.96C357.26,106.34,357.9,106.98,359.1,106.98Z"/></g><g class="lt"><path d="M407.25,97.77v-.92c0-1.2.65-1.85,1.85-1.85h15.44c2.99,0,4.6,1.61,4.6,4.61v2.77c0,5.99-3.22,9.21-9.21,9.21h-20.28c-8.98,0-13.82-4.84-13.82-13.82v-9.22c0-8.99,4.84-13.82,13.82-13.82h15.67c8.98,0,13.82,4.01,13.82,11.52,0,2.99-1.61,4.6-4.6,4.6h-10.14c-3,0-4.61-1.61-4.61-4.6v-5.07c0-1.2-.65-1.85-1.84-1.85h-.93c-1.19,0-1.84.65-1.84,1.85v23.96c0,1.2.65,1.84,1.84,1.84h.93c1.19,0,1.84-.64,1.84-1.84v-5.53h-.69C407.9,99.61,407.25,98.96,407.25,97.77Z"/></g></g>
+  <g id="w2" clip-path="url(#row2)"><g class="lt"><path d="M151.97,153.99v-27.64c0-3,1.61-4.61,4.61-4.61h25.11c5.99,0,9.22,3.22,9.22,9.21v8.76c0,5.99-3.23,9.22-9.22,9.22h-10.37v5.06c0,3-1.61,4.61-4.61,4.61h-10.13C153.58,158.6,151.97,156.99,151.97,153.99ZM173.21,144.32h9.03c1.06,0,1.89-.83,1.89-1.89v-.37c0-1.06-.83-1.89-1.89-1.89h-9.03c-1.06,0-1.89.83-1.89,1.89v.37C171.32,143.49,172.15,144.32,173.21,144.32Z"/></g><g class="lt"><path d="M195.51,149.39v-23.04c0-3,1.62-4.61,4.61-4.61h10.14c3,0,4.61,1.61,4.61,4.61v14.28h13.59c3,0,4.61,1.61,4.61,4.61v8.75c0,3-1.61,4.61-4.61,4.61h-23.73C198.74,158.6,195.51,155.38,195.51,149.39Z"/></g><g class="lt"><path d="M237.68,153.99v-18.43c0-8.98,4.84-13.82,13.82-13.82h15.67c8.99,0,13.82,4.84,13.82,13.82v18.43c0,3-1.61,4.61-4.6,4.61h-10.14c-3,0-4.61-1.61-4.61-4.61v-10.04h-4.61v10.04c0,3-1.61,4.61-4.61,4.61h-10.13C239.29,158.6,237.68,156.99,237.68,153.99ZM261.64,139.34v-11.15c0-1.2-.64-1.84-1.84-1.84h-.92c-1.2,0-1.85.64-1.85,1.84v11.15H261.64Z"/></g><g class="lt"><path d="M298.04,153.99v-5.57c-8.11-.46-12.44-5.25-12.44-13.78v-8.29c0-3,1.61-4.61,4.61-4.61h10.14c2.99,0,4.61,1.61,4.61,4.61v15.66c0,1.2.64,1.85,1.84,1.85h.92c1.2,0,1.84-.65,1.84-1.85v-15.66c0-3,1.62-4.61,4.61-4.61h10.14c3,0,4.61,1.61,4.61,4.61v8.29c0,8.53-4.33,13.32-12.44,13.78v5.57c0,3-1.62,4.61-4.61,4.61h-9.22C299.66,158.6,298.04,156.99,298.04,153.99Z"/></g></g>
+</svg>
+<div id="stage"></div>
+<div id="bg" aria-label="Background"></div>
+<div id="veil"></div>
+<div id="hint">TAP TO PLAY</div>
+<div id="guide"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg><b>SWIPE TO SELECT</b></div>
+<div class="fade" id="fade"></div>
+<script>
+/* Analog Play 첫 화면 (형 2026-12-02): 형이 아리와 만든 원판 시안(Music_Atlas_Carousel.html)을 뼈대로 — 대표 카테고리 5개만(모델이 늘어도 그대로), 영어 제목, 고리 돌려 고르기.
+   그림: 아리 — 정면·낮은 각도로 바닥에 앉은 모습, 앨범 그림 없음, TV는 꺼진 볼록 브라운관, 서로 다른 생김새 */
+const SZ = {"lp": {"w": 1242, "h": 609, "sl": -0.25, "st": -0.4, "sw": 1.75, "sh": 0.66}, "cd": {"w": 1221, "h": 477, "sl": -0.25, "st": -0.4, "sw": 1.75, "sh": 0.66}, "tape": {"w": 1591, "h": 733, "sl": -0.25, "st": -0.4, "sw": 1.75, "sh": 0.66}, "radio": {"w": 1236, "h": 891, "sl": -0.25, "st": -0.4, "sw": 1.75, "sh": 0.66}, "tv": {"w": 1200, "h": 1061, "sl": -0.25, "st": -0.4, "sw": 1.75, "sh": 0.66}};
+const CAT = [
+  { k: 'lp', n: 'TURNTABLE', s: 'Modern Direct Drive · Garrard Style · DJ Style', deck: 'lp', w: 1.00 },
+  { k: 'cd', n: 'CD PLAYER', s: 'Modern Top-Loading · CD Integrated Amplifier · Portable CD', deck: 'cd', w: 0.92 },
+  { k: 'tape', n: 'CASSETTE DECK', s: 'Tivoli Style Wood · 70s Front-Loading Deck', deck: 'tape', w: 0.95 },
+  { k: 'radio', n: 'RADIO', s: '60s Retro Dial · Modern Digital', deck: 'radio', w: 0.80 },
+  { k: 'tv', n: 'TELEVISION', s: '70s Color TV · Modern Retro Wood', deck: 'tv', w: 0.72 },
+];
+const N = CAT.length, STEP = Math.PI * 2 / N, stage = document.getElementById('stage');
+const mk = (n, c) => { const e = document.createElement(n); e.className = c; stage.appendChild(e); return e; };
+const dim = mk('div', 'dim'), pool = mk('div', 'pool'), tint = mk('div', ''), beam = mk('canvas', 'beam'); tint.id = 'tint'; var bgTint;
+/* 빛줄기: 양쪽 위 여러 곳에서 비스듬히 내려와 맨 앞 제품에서 만남 (형 2026-12-03). x=화면 가운데에서 떨어진 정도(화면 폭 비율) · t=닿는 자리(제품 폭 비율) · p=세기 */
+const LIGHTS = [{ x: -0.50, t: 0.10, p: 0.85 }, { x: -0.27, t: -0.10, p: 1 }, { x: 0.27, t: 0.10, p: 1 }, { x: 0.50, t: -0.10, p: 0.85 }];
+function drawBeam(vw, vh) { const q = 0.5, w = Math.round(vw * q), bh = Math.min(vh, G.fy + G.w0 * 0.12), h = Math.round(bh * q); beam.width = w; beam.height = h; beam.style.width = vw + 'px'; beam.style.height = bh + 'px';
+  const x = beam.getContext('2d'), im = x.createImageData(w, h), r0 = G.w0 * 0.10 * q, r1 = G.w0 * 0.72 * q;
+  const L = LIGHTS.map((l) => { const ax = (G.cx + l.x * vw) * q, ay = -0.05 * h, dx = (G.cx + l.t * G.w0) * q - ax, dy = G.fy * q - ay, n = Math.hypot(dx, dy); return { ax, ay, ux: dx / n, uy: dy / n, n, p: l.p }; });
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let v = 0;
+    for (const l of L) { const px = i - l.ax, py = j - l.ay, t = (px * l.ux + py * l.uy) / l.n; if (t <= 0 || t > 1.15) continue; const r = r0 + (r1 - r0) * t, d = (px * l.uy - py * l.ux) / r; if (d > 1.3 || d < -1.3) continue;
+      const end = t > 0.82 ? Math.max(0, 1 - (t - 0.82) / 0.33) : 1; v += l.p * 34 * Math.exp(-d * d * 2.6) * (1 - (d / 1.3) ** 2) * ((1 - Math.min(t, 1)) ** 2.1) * end * end; }
+    const p = (j * w + i) * 4; im.data[p] = im.data[p + 1] = im.data[p + 2] = 255; im.data[p + 3] = v > 0 ? Math.max(0, Math.min(120, v + (Math.random() - 0.5) * 1.4)) : 0; }
+  x.putImageData(im, 0, 0); }
+const items = CAT.map((c) => { const sh = document.createElement('img'); sh.className = 'sh'; sh.alt = ''; sh.src = 'cat/' + c.k + '-sh.png?v=7'; stage.appendChild(sh); const d = document.createElement('div'); d.className = 'dev'; d.innerHTML = '<img alt="" src="cat/' + c.k + '.webp?v=9">'; stage.appendChild(d); const t = document.createElement('div'); t.className = 'cap'; t.innerHTML = '<b>' + c.n + '</b><span>' + c.s.split(' · ').map((x) => '<i>' + x + '</i>').join('') + '</span>'; stage.appendChild(t); return { d, sh, t }; });
+/* 자리: 한 카메라로 본 원판. 크기 s = 거리 비(앞 = 1), 바닥 높이도 같은 s 로 정해져 크기와 위치가 늘 맞음 (형 2026-12-03)
+   far: 카메라~원판 중심 거리 / 원판 반지름, hz: 눈높이선, fy: 맨 앞 발 높이, w0: 맨 앞 기기 너비, R: 원판 반지름, sky: 무대 그림의 바닥 끝선을 놓을 높이 */
+const dots = document.createElement('div'); dots.id = 'dots'; dots.innerHTML = '<u></u>'.repeat(N); stage.appendChild(dots);
+const PH = Math.min(screen.width, screen.height) < 600 && navigator.maxTouchPoints > 0;   /* 휴대폰: 사파리에서 페이지를 축소해 폭이 크게 잡혀도 휴대폰 화면으로 */
+const SW = () => PH ? stage.clientWidth || innerWidth : innerWidth;
+let G = {}, W = 0, LT = 1, H = false; const LG = document.getElementById('s');   /* LT: 무대 조명 0~1 (로고 시작 화면에서 켜짐) */
+/* 안전 여백(카메라 구멍) 폭: 왼쪽·오른쪽 중 큰 값 */
+const safeX = (() => { let p = null; return () => { if (!p) { p = document.createElement('i'); p.style.cssText = 'position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)'; document.documentElement.appendChild(p); } const c = getComputedStyle(p); return Math.max(parseFloat(c.paddingLeft) || 0, parseFloat(c.paddingRight) || 0); }; })();
+function size() { const vw = SW(), vh = PH || innerWidth <= 600 ? stage.clientHeight || innerHeight : innerHeight, /* 아이폰 사파리: innerHeight 는 막대 높이를 빼지 않을 때가 있음 */ land = vw > vh; H = !land && (PH || vw <= 600); document.documentElement.classList.toggle('h', H); LG.style.width = H ? vw * 0.62 + 'px' : ''; const U = land ? Math.min(vw, vh * 1.78) : Math.min(vw, vh * 0.62); W = U;
+  G = land ? { cx: vw / 2, hz: vh * 0.355, fy: vh * 0.852, w0: U * 0.3485, R: U * 0.395, far: 2.4, sky: 0.50 } : { cx: vw / 2, hz: vh * 0.407, fy: vh * 0.760, w0: U * 0.565, R: U * 0.463, far: 1.6, sky: 0.452 };
+  if (H) { G.fy = vh * 0.655; G.w0 = vw * 0.80; G.sky = 0.54; G.lt = vh * 0.14; }
+  if (PH && land) { const SA = safeX(); G.row = true; G.sl = Math.min((vw - 2 * SA) / 5.2, vh * 0.42); /* 형 2026-12-06: 카메라 구멍 양쪽 비킴 (TV가 가려짐) */ G.rk = G.sl * 0.9 / G.w0; G.fy = vh * 0.70; }   /* 아이폰 가로: 한 줄 (형 2026-12-05) */
+  { const bg = document.getElementById('bg'); if (bg) bg.style.top = PH && land ? Math.min(G.fy + 54, vh - 46) + 'px' : ''; }   /* 색 고르기: 곡목 글자 바로 아래 (형 2026-12-06) */
+  const A = land ? 1672 / 941 : 941 / 1672, bh = Math.max(vh * 1.25, vw / A);   /* 무대 그림: 바닥 끝선(그림의 50%)이 sky 에 오게 */
+  const BGV = 'cafe';   /* 가로 배경 = 아리 카페 그림 (형 2026-12-04 선택). 서재 시안은 cat/stage3-study.jpg 로 보관 */
+  stage.style.backgroundImage = 'url(cat/' + (land && BGV ? 'stage3-' + BGV + '.jpg?v=3' : land ? 'stage2.jpg' : 'stage2-p.jpg') + ')'; stage.style.backgroundSize = bh * A + 'px ' + bh + 'px'; stage.style.backgroundPosition = '50% ' + Math.max(vh - bh, Math.min(0, vh * G.sky - bh * 0.5)) + 'px';
+  const pw = G.w0 * 2.7, ph = pw * 0.23; pool.style.cssText = `width:${pw}px;height:${ph}px;left:${G.cx - pw / 2}px;top:${G.fy - ph * 0.56}px;opacity:${LT}`; stage.classList.toggle('room', !!(land && BGV));   /* 카페 바닥 (형 2026-12-04): 흰 빛 막 끄고(잿빛·초록기) 기기 그림자 진하게 */
+  dim.style.background = `radial-gradient(${G.w0 * 1.45}px ${G.w0 * 0.60}px at ${G.cx}px ${G.fy}px, rgba(0,0,0,.08), rgba(0,0,0,${land && BGV ? '.10' : '.60'}) 48%, rgba(0,0,0,${land && BGV ? '.30' : '.93'}))`;   /* 배경 그림 있으면 가장자리 덜 어둡게 */
+  drawBeam(vw, vh);
+  logoY(); draw(); }
+let touched = 0, gone = false, pos = (() => { try { const v = +sessionStorage.getItem('apHomePos') || 0; sessionStorage.removeItem('apHomePos'); return v; } catch (e) { return 0; } })(), target = pos, start = null, sx = 0, dragged = false, anim = 0;
+/* 로고 자리 고정 (형 2026-12-03): 어느 기기가 앞에 와도 그대로. 가장 키 큰 TV 바로 위가 발끝 */
+function logoY() { if (H) { const lh = LG.clientWidth * 110 / 390, tt = G.fy - G.w0 * 0.84 * SZ.tv.h / SZ.tv.w; LG.style.top = Math.max(G.lt, tt - lh * 1.9) + 'px'; return; }   /* 형 2026-12-05: 아이폰 세로는 제일 높은 TV 윗선 기준으로 로고 아래로 (로고 높이 0.9배 띄움) */ const tv = CAT.find((c) => c.k === 'tv'), tvTop = G.fy - G.w0 * (G.rk || 1) * tv.w * SZ.tv.h / SZ.tv.w;   /* 형 2026-12-04: 화면 위 ~ 맨 앞 TV 윗선 사이 정중앙 */
+  LG.style.top = (tvTop - LG.clientWidth * 110 / 390) / 2 + 'px'; }
+function drawRow() { const sl = G.sl;   /* 아이폰 가로 (형 2026-12-05): 기기 5대를 한 줄로 나란히, 가운데가 고른 기기 */
+  items.forEach((o, i) => { const f = (((i - pos + N / 2) % N) + N) % N - N / 2, q = Math.min(1, Math.abs(f)), z = SZ[CAT[i].k], w = G.w0 * G.rk * CAT[i].w, h = w * z.h / z.w, x = G.cx + f * sl, y = G.fy;
+    const lit = LT * (1 - q) * (1 - q) * (1 + 2 * q), edge = Math.max(0, Math.min(1, (N / 2 - Math.abs(f)) * 3));   /* 양 끝에서 반대편으로 넘어갈 때만 잠깐 사라짐 */
+    o.d.style.visibility = o.sh.style.visibility = ''; o.d.style.width = w + 'px'; o.d.style.transform = `translate(${x - w / 2}px, ${y - h}px)`; o.d.style.zIndex = 10 + Math.round((1 - q) * 100);
+    o.d.style.filter = `brightness(${0.5 + (1.12 - 0.5) * lit})`; o.d.style.opacity = edge; o.sh.style.opacity = (0.35 + 0.65 * lit) * edge;
+    o.sh.style.width = z.sw * w + 'px'; o.sh.style.transform = `translate(${x - w / 2 + z.sl * w}px, ${y + z.st * w}px)`;
+    o.t.style.transform = `translate(${x}px, ${y + 14}px)`; o.t.style.opacity = LT * Math.max(0, 1 - Math.abs(f) * 2.5); }); }
+function drawH() { const vw = SW(), cur = ((Math.round(pos) % N) + N) % N;   /* 한 대만 크게. 옆 기기는 넘길 때만 지나가고 멈추면 안 보임 (형 2026-12-03: 정면 그림이라 나란히 보이면 어색) */
+  items.forEach((o, i) => { const f = (((i - pos + N / 2) % N) + N) % N - N / 2, q = Math.min(1, Math.abs(f)), z = SZ[CAT[i].k], w = G.w0 * ({ tv: 0.84, radio: 0.92 }[CAT[i].k] || 1) , h = w * z.h / z.w, x = G.cx + f * vw * 1.05, y = G.fy, off = q >= 1;
+    const lit = LT * (1 - q) * (1 - q) * (1 + 2 * q);
+    o.d.style.visibility = o.sh.style.visibility = off ? 'hidden' : ''; o.d.style.width = w + 'px'; o.d.style.transform = `translate(${x - w / 2}px, ${y - h}px)`; o.d.style.zIndex = 20 + Math.round((1 - q) * 10); o.d.style.filter = `brightness(${0.26 + 0.86 * lit})`;
+    o.sh.style.opacity = lit; o.sh.style.width = z.sw * w + 'px'; o.sh.style.transform = `translate(${x - w / 2 + z.sl * w}px, ${y + z.st * w}px)`;
+    o.t.style.transform = `translate(${x}px, ${G.fy + vw * 0.085}px)`; o.t.style.opacity = LT * Math.max(0, 1 - q * 1.8); dots.children[i].style.opacity = LT * (i === cur ? 1 : 0.28); }); }
+function draw() { if (bgTint) bgTint(); if (H) { items.forEach((o) => { o.d.style.opacity = ''; }); drawH(); return; } if (G.row) { drawRow(); return; } items.forEach((o) => { o.d.style.visibility = o.sh.style.visibility = ''; });
+  items.forEach((o, i) => { const a = (i - pos) * STEP, c = Math.cos(a), s = (G.far - 1) / (G.far - c), x = G.cx + Math.sin(a) * G.R * s, y = G.hz + (G.fy - G.hz) * s;
+    const z = SZ[CAT[i].k], w = G.w0 * CAT[i].w * s, h = w * z.h / z.w;
+    o.d.style.width = w + 'px'; o.d.style.transform = `translate(${x - w / 2}px, ${y - h}px)`; o.d.style.zIndex = 10 + Math.round(s * 100); const lt = Math.max(0, Math.min(1, (c - 0.35) / 0.6)), lit = LT * lt * lt * (3 - 2 * lt), far = 0.26 + 0.15 * (c + 0.81) / 1.12;   /* 빛 속 = 1.12, 옆 .41, 뒤 .26 */
+    o.d.style.filter = `brightness(${far + (1.12 - far) * lit}) blur(${(G.w0 * 0.006 * Math.max(0, 1 - c)).toFixed(1)}px)`;   /* 공간감 (형 2026-12-04): 맨 앞 선명, 둘째 줄 흐리게, 셋째 줄 더 흐리게 */ const fade = 1 - 0.3 * Math.max(0, 1 - c); o.d.style.opacity = fade; o.sh.style.opacity = (0.35 + 0.65 * lit) * fade;   /* 형 2026-12-04: 뒤로 갈수록 투명 (앞 1, 둘째 .8, 셋째 .45) */
+    o.sh.style.width = z.sw * w + 'px'; o.sh.style.transform = `translate(${x - w / 2 + z.sl * w}px, ${y + z.st * w}px)`;   /* 그림자: 기기 왼쪽 끝·발끝 기준 */
+    o.t.style.transform = `translate(${x}px, ${y + G.w0 * (innerWidth > innerHeight ? 0.05 : 0.065) * s}px) scale(${s})`; o.t.style.opacity = LT * Math.max(0, Math.min(1, innerWidth > innerHeight ? (c - 0.6) / 0.36 : (c - 0.82) / 0.16)); });
+}
+function choose(next, slow = true) { target = next; cancelAnimationFrame(anim); const from = pos, t0 = performance.now();
+  const f = (now) => { const t = Math.min((now - t0) / (slow ? 800 : 520), 1); pos = from + (target - from) * (slow ? t * t * t * (t * (6 * t - 15) + 10) : 1 - (1 - t) ** 3); draw(); if (t < 1) anim = requestAnimationFrame(f); }; anim = requestAnimationFrame(f); }
+addEventListener('pointerdown', (e) => { if (!e.isPrimary) return; start = sx = e.clientX; dragged = false; touched = performance.now(); });
+addEventListener('pointercancel', () => { start = null; if (dragged) choose(Math.round(pos), false); });
+addEventListener('pointermove', (e) => { if (start === null || !e.isPrimary) return; const dx = e.clientX - start; if (Math.abs(dx) > 10) dragged = true; if (dragged) { cancelAnimationFrame(anim); pos = target - dx / (H ? SW() * 1.05 : Math.min(innerWidth, W) * 0.3); draw(); } });
+addEventListener('pointerup', (e) => { if (start === null) return; start = null; touched = performance.now(); if (dragged) { const d = e.clientX - sx; choose(H ? target + (Math.abs(d) > SW() * 0.1 ? -Math.sign(d) : 0) : Math.round(pos), false); return; } tap(e); });
+addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') choose(target + 1); if (e.key === 'ArrowLeft') choose(target - 1); if (e.key === 'Enter') enter(); });
+function tap(e) { let hit = -1, z = -1; items.forEach((o, i) => { const r = o.d.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom && +o.d.style.zIndex > z) { z = +o.d.style.zIndex; hit = i; } });
+  if (hit < 0) return; const cur = ((Math.round(target) % N) + N) % N; if (hit === cur) { enter(); return; } const off = ((hit - target + 2) % N + N) % N - 2; choose(Math.round(target) + off); }   /* 앞 기기는 들어가고, 다른 기기는 앞으로 */
+function enter() { gone = true; const c = CAT[((Math.round(target) % N) + N) % N], o = items[((Math.round(target) % N) + N) % N].d; try { localStorage.setItem('apHomeCat', c.k); localStorage.setItem('alListenDeck', c.deck); } catch (x) {}
+  o.style.transition = 'transform .55s cubic-bezier(.5,0,.2,1)'; o.style.transform += ' scale(1.5)'; document.getElementById('fade').classList.add('on');
+  const small = Math.min(screen.width, screen.height) < 600 && navigator.maxTouchPoints > 0; setTimeout(() => { location.replace('../../listen/index.html?demo=1&id=demo' + (small ? '&phone=1' : '') + '&deck=' + c.deck + '&t=' + Date.now()); /* 형 2026-12-07: replace — 감상실에서 화면 왼쪽 끝을 끌면 아이폰 '뒤로 가기'로 첫 화면에 나가던 것 */ /* 형 2026-12-06: 사이트가 10분 저장 → 올린 뒤에도 예전 화면, 매번 새로 받게 */ }, 520); }
+/* 첫 화면은 항상 LP (형 2026-12-04) — 마지막 고른 기기 기억 안 함 */
+addEventListener('resize', size); size(); if (window.ResizeObserver) { let sh = stage.clientHeight, sw = stage.clientWidth; new ResizeObserver(() => { if ((PH || innerWidth <= 600) && (stage.clientHeight !== sh || stage.clientWidth !== sw)) { sh = stage.clientHeight; sw = stage.clientWidth; size(); } }).observe(stage); }
+/* 아이폰 세로: 가만두면 4.5초마다 저절로 다음 기기. 손대면 멈췄다가 10초 뒤 다시 */
+let shown = performance.now();
+setInterval(() => { const now = performance.now(); if (!H || gone || LT < 1 || document.hidden || start !== null) { shown = now; return; }
+  if (now - shown > 4500 && (!touched || now - touched > 10000)) { shown = now; target = Math.round(target); choose(target + 1); } }, 250);
+/* 처음 안내: 인트로를 거쳐 왔거나 이 창에서 처음일 때만 (감상실에서 돌아올 땐 안 나옴) */
+(() => { const g = document.getElementById('guide'); let seen = ''; const SA = navigator.standalone || matchMedia('(display-mode: standalone)').matches || /[?&]app=1/.test(location.search) || window.__apNative /* 아이폰 앱도 (형 2026-12-07 '앱 켜면 시작 애니') */; try { seen = SA ? localStorage.getItem('apGuideApp') : sessionStorage.getItem('apGuide'); } catch (e) {} if (seen && (SA || !/[?&]intro=[12]/.test(location.search))) return;   /* 홈 화면 앱: 안내는 처음 한 번만 */
+  let t0 = 0; const off = () => { clearInterval(iv); g.classList.remove('on'); };
+  const iv = setInterval(() => { if (!H || LT < 1 || document.hidden) return; const now = performance.now();
+    if (!t0) { t0 = now; shown = now; try { sessionStorage.setItem('apGuide', '1'); if (SA) localStorage.setItem('apGuideApp', '1'); } catch (e) {} g.querySelectorAll('svg').forEach((v) => { v.style.top = G.fy - G.w0 * 0.22 + 'px'; }); g.classList.add('on'); } else if (now - t0 > 5000) off(); }, 200);
+  addEventListener('pointerdown', () => { if (t0) off(); }); })();
+/* 감상실 배경색: 늘 다 펼쳐 둠, 누르면 바로 바뀜 (형 2026-12-04) */
+(() => { const el = document.getElementById('bg'), rgb = { black: '9,9,10', navy: '28,42,90', red: '214,15,28', orange: '224,98,26', green: '18,128,60', blue: '21,104,220', pink: '208,42,104' } /* 형 2026-12-07: 보라 → LP1 네이비, 파랑과 자리 바꿈 */, dev = { lp: '9,9,10', cd: '204,92,26', tape: '22,38,79', radio: '55,32,84', tv: '42,42,45' }; /* 대표색 = 앱들이 자주 쓰는 색 (형 2026-12-04), dev = 기기마다 다른 색 */
+  let cur = ''; try { cur = localStorage.getItem('alBg') || ''; } catch (e) {} if (!rgb[cur] || cur === 'black') cur = '';
+  const draw = () => { el.innerHTML = [''].concat(Object.keys(rgb).filter((k) => k !== 'black' /* 아이폰 줄 탁해 보여서 뺌, 검정은 LP 제 색으로 (형 2026-12-08) */)).map(/* 맨 앞 무지개 = 기기마다 제 색(자동), 감상실 안에서만 고를 수 있던 것 (형 2026-12-08) */(k) => '<button data-k="' + k + '" aria-label="Background: ' + (k || 'auto') + '"' + (k === cur ? ' class="on"' : '') + '><i style="background:' + (k ? 'rgb(' + rgb[k] + ')' : 'conic-gradient(#ff3b30,#ff9500,#ffcc00,#34c759,#007aff,#5856d6,#af52de,#ff3b30)') + '"></i></button>').join(''); };
+  bgTint = () => { const on = PH || innerWidth <= 600; beam.style.display = pool.style.display = on ? 'none' : ''; if (on) stage.style.backgroundImage = 'none'; const c = rgb[cur] || dev[CAT[((Math.round(pos) % N) + N) % N].k]; tint.style.display = on ? 'block' : ''; tint.style.backgroundColor = on ? 'rgb(' + c + ')' : ''; document.documentElement.style.setProperty('--bgc', on ? 'rgb(' + c + ')' : '#000'); document.documentElement.style.background = document.body.style.background = on ? 'rgb(' + c + ')' : ''; };   /* 기기별 색이면 넘길 때마다 그 기기 색 */
+  const fit = () => { el.classList.toggle('ph', PH || innerWidth <= 600); bgTint(); }; draw(); fit(); addEventListener('resize', fit);
+  el.addEventListener('pointerdown', (e) => { e.stopPropagation(); touched = performance.now(); }); el.addEventListener('pointerup', (e) => e.stopPropagation());
+  el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; touched = performance.now(); 
+    cur = b.dataset.k; try { if (cur) localStorage.setItem('alBg', cur); else localStorage.removeItem('alBg'); localStorage.setItem('alListenMono', cur); localStorage.removeItem('alListenMonoOv'); /* 메인에서 고른 색으로 기기까지 통일 (형 2026-12-07), 자동 = 통일 끔 */ } catch (x) {} draw(); bgTint(); if (PH && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) { try { sessionStorage.setItem('apHomePos', String(Math.round(target))); } catch (x) {} location.reload(); } });   /* 사파리 위·아래 막대는 처음 열 때만 색을 읽음 → 휴대폰 사파리에선 바로 새로 불러옴 (형 2026-12-05) */
+})();
+/* 로고 시작 (형 2026-12-03): 로고가 가운데서 그려지고 → 그대로 작아지며 제자리로 올라가고 → 어둠이 걷히고 → 무대 조명이 켜짐. 화면을 바꾸지 않고 한 화면에서. ?intro=1 일 때만 */
+(() => {
+const SA = navigator.standalone || matchMedia('(display-mode: standalone)').matches || /[?&]app=1/.test(location.search) || window.__apNative /* 아이폰 앱도 (형 2026-12-07 '앱 켜면 시작 애니') */;   /* 홈 화면 아이콘으로 열었을 때 */
+let seen3 = ''; try { seen3 = sessionStorage.getItem('apIntro3') || ''; sessionStorage.setItem('apIntro3', '1'); } catch (e) {}
+const MODE = /[?&]back=1/.test(location.search) || seen3 ? 0 : window.__apNative ? 2 /* 아이폰 앱은 판이 굴러오는 시작 (형 2026-12-07) */ : SA ? 3 : +(/[?&]intro=(\d)/.exec(location.search) || [])[1] || 0; /* 형 2026-12-06: 감상실에서 홈 눌러 돌아올 땐 로고 없이 바로 메인 — 앱 로고는 앱을 처음 열 때 한 번만 */   /* 3: 앱처럼 짧게 — 다 그려진 로고가 잠깐 떴다가 바로 첫 화면 (형 2026-12-05: 유튜브·넷플릭스처럼) */   /* 1: 홈이 그려지는 로고 · 2: 판이 왼쪽에서 굴러옴 */
+const L0 = document.getElementById('s'), ON = MODE > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (id) => document.getElementById(id), CX = 96.26, CY = 116.51, SHIFT = 142.7;
+const cl = (x) => Math.max(0, Math.min(1, x)), seg = (t, a, b) => cl((t - a) / (b - a));
+const eo = (u) => 1 - Math.pow(1 - u, 3), eio = (u) => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+const back = (u) => { const c = 1.7; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+const gv = [...document.querySelectorAll('.gv')].reverse(), lts = [...document.querySelectorAll('.lt')];
+const C = 2 * Math.PI * 47.01; $('trace').style.strokeDasharray = C;
+gv.forEach((c) => { c.L = 2 * Math.PI * c.r.baseVal.value; c.style.strokeDasharray = c.L; });
+function logo(t) {
+  /* 1. 바깥 테두리를 바늘처럼 한 바퀴 (0–0.55s) */
+  const a = eio(seg(t, 0, .55)); $('trace').style.strokeDashoffset = C * (1 - a); $('trace').style.opacity = 1 - seg(t, 1.0, 1.2);
+  /* 2. 안쪽으로 홈이 차례로 (0.25–0.95s) */
+  gv.forEach((c, i) => { const u = eo(seg(t, .25 + i * .05, .55 + i * .05)); c.style.strokeDashoffset = c.L * (1 - u); c.style.opacity = .32 * (1 - seg(t, 1.05, 1.3)); });
+  /* 3. 판이 가운데서 차오름 (0.85–1.25s) */
+  $('body').setAttribute('r', 47.01 * eo(seg(t, .85, 1.25)));
+  /* 4. 라벨 구멍 + ▶ (1.1–1.5s) */
+  $('label').setAttribute('r', 20.41 * back(seg(t, 1.1, 1.42)) * (seg(t, 1.1, 1.42) > 0 ? 1 : 0));
+  const ap = back(seg(t, 1.25, 1.55)); $('arrow').setAttribute('transform', `translate(${CX} ${CY}) scale(${Math.max(0, ap)}) translate(${-CX} ${-CY})`);
+  /* 판 회전: 빠르게 돌다 ▶가 바로 서며 멈춤 (1.1–2.2s) */
+  const sp = -720 * (1 - eo(seg(t, 1.1, 2.2))); $('spin').setAttribute('transform', `rotate(${sp} ${CX} ${CY})`);
+  /* 5. 판이 왼쪽 제자리로 (2.0–2.6s), 처음엔 가운데·크게 */
+  const m = eio(seg(t, 2.0, 2.6)), k = 1.55 - .55 * m, dx = SHIFT * (1 - m);
+  $('disc').setAttribute('transform', `translate(${dx} 0) translate(${CX} ${CY}) scale(${k}) translate(${-CX} ${-CY})`);
+  /* 6. 글자가 아래에서 한 자씩 (2.25–3.1s) */
+  lts.forEach((g, i) => { const u = eo(seg(t, 2.25 + i * .055, 2.7 + i * .055)); g.setAttribute('transform', `translate(0 ${(1 - u) * 64})`); });
+}
+/* 2번 (형 2026-12-03): LP가 왼쪽에서 통통 굴러와 '툭' 부딪히고 되돌아 흔들리다 섬, 부딪힌 힘으로 글자가 차례로 튀어 오름. 회전 = 간 거리 ÷ 반지름 (미끄러지지 않음) */
+/* 화면 왼쪽 끝에 반쯤 서서 까딱이다가, 누르면 뒤로 물러섰다(BACK초) 소리와 함께 달려 나옴 (형 2026-12-03: 누르면 시작 — 브라우저는 눌러야 소리가 남) */
+const HIT = 1.3, R0 = 47.01, BUMP = 8.6, BACK = .42; let marks = null, from = null;
+const edge = () => { const w = L.getBoundingClientRect().width; return -((innerWidth - w) / 2 * 390 / w + CX - 44); };   /* 판 중심이 화면 왼쪽 끝에 오는 자리 */
+function spring(u) { return u <= 0 ? 0 : 1 - Math.exp(-5.2 * u) * Math.cos(11 * u); }
+function roll(t, idle) {
+  logo(99); if (!marks) { marks = document.createElementNS('http://www.w3.org/2000/svg', 'g'); let s = '';   /* 구르는 게 보이게 판 위 홈 조각 — 멈추면 사라져 로고 그대로 */
+    [43, 39, 35, 31, 27].forEach((r, i) => [0, 180].forEach((b) => { const a = (b + i * 9) * Math.PI / 180, z = a + 1.15; s += `<path d="M${CX + r * Math.cos(a)} ${CY + r * Math.sin(a)}A${r} ${r} 0 0 1 ${CX + r * Math.cos(z)} ${CY + r * Math.sin(z)}" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"/>`; }));
+    marks.innerHTML = s; $('spin').insertBefore(marks, $('label')); }
+  const S = -edge() + 112; let x, y = 0; t -= BACK;
+  if (idle != null) { x = from = edge() + 5 * Math.sin(idle * 2.4); t = -1; }
+  else if (t < 0) { const u = 1 + t / BACK, s = from == null ? edge() : from; x = s + (-S - s) * u * u * (3 - 2 * u); }
+  else if (t < HIT) { const u = t / HIT; x = BUMP - (S + BUMP) * (1 - u) * (1 - .4 * u); y = t < .62 ? -44 * Math.abs(Math.sin(Math.PI * Math.sqrt(t / .62) * 1)) * (1 - t / .62) : 0; if (t > .62 && t < .86) y = -11 * Math.sin(Math.PI * (t - .62) / .24); }
+  else { const q = t - HIT, e = Math.exp(-4 * q); x = e * (BUMP * Math.cos(7 * q) - 34 * Math.sin(7 * q)); if (q > 1.5) x *= Math.max(0, 1 - (q - 1.5) / .3); }
+  $('disc').setAttribute('transform', `translate(${x} ${y})`); $('spin').setAttribute('transform', `rotate(${x / R0 * 180 / Math.PI} ${CX} ${CY})`);
+  marks.style.opacity = .34 * (1 - seg(t, HIT + .5, HIT + 1.3));
+  lts.forEach((g, i) => { const w = i < 6 ? i : i - 6 + .7, k = spring(t - HIT - w * .075), b = g.getBBox(), cx = b.x + b.width / 2, by = b.y + b.height, tilt = (i % 2 ? 1 : -1) * 16 * (1 - k);
+    g.setAttribute('transform', k ? `translate(0 ${(1 - k) * 62}) rotate(${tilt} ${cx} ${by})` : 'translate(0 90)'); });
+}
+const show = MODE >= 2 ? roll : logo, LEN = MODE >= 2 ? 3.0 + BACK : 3.3, SP = 1;   /* 형 2026-12-05: 홈 화면 앱(3)도 매번 굴러오는 로고 — 누를 필요 없이 바로, 소리 없음 */   /* SP: 걷히는 빠르기 */
+if (!ON) { logo(99); stage.appendChild(L0); return; }
+const veil = $('veil'), L = $('s'); let t0 = 0, go = 0, over = false, ready = false, wait = MODE === 2;
+function lights(v) { LT = v; pool.style.opacity = beam.style.opacity = v; draw(); }
+/* u: 로고 자리 0=가운데 · 1=첫 화면 제자리 */
+function place(u) { L.style.transform = 'translateX(-50%)'; if (u >= 1) return; const r = L.getBoundingClientRect(), dy = innerHeight / 2 - (r.top + r.height / 2);
+  L.style.transform = `translate(-50%, ${dy * (1 - u)}px)`; }   /* 크기는 처음부터 메인과 똑같이 (형 2026-12-03: 올라가며 커져 보임) */
+function end() { over = true; $('hint') && $('hint').remove(); if (marks) marks.remove(); logo(99); $('w1').setAttribute('clip-path', 'url(#row1)'); stage.appendChild(L); place(1); veil.style.display = 'none'; lights(1); }
+function frame(now) { if (over) return; if (wait) { roll(0, Math.max(0, now - t0) / 1000); place(0); requestAnimationFrame(frame); return; } const t = Math.max(0, (now - t0) / 1000); show(t);
+  if (!go && t > LEN && (ready || t > 6)) go = now;   /* 기기 그림이 다 온 뒤에 걷힘 */
+  const g = go ? (now - go) / 1000 * SP : 0;
+  place(eio(seg(g, 0, 1.15))); veil.style.opacity = 1 - eio(seg(g, .45, 1.5)); lights(eio(seg(g, 1.0, 2.2)));
+  if (g >= 2.2) end(); else requestAnimationFrame(frame); }
+let AC = null;
+function noiseBuf(ac, sec, pops) { const n = Math.round(ac.sampleRate * sec), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * 0.35;
+  for (let k = 0; k < pops * sec; k++) { const p = Math.floor(Math.random() * (n - 200)), a = (Math.random() < .5 ? -1 : 1) * (.6 + Math.random() * .4); for (let j = 0; j < 120; j++) d[p + j] += a * Math.exp(-j / 18); }
+  return b; }
+/* 아이폰 (형 2026-12-04): 인트로 소리도 음악처럼 소리 요소로 — 미리 한 조각으로 만들어 두고 누를 때 틂 */
+function wavUrl(d, sr, k) { const n = d.length, v = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i] * k)) * 32767, true); return URL.createObjectURL(new Blob([v.buffer], { type: 'audio/wav' })); }
+const TCH = matchMedia('(pointer: coarse)').matches; let clip = null, want = 0;
+if (TCH) try { const oc = new OfflineAudioContext(1, 44100 * 5, 44100); score(oc, 0.02); oc.startRendering().then((b) => { clip = new Audio(); clip.preload = 'auto'; clip.src = wavUrl(b.getChannelData(0), 44100, 1); }).catch(() => {}); } catch (e) {}
+function clipPlay() { if (!clip || over) return; try { clip.currentTime = Math.max(0, (performance.now() - t0) / 1000); } catch (e) {} const p = clip.play(); if (p) p.then(() => { want = 0; }).catch(() => {}); }
+if (TCH) for (const n of ['touchend', 'click']) addEventListener(n, () => { if (want && performance.now() - want < 900) clipPlay(); }, { capture: true, passive: true });   /* 손을 뗄 때 허락이 남 */
+function sound() { if (MODE === 3) return; if (TCH) { if (clip) { want = performance.now(); clipPlay(); } return; }
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  if (AC.state !== 'running') { const asked = performance.now(); AC.resume().then(() => { if (performance.now() - asked < 600) sound(); }).catch(() => {}); return; }   /* 아이폰: 손대기 전엔 소리 잠김 — 눌러서 다시 볼 때부터 남 */
+  score(AC, AC.currentTime + 0.02 - Math.max(0, (performance.now() - t0) / 1000)); }
+function score(ac, T) { const out = ac.createGain(); out.gain.value = .3; out.connect(ac.destination);
+  const src = (buf, at, dur, f, gains) => { const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = buf; fl.type = f[0]; fl.frequency.value = f[1]; fl.Q.value = f[2] || .7;
+    g.gain.setValueAtTime(0, at); gains.forEach(([dt, v]) => g.gain.linearRampToValueAtTime(v, at + dt)); s.connect(fl).connect(g).connect(out); s.start(at); s.stop(at + dur); };
+  if (MODE === 2) { T += BACK;   /* 구르는 소리(낮게 웅웅, 점점 커짐) → 통 → 툭 → 글자 톡톡톡 */
+    const knock = (at, f, v, d) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f, at); o.frequency.exponentialRampToValueAtTime(f * .5, at + d); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + .005); g.gain.exponentialRampToValueAtTime(.001, at + d); o.connect(g).connect(out); o.start(at); o.stop(at + d + .02); };
+    /* 또르르: 잡음 없이, 판이 1/12 바퀴 돌 때마다 나무 구슬 같은 작은 소리 + 아주 낮은 울림 (형 2026-12-03: 거친 소리 싫음) */
+    { const D = -edge() + 112 + BUMP; let last = 0, k = 0; for (let m = 1; m < 1290; m++) { const u = m / 1000 / HIT, a = D * (1 - (1 - u) * (1 - .4 * u)) / R0, c = Math.floor(a / (Math.PI / 6)); if (c > last) { last = c; knock(T + m / 1000, 300 + 14 * (k % 2) + 90 * u, .05 + .07 * u, .09); k++; } }
+      const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(72, T); o.frequency.linearRampToValueAtTime(104, T + 1.28); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(.12, T + 1.0); g.gain.linearRampToValueAtTime(0, T + 1.34); o.connect(g).connect(out); o.start(T); o.stop(T + 1.36); }
+    knock(T + .62, 110, .22, .14); knock(T + .86, 100, .1, .1); knock(T + 1.3, 96, .6, .3); knock(T + 1.3, 240, .18, .12);
+    for (let i = 0; i < 10; i++) { const w = i < 6 ? i : i - 6 + .7; knock(T + 1.4 + w * .075, 520 + i * 34, .16, .08); } return; }
+  /* 1. 테두리 긁기 */ src(noiseBuf(ac, .7, 0), T, .7, ['bandpass', 3200, 1.2], [[.08, .05], [.5, .04], [.65, 0]]);
+  /* 2. 도는 동안 판 잡음 */ src(noiseBuf(ac, 1.2, 14), T + 1.05, 1.2, ['highpass', 1400], [[.25, .09], [1.0, .07], [1.15, 0]]);
+  /* 3. 바늘 '툭' — 낮은 울림 + 짧은 딸깍 */
+  { const o = ac.createOscillator(), g = ac.createGain(), at = T + 2.16; o.type = 'sine'; o.frequency.setValueAtTime(78, at); o.frequency.exponentialRampToValueAtTime(38, at + .22);
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.55, at + .006); g.gain.exponentialRampToValueAtTime(.001, at + .3); o.connect(g).connect(out); o.start(at); o.stop(at + .32); }
+  src(noiseBuf(ac, .05, 0), T + 2.16, .05, ['highpass', 2200], [[.002, .3], [.03, 0]]);
+  /* 4. 홈 소리 잦아듦 */ src(noiseBuf(ac, 1.8, 9), T + 2.2, 1.8, ['bandpass', 2400, .6], [[.05, .06], [1.0, .045], [1.75, 0]]);
+}
+const unlock = () => { if (TCH) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); } catch (e) {} };
+/* 도는 동안 누르면 바로 첫 화면으로 (기기는 안 눌림) */
+for (const n of ['pointerdown', 'pointerup', 'keydown']) addEventListener(n, (e) => { if (over) return; e.stopImmediatePropagation(); if (n === 'pointerdown') { unlock(); return; }
+  if (n === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+  if (wait) { wait = false; hint.style.opacity = 0; t0 = performance.now(); sound(); return; } end(); }, true);
+veil.style.display = 'block'; history.replaceState(null, '', location.pathname); lights(0);
+const hint = $('hint'); if (wait) { hint.style.display = 'block'; setTimeout(() => { if (wait) hint.style.opacity = .5; }, 500); } else hint.remove();
+Promise.all([...document.querySelectorAll('#stage img')].map((i) => i.decode().catch(() => {})).concat(new Promise((r) => { const b = new Image(); b.onload = b.onerror = r; b.src = stage.style.backgroundImage.slice(5, -2); }))).then(() => { ready = true; });
+t0 = performance.now(); if (wait) roll(0, 0); else { sound(); show(0); } place(0); requestAnimationFrame(frame);
+window.__intro = { at: (s, g) => { over = true; show(s); place(eio(seg(g, 0, 1.15))); veil.style.opacity = 1 - eio(seg(g, .45, 1.5)); lights(eio(seg(g, 1.0, 2.2))); } };   /* 점검용 */
+})();
+/* 뒤로 가기로 돌아왔을 때 검은 채로 남지 않게 */
+/* 형 2026-12-07: 홈 화면 앱에서 돌리거나 감상실에서 돌아오면 세로 배치가 가로에 그대로 남던 것 — 화면 방향이 배치와 다르면 다시 배치 */
+{ const re = () => { const ld = matchMedia('(orientation: landscape)').matches; if ((ld && H) || (!ld && !H && (PH || innerWidth <= 600))) { size(); draw(); } };
+  setInterval(re, 400); addEventListener('orientationchange', () => [120, 400, 900].forEach((t) => setTimeout(() => { size(); draw(); }, t))); addEventListener('pageshow', () => { size(); draw(); }); }
+addEventListener('pageshow', (e) => { if (!e.persisted) return; document.getElementById('fade').classList.remove('on'); gone = false; touched = 0; shown = performance.now(); items.forEach((o) => { o.d.style.transition = ''; }); draw(); });
+</script><script>(() => { const d = document.createElement('i'); d.style.cssText = 'position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none'; document.documentElement.appendChild(d); const fix = () => { const app = navigator.standalone || matchMedia('(display-mode: standalone)').matches, h = Math.max(screen.width, screen.height); if (app && innerHeight > innerWidth && d.getBoundingClientRect().height < 1 && Math.min(screen.width, screen.height) < 600) document.documentElement.style.setProperty('--sat', (h >= 874 ? 62 : h >= 852 ? 59 : h >= 812 ? 47 : 20) + 'px'); else document.documentElement.style.removeProperty('--sat'); }; fix(); addEventListener('resize', fix); addEventListener('orientationchange', () => [80, 300, 700].forEach((t) => setTimeout(fix, t))); })(); /* 홈 화면 앱 세로: 위 안전 여백이 0으로 읽혀 아이콘이 시계·배터리 밑에 숨던 것 → 기종별 높이로 (형 2026-12-05) */</script>
+<div id="cpy" style="position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:85;text-align:center;font:400 10px/1 -apple-system,system-ui,sans-serif;letter-spacing:.04em;color:#fff;opacity:.35;pointer-events:none">© 2026 Analog Play. All rights reserved.</div><style>html.h #cpy{bottom:calc(env(safe-area-inset-bottom,0px) + 3px)!important;font-size:9px!important}</style><!-- Copyright (형 2026-12-08 'B 문구', 인트로·감상실 둘 다) -->
+</body></html>

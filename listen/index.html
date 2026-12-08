@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><!-- 홈 화면에 추가하면 주소창 없이 전체 화면 (형 2026-11-30) -->
+<script>/* ?dbg=1: 오류를 화면에 띄움 (아이폰 점검용, 형 2026-12-02) */if(/[?&]dbg=1/.test(location.search)){var __e=[];function __show(m){__e.push(m);var d=document.getElementById('__dbg');if(!d&&document.body){d=document.createElement('pre');d.id='__dbg';d.style.cssText='position:fixed;left:0;right:0;top:40px;z-index:99999;margin:0;padding:8px;background:rgba(160,0,0,.9);color:#fff;font:11px/1.35 monospace;white-space:pre-wrap;max-height:60vh;overflow:auto';document.body.appendChild(d);}if(d)d.textContent=__e.join('\n');}addEventListener('error',function(e){__show('ERR '+e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno);},true);addEventListener('unhandledrejection',function(e){__show('REJ '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason));});addEventListener('load',function(){__show('loaded; pt='+document.documentElement.className);});setInterval(function(){var v=window.visualViewport,c=document.querySelector('canvas'),r=c&&c.getBoundingClientRect(),d=document.getElementById('__dbg');var t='in '+innerWidth+'x'+innerHeight+' vv '+(v?Math.round(v.width)+'x'+Math.round(v.height)+' top'+Math.round(v.offsetTop):'-')+' cv '+(r?Math.round(r.width)+'x'+Math.round(r.height)+' y'+Math.round(r.top):'-')+' doc '+document.documentElement.clientHeight+' cls '+document.documentElement.className+(window.__dbgCam?' cam '+JSON.stringify(window.__dbgCam()):'')+(window.__dbgTuner?' tuner '+JSON.stringify(window.__dbgTuner()):'')+(function(){try{var g=c.getContext('webgl2');return ' buf '+c.width+'x'+c.height+' db '+g.drawingBufferWidth+'x'+g.drawingBufferHeight+' vp '+g.getParameter(g.VIEWPORT).join(',')+' dpr '+devicePixelRatio;}catch(x){return ' bufErr';}})();if(d)d.textContent=__e.concat([t]).join('\n');},500);}</script>
+<title>Album Library — Listening Room</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../play/icons/favicon-32.png"><link rel="apple-touch-icon" href="../play/icons/apple-touch-icon.png"><link rel="manifest" href="../play/app.webmanifest"><meta name="apple-mobile-web-app-title" content="Analog Play"><script>/* 시험용(우리 컴퓨터 주소)일 땐 홈 화면 아이콘을 빨간색·이름 AP Test로 — 정식 앱과 헷갈리지 않게 (형 2026-12-07) */if(location.hostname!=="classicalatlas.me"){document.querySelectorAll("link[rel=apple-touch-icon],link[rel=icon],link[rel=manifest]").forEach(l=>{l.href=l.getAttribute("href").replace(/(apple-touch-icon|favicon-32)\.png/,"$1-test.png").replace("app.webmanifest","app-test.webmanifest")});document.querySelector("meta[name=apple-mobile-web-app-title]").content="AP Test"}</script><meta name="theme-color" content="#0e0e0f"><meta property="og:type" content="website"><meta property="og:site_name" content="Analog Play"><meta property="og:title" content="Analog Play"><meta property="og:description" content="A 3D listening room: LP, CD, tape, radio and TV."><meta property="og:url" content="https://classicalatlas.me/play/"><meta property="og:image" content="https://classicalatlas.me/play/icons/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="A 3D listening room: LP, CD, tape, radio and TV."><!-- 홈 화면 아이콘·카톡 미리보기 (형 2026-12-04) -->
+
+<script>/* 그리기 전에 모드 표시부터: 메인 미니 칸이 로딩 중에 버튼줄·휴대폰 안내를 잠깐 보이던 것 (형 2026-11-29) */(function(){var q=new URLSearchParams(location.search),h=document.documentElement;if(q.get('mini')==='1')h.classList.add('mini');if(q.get('mini')==='1'&&q.get('lb')==='0')h.classList.add('nolb');if(q.get('phone')==='1'){h.classList.add('phone');if(innerHeight>innerWidth)h.classList.add('pt');}if(q.get('phone')==='1'&&q.get('rot')==='1')h.classList.add('rot');/* 형 2026-12-05: 데모로 열 때 Roon 앨범으로 넘어갈지 정하기 전엔 안 그림 — 데모가 한 번 그려졌다 바뀌며 껌뻑이던 것. 최대 3초 */try{var d=q.get('deck')||localStorage.getItem('alListenDeck')||'lp';if(q.get('demo')==='1'&&q.get('mini')!=='1'&&/^(lp|cd|tape)$/.test(d)&&localStorage.getItem('apConn')){h.classList.add('ap-wait');setTimeout(function(){h.classList.remove('ap-wait');},3000);}}catch(e){}})();</script>
+<style>html.ap-wait body>*{visibility:hidden!important}</style>
+<style>/* 한 줄 알림 (형 2026-12-05): 위 단추 줄 아래 가운데, 4.5초 */.aptoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 74px);transform:translateX(-50%);z-index:70;max-width:min(86vw,520px);width:max-content;text-align:center;padding:10px 16px;border-radius:12px;background:rgba(0,0,0,.78);color:#fff;font-size:13px;line-height:1.5;pointer-events:none;opacity:0;transition:opacity .25s;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.aptoast.on{opacity:1}.aptoast span{opacity:.7}.aptoast b{font-weight:600}</style>
+<style>/* 기기 두 묶음 (형 2026-12-05): 다른 묶음 단추는 안 보임 */html.grp-m #deck [data-d=radio],html.grp-m #deck [data-d=dab],html.grp-m #deck [data-d=tv],html.grp-m #radm,html.grp-m #tvm,html.grp-b #deck [data-d=lp],html.grp-b #deck [data-d=cd],html.grp-b #deck [data-d=tape],html.grp-b #lpm,html.grp-b #cdm,html.grp-b #tpm{display:none!important}</style>
+<style>
+@font-face{font-family:'Pretendard';font-weight:45 920;font-display:swap;src:local('Pretendard Variable'),url(./PretendardVariable.woff2) format('woff2')}
+html,body{margin:0;height:100%;background:#010102;color:#fff;font-family:Pretendard,-apple-system,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.info{position:fixed;left:28px;top:24px;bottom:96px;width:min(280px,24vw);display:flex;flex-direction:column;gap:6px;pointer-events:none;overflow:hidden}
+.info .cv{width:100%;aspect-ratio:1;object-fit:cover;border-radius:0;box-shadow:0 14px 34px rgba(0,0,0,.55);margin-bottom:14px;background:#111}
+.info .cv[src=""]{visibility:hidden}
+.info .ar{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+.info .tt{font-size:21px;font-weight:600;line-height:1.3}
+.info .meta{font-size:12px;opacity:.5;line-height:1.7;margin-top:4px}
+.info .np{position:relative;margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.4)} html.demo .info .np{border-top-color:transparent}
+.info .lb{font-size:11px;letter-spacing:.18em;opacity:.5}
+.info .nt{font-size:14px;font-weight:500;line-height:1.4;margin-top:6px}
+.info .bar{height:2px;background:rgba(255,255,255,.14);margin-top:12px;border-radius:2px;overflow:hidden}
+.info .bar i{display:block;height:100%;width:0;background:rgba(255,255,255,.85)}
+.info .tm{font-size:12px;opacity:.55;margin-top:8px;font-variant-numeric:tabular-nums;letter-spacing:.06em;display:flex;justify-content:space-between}
+.close{position:fixed;right:22px;top:20px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.04);color:#fff;font-size:20px;line-height:38px;text-align:center;cursor:pointer}
+.close:hover{background:rgba(255,255,255,.12)}
+.list{position:fixed;right:26px;top:76px;bottom:96px;width:min(300px,26vw);overflow:auto;padding:0;scrollbar-width:none;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.list::-webkit-scrollbar{display:none}
+.list button{all:unset;box-sizing:border-box;display:flex;gap:10px;width:100%;padding:7px 2px;cursor:pointer;font-size:13px;line-height:1.35;opacity:.32;transition:opacity .25s}
+.list button:hover{opacity:.7}
+.list button.cur{opacity:1;font-weight:600}
+.list i{font-style:normal;opacity:.6;min-width:20px;font-variant-numeric:tabular-nums}
+.help{position:fixed;left:28px;bottom:22px;font-size:12px;opacity:.4;pointer-events:none;line-height:1.6}
+.credit{position:fixed;right:22px;bottom:22px;font-size:11px;opacity:.3}
+.credit a{color:inherit}
+#rlist{display:none} html.deck-radio #list{display:none} html.deck-radio #rlist{display:block} html.deck-radio #i-cv{display:none} /* 라디오: 오른쪽은 방송 목록, 왼쪽 표지는 숨김 (형 2026-11-30) */
+html.demo .views button[data-d=radio]{display:inline!important} html.demo .views button[data-d=dab]{display:inline!important} html.demo .views button[data-d=tv]{display:inline!important} #tvlist{display:none} html.phone.deck-tv .info{width:min(170px,20vw)!important} html.phone.deck-tv .info .tt{font-size:11px} html.phone.deck-tv .info .nt{font-size:9.5px} html.phone.deck-tv .info .tm{font-size:9px} /* 아이폰 TV: 위 글자 작게 (형 2026-11-30) */ html.deck-tv #vw button[data-v=top]{display:none} html.deck-tv #list{display:none} html.deck-tv #tvlist{display:block} html.deck-tv #i-cv{display:none} /* TV (형 2026-11-30) */
+.tvwrap{position:fixed;left:0;top:0;width:640px;height:522px;transform-origin:0 0;pointer-events:none;visibility:hidden;border-radius:67px/67px;overflow:hidden;background:#000;opacity:0;transition:opacity .5s} .tvwrap.play,.tvwrap.tap{opacity:1} .tvwrap.tap{pointer-events:auto} html:not(.deck-tv) .tvwrap{display:none}
+.tvui{position:fixed;transform:translate(-50%,-50%);display:flex;align-items:center;gap:calc(var(--s)*.42);opacity:0;pointer-events:none;transition:opacity .25s} .tvui.on{opacity:1;pointer-events:auto} html:not(.deck-tv) .tvui{display:none} .tvui button{all:unset;cursor:pointer;width:var(--s);height:var(--s);border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;-webkit-tap-highlight-color:transparent} .tvui button:active{background:rgba(0,0,0,.8)} .tvui button:nth-child(2){width:calc(var(--s)*1.3);height:calc(var(--s)*1.3)} .tvui svg{width:48%;height:48%;fill:#fff} .tvui .pa,.tvui.playing .pl{display:none} .tvui.playing .pa{display:inline} /* TV 2 화면 터치 조작 (형 2026-12-04) */
+.tvvid{position:absolute;top:0;bottom:0;left:-144px;right:-144px} .tvfile{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;display:none} .tvwrap.file .tvfile{display:block} .tvam{position:absolute;inset:0;display:none;background:#000} .tvwrap.amv .tvam{display:block} .tvwrap.amv #tvyt,.tvwrap.amv iframe{visibility:hidden} .tvam video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover} /* Apple Music 영상 (형 2026-12-08) */ .tvwrap.file #tvyt,.tvwrap.file iframe{visibility:hidden} .tvwrap.pick{opacity:1} .tvpick{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:auto;font:600 30px/1 system-ui,-apple-system,sans-serif;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.7);border-radius:999px;padding:22px 40px;cursor:pointer} .tvwrap.pick .tvpick{display:block} .tvpick{white-space:nowrap} /* 내 영상 (형 2026-12-06): 파일은 화면 꽉 채움(유튜브와 같게), 고르기 전엔 검은 화면에 선 버튼 하나 */ .tvvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0} /* 16:9 영상을 화면 높이에 꽉 채움 (양옆 조금 잘림, 옛 TV처럼) */ .tvcrt{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%)} .tvglare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 45% at 28% 22%,rgba(255,255,255,.10),transparent 70%)} .tvwrap.tap .tvcrt,.tvwrap.tap .tvglare{display:none}.tvcatch{position:absolute;inset:0;pointer-events:none;touch-action:none;clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,33% 30%,33% 70%,67% 70%,67% 30%,33% 30%)}.tvwrap.tap .tvcatch{pointer-events:auto} /* 라디오: 버튼으로만 다시 (형 2026-11-30) */ html.demo #dcov{display:none!important} .a2hs{position:fixed;left:calc(env(safe-area-inset-left) + 12px);top:calc(var(--sat) + 10px);z-index:50;background:rgba(0,0,0,.82);color:#fff;font-size:13px;padding:8px 10px 8px 14px;border-radius:8px;white-space:normal;width:max-content;max-width:calc(100vw - 84px);box-sizing:border-box;display:flex;align-items:center;gap:6px;line-height:1.35} /* 아이폰 폭에서 양옆으로 넘치던 것 → 줄바꿈, 눈 단추 자리 비움 (2026-12-02 시뮬레이터) */ .a2hs button{all:unset;cursor:pointer;margin-left:10px;opacity:.6;font-size:16px} html.demo .credit{font-size:11px!important;left:auto!important;opacity:.45} /* 데모: Credits 한 단어만 */ /* 데모엔 상세창이 없어 표지 버튼 숨김 */
+#rlist button>span{min-width:0;flex:1} #rlist small{display:block;overflow:hidden;white-space:nowrap;font-size:11px;font-weight:400;opacity:.7;margin-top:2px} #rlist small:empty{display:none} #rlist small span{display:inline-block} #rlist small.run span{padding-left:100%;animation:rtick 14s linear infinite} @keyframes rtick{to{transform:translateX(-100%)}} /* 곡 정보: 지금 방송 아래, 길면 흘러감 (형 2026-11-30) */
+html.demo .credit{left:28px;bottom:12px;font-size:10px;line-height:1.5;text-align:right}html.demo .help{top:30px;bottom:auto;right:186px} .glow{position:absolute;inset:auto auto 100% 0;width:100%;height:54px;pointer-events:none} html.phone .glow{display:none} @media (max-width:760px){.glow{display:none}} /* 데모 소리 빛: 곡목 아래, 출처 줄 바로 위 */ /* 데모(샘플): 작동 방법은 화면 위, 출처는 아래 버튼 줄 밑 (형 2026-11-30: 둘이 겹침) */
+.views{position:fixed;left:50%;bottom:52px;translate:-50% 0;display:flex;gap:6px;padding:5px;border-radius:999px;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.views button{all:unset;cursor:pointer;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.08em;opacity:.55}
+.views button:hover{opacity:.85}
+.views button.on{opacity:1;background:rgba(255,255,255,.14)}
+.views .sep{width:1px;align-self:stretch;margin:4px 4px;background:rgba(255,255,255,.18)}
+.views{white-space:nowrap;flex-wrap:nowrap}.views button{white-space:nowrap;flex:none}
+.snd{display:flex;gap:4px}
+.skins{display:flex;align-items:center;gap:8px;padding:0 8px 0 4px}
+.views .skins button{padding:0;width:14px;height:14px;border-radius:50%;background:var(--c);opacity:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.views .skins button.on{background:var(--c);box-shadow:0 0 0 2px rgba(0,0,0,.6),0 0 0 3.5px rgba(255,255,255,.9)}
+html.mini .info,html.mini .list,html.mini .close,html.mini .views,html.mini .help,html.mini .credit{display:none!important}
+html.mini canvas{pointer-events:none;cursor:default}
+.mini-cap,.mini-go,.mini-lb{display:none}
+html.mini.nolb .mini-lb{display:none!important}
+html.mini .mini-lb{display:block;position:fixed;left:clamp(18px,3vw,34px);top:clamp(14px,2.2vw,24px);font-size:12px;font-weight:700;letter-spacing:.2em;color:#ffd21f;pointer-events:none}
+html.mini .mini-cap{display:block;position:fixed;left:clamp(18px,3vw,34px);bottom:clamp(16px,2.6vw,28px);max-width:42vw;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+html.mini .mini-cap .lb{font-size:11px;letter-spacing:.18em;opacity:.55}
+html.mini .mini-cap .tt{font-size:clamp(15px,1.5vw,20px);font-weight:600;line-height:1.3;margin-top:6px}
+html.mini .mini-cap .ar{font-size:12px;opacity:.6;margin-top:4px;letter-spacing:.06em}
+html.mini .mini-go{display:inline-block;margin-top:12px;padding:7px 16px;border:1px solid rgba(255,255,255,.55);border-radius:8px;font-size:12px;font-weight:700;letter-spacing:.06em;pointer-events:none}
+.need{position:fixed;left:50%;top:50%;translate:-50% -50%;width:min(420px,86vw);display:flex;flex-direction:column;gap:12px;padding:22px 24px;border-radius:14px;background:rgba(20,20,22,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 20px 60px rgba(0,0,0,.6);font-size:14px;line-height:1.6;z-index:5}
+.need[hidden]{display:none}
+.need>b{font-size:16px}
+.need span{opacity:.75}
+.need a{color:#fff;font-weight:600}
+.need a[hidden]{display:none}
+.need button{all:unset;cursor:pointer;align-self:flex-end;font-size:13px;opacity:.6;padding:4px 2px}
+.need button:hover{opacity:1}
+/* 아이폰 가로 (형 2026-11-29): 턴테이블만 화면 가득 · 왼쪽 위에 제목·곡·시간만 작게 · 보기/색/소리/설명/닫기 없음 (세로로 돌리면 닫힘) */
+html.phone .list,html.phone .help,html.phone .close{display:none!important}
+html.phone.rot .close{display:block!important;top:10px;right:auto;left:auto;right:calc(env(safe-area-inset-right) + 10px);width:32px;height:32px;line-height:30px;font-size:17px;background:rgba(0,0,0,.45)}
+html.phone.rot .views{right:calc(env(safe-area-inset-right) + 52px)}
+/* 아이폰 가로 (형 2026-11-29): 오른쪽 위에 작게 — 보기 각도 · 몸체 색 · 기계 전환. FREE·소리 메뉴는 없음 */
+html.phone .views{left:auto;right:calc(env(safe-area-inset-right) + 10px);top:10px;bottom:auto;translate:none;padding:3px;gap:2px;background:rgba(0,0,0,.45)}
+html.phone .views button{padding:5px 8px;font-size:9.5px;letter-spacing:.06em}
+html.phone #snd,html.phone #snd+.sep,html.phone .views .sep:has(+#snd){display:none!important}
+html.phone .views .skins{gap:0;padding:0 2px}
+/* 손가락으로 누르기 쉽게 (형 2026-11-29): 누르는 칸은 28px, 보이는 점은 12px */
+html.phone .views .skins button,html.phone .views .skins button.on{width:28px;height:28px;padding:0;background:transparent!important;box-shadow:none!important;display:grid;place-items:center}
+html.phone .views .skins button::before{content:'';width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+html.phone .views .skins button.on::before{box-shadow:0 0 0 2px rgba(0,0,0,.6),0 0 0 3.5px rgba(255,255,255,.9)}
+html.phone .views .sep{margin:3px 2px}
+.views .dsw,.views .dsw-sep{display:none} html.phone .views .dsw-sep{display:block} html.phone .views .dsw{display:grid;place-items:center;padding:4px 7px;opacity:.75}
+html.phone .views .dsw svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dnote{display:none} html.phone .dnote{display:block;position:fixed;right:calc(env(safe-area-inset-right) + 12px);top:46px;font-size:11px;opacity:0;transition:opacity .3s;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.8)} html.phone .dnote.on{opacity:.75}
+html.phone .info{left:calc(env(safe-area-inset-left) + 14px);top:12px!important;bottom:auto!important;width:min(200px,22vw);gap:2px;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+html.phone .info .cv,html.phone .info .meta,html.phone .info .lb,html.phone .info .bar{display:none}
+html.phone .info .ar{font-size:9.5px;letter-spacing:.12em}
+html.phone .info .tt{font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.phone .info .np{display:block!important;margin-top:6px;padding-top:6px}
+html.phone .info .nt{font-size:11.5px;margin-top:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.phone .info .tm{font-size:10.5px;margin-top:4px}
+html.phone .credit{right:calc(env(safe-area-inset-right) + 10px);bottom:6px;font-size:9px;opacity:.25}
+div.rot{display:none} /* 휴대폰 안내는 휴대폰 세로일 때만 (html.rot 클래스와 헷갈리지 않게 div) */
+@media (orientation:portrait){html.phone .rot{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#010102;text-align:center}
+ html.phone .rot svg{width:64px;height:64px;opacity:.85;animation:rot 2.4s ease-in-out infinite}
+ html.phone .rot b{font-size:17px}
+ html.phone .rot button{all:unset;cursor:pointer;font-size:14px;opacity:.55;padding:10px 18px;margin-top:10px}}
+@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+html.deck-cd #snd,html.deck-cd #snd+.sep,html.deck-cd .views .sep:has(+#snd){display:none}
+/* 섬처럼 나눈 조작 줄 (형 2026-11-29): 기기 | 각도 | 색 | 소리 */
+.views{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important;gap:8px!important;align-items:center}
+.views .isl{display:flex;align-items:center;gap:4px;padding:5px;border-radius:999px;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.views .sub{display:none;gap:2px;padding:0 4px 0 2px;margin-right:2px;border-right:1px solid rgba(255,255,255,.18)}
+html.deck-lp .views #lpm{display:flex} html.demo.deck-radio .views #radm{display:flex} html:not(.demo) #radm{display:none!important} html.phone.demo .views button[data-grp=radio],html.phone .views button[data-grp=radio]{display:none!important} /* RADIO 1·2 (형 2026-11-30) */
+.views .sub button{padding:7px 9px}
+.views .dcov{display:none} html.phone .views .dcov{display:grid;place-items:center;padding:4px 8px}
+.views .dcov svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linejoin:round}
+.views .skins .grp{display:flex;align-items:center;gap:8px} .views .skins .gsep{width:1px;height:14px;background:rgba(255,255,255,.2);margin:0 4px}
+html.deck-cd #sndi{display:none!important}
+html.phone #sndi{display:none!important}
+html.phone .views{gap:5px!important;flex-wrap:wrap!important;justify-content:flex-end;max-width:calc(100vw - 260px);row-gap:5px!important} html.phone .views .isl{padding:3px;gap:1px;background:rgba(0,0,0,.45)}
+html.phone .views .sub button{padding:5px 7px}
+.err{position:fixed;inset:0;display:none;place-items:center;font-size:15px;opacity:.7}
+@media (max-width:760px){.list{display:none}.info .np{display:none}
+ /* 휴대폰 (형 2026-11-29): 위에 작은 표지+제목 한 줄, 아래 보기 버튼은 옆으로 밀어서, 설명 글은 숨김 */
+ html:not(.mini) .info{left:16px;right:72px;top:calc(var(--sat) + 16px);bottom:auto!important;width:auto;display:grid;grid-template-columns:64px 1fr;column-gap:12px;row-gap:2px;align-items:end}
+ html:not(.mini) .info .cv{grid-row:1/4;width:64px;margin:0;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+ html:not(.mini) .info .ar{font-size:10.5px}
+ html:not(.mini) .info .tt{font-size:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ html:not(.mini) .info .meta{display:none}
+ .close{top:calc(var(--sat) + 16px);right:16px}
+ .help{display:none}
+ .views{left:8px;right:8px;translate:none;bottom:calc(env(safe-area-inset-bottom) + 26px);overflow-x:auto;scrollbar-width:none;gap:2px}
+ .views::-webkit-scrollbar{display:none}
+ .views button{padding:7px 10px;font-size:11.5px}
+ .credit{bottom:calc(env(safe-area-inset-bottom) + 6px);right:12px;font-size:10px}
+}
+
+/* 아이폰 가로 (형 2026-11-30): 위아래가 좁으니 버튼은 왼쪽 세로줄, 맨 아래는 곡 번호 줄, 정보는 시간만 굵게 */
+html.phone .views{left:calc(env(safe-area-inset-left) + 8px)!important;right:auto!important;top:8px!important;bottom:auto!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:flex-start!important;max-width:none!important;gap:6px!important}
+html.phone .views .isl{flex-direction:column;align-items:stretch;border-radius:12px;gap:0}
+html.phone .views .isl>button,html.phone .views .isl>.sub>button{padding:5px 6px;font-size:9.5px;text-align:center}
+html.phone .views .sub{flex-direction:row;justify-content:center;border-right:0!important;margin:0!important;padding:0!important}
+html.phone .views .isl>.sep,html.phone .views .dsw-sep{width:auto!important;height:1px!important;margin:3px 6px!important;align-self:stretch}
+html.phone .views .skins{display:grid!important;grid-template-columns:repeat(2,26px);justify-content:center}
+html.phone .views .skins button,html.phone .views .skins button.on{width:26px!important;height:24px!important}
+html.phone .info{left:calc(env(safe-area-inset-left) + 92px)!important;width:min(240px,30vw)!important}
+html.phone .info .tm{font-weight:600;font-size:12px;opacity:.85;margin-top:5px} html.phone .info .tm span:first-child{display:none}
+html.phone .credit{top:calc(var(--sat) + 10px)!important;bottom:auto!important;right:calc(env(safe-area-inset-right) + 12px)!important;left:auto!important}
+html.phone.rot .credit{top:52px!important}
+.tstrip{display:none} html.phone .tstrip{display:flex;flex-direction:column;align-items:flex-end;position:fixed;right:calc(env(safe-area-inset-right) + 8px);top:calc(var(--sat) + 34px);bottom:calc(env(safe-area-inset-bottom) + 6px);gap:0;overflow-y:auto;scrollbar-width:none;text-shadow:0 1px 6px rgba(0,0,0,.8);z-index:5} /* 형 2026-11-30: 곡 번호는 오른쪽 세로줄 */
+html.phone .tstrip::-webkit-scrollbar{display:none}
+html.phone .tstrip button{all:unset;flex:none;cursor:pointer;padding:2px 6px;line-height:15px;font-size:12px;font-variant-numeric:tabular-nums;opacity:.42;color:#fff}
+html.phone .tstrip button.cur{opacity:1;font-weight:700} html.phone .tstrip[data-k=radio] button{padding:6px 6px;font-size:12px} html.phone .tstrip[data-k=radio] button span{font-size:11px;margin-right:6px} /* 라디오: 방송국 이름 + 주파수, 버튼 넉넉히 (형 2026-11-30) */
+
+/* 아이폰 가로 왼쪽 줄 크게 (형 2026-11-30: 조작하기 힘듦) — 위아래 꽉 차게, 버튼 높이 고르게, 색은 4개(2×2)까지만 */
+html.phone .views{top:calc(var(--sat) + 8px)!important;bottom:calc(env(safe-area-inset-bottom) + 8px)!important;width:82px}
+html.phone .views>.isl{flex:5 1 0;min-height:0;padding:4px!important}
+html.phone .views>#col{flex:2.2 1 0} html.phone .views>#deck{flex:10 1 0} html.phone .views>#vw{flex:5 1 0} html.phone .views>#look{flex:3 1 0} /* 칸 높이 = 줄 수만큼 (형 2026-12-02: CD 2 생겨 기기 8줄이 눌려 겹침) */
+html.phone .views .isl>button,html.phone .views .isl>.sub{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;font-size:11.5px!important;padding:0 6px!important;letter-spacing:.06em}
+html.phone .views .isl>.sub>button{flex:1;height:100%;display:flex;align-items:center;justify-content:center;font-size:11.5px!important;padding:0!important}
+html.phone .views #col .skins{height:100%;grid-template-columns:repeat(2,1fr)!important;grid-auto-rows:1fr;align-items:center;justify-items:center;width:100%}
+html.phone .views .skins button,html.phone .views .skins button.on{width:30px!important;height:30px!important}
+html.phone .views .skins button::before{width:16px!important;height:16px!important}
+html.phone .views .skins .grp{display:contents} html.phone .views .skins .gsep{display:none}
+html.phone .views .skins>button:nth-of-type(n+5){display:none!important}
+html.phone .views .skins [data-p]{display:none!important} /* 빈티지: 아이폰은 상판 회색 고정, 나무 4가지만 */
+html.phone .info{left:calc(env(safe-area-inset-left) + 104px)!important}
+
+/* 색 점 2×2: 칸 안에서 정확히 가운데, 위아래·좌우 여백 같게 (형 2026-11-30: 애매하게 안 맞음) */
+html.phone .views>#col{display:flex;padding:6px!important}
+html.phone .views>#col>.skins{flex:1 1 auto;align-self:stretch;width:auto!important;height:auto!important;margin:0!important;padding:0!important;display:grid!important;grid-template-columns:30px 30px!important;grid-template-rows:30px 30px!important;align-content:center!important;justify-content:center!important;grid-auto-rows:0!important;place-items:center!important;gap:0!important}
+
+/* 전체 숨김 (형 2026-11-30): 눈 아이콘을 누르면 글자·버튼·목록이 사라지고 기계만, 다시 누르면 보임 */
+.uitog{position:fixed;right:72px;top:20px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.04);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0;z-index:30}
+.uitog svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linejoin:round}
+html.phone .uitog{right:calc(env(safe-area-inset-right) + 10px);top:calc(var(--sat) + 6px);width:32px;height:32px;background:rgba(0,0,0,.45)}
+html.phone .uitog svg{width:16px;height:16px}
+html.phone .credit{right:calc(env(safe-area-inset-right) + 52px)!important}
+html.phone .tstrip{top:calc(var(--sat) + 46px)!important}
+html.phone.rot .uitog{right:calc(env(safe-area-inset-right) + 50px)}
+html.mini .uitog{display:none}
+.info,.views,.list,#rlist,.tstrip,.credit,.help,.glow,.close,.a2hs,.dnote{transition:opacity .25s}
+html.ui-off .info,html.ui-off .views,html.ui-off .list,html.ui-off #rlist,html.ui-off .tstrip,html.ui-off .credit,html.ui-off .help,html.ui-off .glow,html.ui-off .close,html.ui-off .a2hs,html.ui-off .dnote{opacity:0!important;pointer-events:none!important}
+html.ui-off .uitog{opacity:.45;background:transparent;border-color:rgba(255,255,255,.15)}
+
+/* 아이폰: Credits는 왼쪽 줄 맨 아래 색 버튼 옆 (형 2026-11-30) */
+html.phone .credit{top:auto!important;right:auto!important;left:calc(env(safe-area-inset-left) + 100px)!important;bottom:calc(env(safe-area-inset-bottom) + 10px)!important;text-align:left!important}
+html.phone.rot .credit{top:auto!important}
+
+/* 아이폰: LP 1 · LP 2 두 줄로 (형 2026-11-30: LP 아래 1·2는 헷갈림) */
+html.phone .views [data-d=lp]{display:none!important}
+html.phone .views .sub{display:flex!important;flex-direction:column!important;flex:2 1 0!important}
+html.phone .views .isl>.sub>button{width:100%;flex:1 1 0}
+
+/* 아이폰 왼쪽 줄: 네모 칸 없이 깨끗하게, 묶음 사이는 가는 선 하나 (형 2026-11-30) */
+html.phone .views>.isl{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important;box-shadow:none!important;padding:4px 0!important}
+html.phone .views>.isl+.isl{border-top:1px solid rgba(255,255,255,.28)}
+html.phone .views{gap:4px!important}
+html.phone .views button{text-shadow:0 1px 6px rgba(0,0,0,.85)}
+html.phone .views .isl>button.on,html.phone .views .isl>.sub>button.on{background:none!important;opacity:1;font-weight:700}
+html.phone .views .isl>.sep,html.phone .views .dsw-sep{display:none!important}
+
+/* 묶음 사이 선은 짧게 가운데, 왼쪽 줄 전체 오른쪽에 세로선 하나 (형 2026-11-30) */
+html.phone .views>.isl+.isl{border-top:0!important;position:relative}
+html.phone .views>.isl+.isl::before{content:'';position:absolute;top:-3px;left:30%;right:30%;height:1px;background:rgba(255,255,255,.28)}
+html.phone .views::after{content:'';position:absolute;top:6px;bottom:6px;right:-8px;width:1px;background:rgba(255,255,255,.22)}
+
+/* 세로선을 왼쪽 줄 내용과 정보 글자 사이 한가운데로 (형 2026-11-30: 한쪽에 치우침) — 내용 끝 79 · 선 96 · 글자 113 */
+html.phone .views::after{right:-6px!important}
+html.phone .info{left:calc(env(safe-area-inset-left) + 113px)!important}
+html.phone .credit{left:calc(env(safe-area-inset-left) + 113px)!important}
+
+/* 색 점 간격 줄임 30 → 24 (형 2026-11-30), 세로선은 다시 가운데 */
+html.phone .views>#col>.skins{grid-template-columns:24px 24px!important;grid-template-rows:24px 24px!important}
+html.phone .views .skins button,html.phone .views .skins button.on{width:24px!important;height:24px!important}
+html.phone .views::after{right:-3px!important}
+
+html.phone .dnote{right:auto!important;left:50%!important;translate:-50% 0;top:calc(var(--sat) + 60px)!important;font-size:13px!important;line-height:1.45;background:rgba(0,0,0,.72);padding:8px 14px;border-radius:8px;width:max-content;max-width:calc(100vw - 48px);text-align:center;z-index:60} /* 위 단추 줄 아래로 (형 2026-12-05: 단추와 겹침) */ html.phone .dnote.on{opacity:1!important} /* 안내 한 줄: 위 가운데 */
+
+/* 아이폰 LP 1 색: 검정·버건디·남색·월넛 (형 2026-11-30: 흰색 빼고 나무) */
+html.phone #skins[data-k=lp]>button[data-s=white],html.phone #skins[data-k=lp]>button[data-s=orange]{display:none!important}
+html.phone #skins[data-k=lp]>button[data-s=walnut]{display:grid!important}
+
+#h-tt{transition:opacity .25s} #h-tt.rseek{opacity:.4} .rblink{animation:rblink .9s ease-in-out 1} @keyframes rblink{0%,50%,100%{opacity:1}25%,75%{opacity:.2}} /* 라디오: 잡히면 두 번 깜빡 (형 2026-11-30) */
+html.toon-line #col{opacity:.3;pointer-events:none} /* 선만 모드: 색은 자리 그대로 두고 흐리게 (형 2026-12-01: 아래 줄 다시 설계) */
+.views .isl[data-lab]{position:relative} .views .isl[data-lab]::before{content:attr(data-lab);position:absolute;bottom:100%;left:16px;margin-bottom:6px;font-size:11px;font-weight:500;letter-spacing:.02em;color:#fff;opacity:.45;pointer-events:none;white-space:nowrap} /* 칸 이름표 */
+html.phone .views .isl[data-lab]::before{display:none}
+#mdl .sub{border-right:0!important;margin:0!important;padding:0!important;gap:2px} #mdl #one{display:none} html:not(.deck-lp):not(.deck-radio):not(.deck-cdp):not(.deck-tapep):not(.deck-tvp) #mdl #one{display:flex} .views #cdm{display:none} html.deck-cdp .views #cdm{display:flex} html.phone .views [data-d=cd]{display:none!important} .views #tvm{display:none} html.demo.deck-tvp .views #tvm,html.phone.demo .views #tvm{display:flex} html.phone.demo .views button[data-d=tv]{display:none!important} .views #tpm{display:none} html.deck-tapep .views #tpm,html.phone .views #tpm{display:flex} html.phone .views [data-d=tape]{display:none!important} #mdl #one button{cursor:default}
+html.phone #mdl{display:none!important}
+html:not(.phone) .views #col{height:39px;box-sizing:border-box;padding:0 14px} /* 색 칸도 다른 칸과 같은 높이 (형 2026-12-01) */
+#look button{min-width:0}
+
+/* ===== 아이폰 세로 (형 2026-12-02): 돌리지 않아도 됨 — 위 정보 · 가운데 위쪽 기기 · 아래 목록 · 맨 아래 버튼 줄 (가로는 집중 모드 그대로) ===== */
+html.phone .tstrip .tn{display:none}
+html.phone.pt div.rot{display:none!important}
+html.phone.pt .info{left:calc(env(safe-area-inset-left) + 18px)!important;right:70px!important;top:calc(var(--sat) + 14px)!important;width:auto!important;max-width:none!important}
+html.phone.pt .info .tt{font-size:18px!important;line-height:1.25!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.phone.pt .info .ar{font-size:11px!important}
+html.phone.pt .info .np,html.phone.pt .info .bar,html.phone.pt .info .meta{display:none!important}
+html.phone.pt .tstrip{left:calc(env(safe-area-inset-left) + 10px)!important;right:calc(env(safe-area-inset-right) + 10px)!important;top:58%!important;bottom:calc(env(safe-area-inset-bottom) + 70px)!important;align-items:stretch!important;border-top:1px solid rgba(255,255,255,.18);padding-top:4px}
+html.phone.pt .tstrip button{display:flex;gap:14px;padding:9px 8px!important;line-height:18px!important;font-size:13px!important;opacity:.55}
+html.phone.pt .tstrip button.cur{opacity:1}
+html.phone.pt .tstrip .tn{display:block;font-style:normal;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.phone.pt .views{left:calc(env(safe-area-inset-left) + 8px)!important;right:calc(env(safe-area-inset-right) + 8px)!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 10px)!important;width:auto!important;height:46px!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;gap:0!important;background:rgba(0,0,0,.55)!important;border-radius:23px!important;padding:0 6px!important}
+html.phone.pt .views::-webkit-scrollbar{display:none}
+html.phone.pt .views>.isl{flex:none!important;flex-direction:row!important;align-items:center!important;padding:0 4px!important;min-height:0!important}
+html.phone.pt .views>.isl+.isl{border-top:0!important;border-left:1px solid rgba(255,255,255,.22)}
+html.phone.pt .views .isl>button,html.phone.pt .views .isl>.sub{flex:none!important;height:100%!important}
+html.phone.pt .views .isl>.sub{flex-direction:row!important;width:auto!important}
+html.phone.pt .views .isl>button,html.phone.pt .views .isl>.sub>button{padding:0 9px!important;font-size:11.5px!important;width:auto!important;white-space:nowrap}
+html.phone.pt .views #col .skins{display:flex!important;width:auto!important;height:auto!important;gap:2px}
+html.phone.pt .credit{display:none!important}
+
+/* 세로 아래 절반 = 타일 판 (형 2026-12-02 참고: 스마트홈 벽판) — 4칸 바둑판, 어두운 칸 · 흰 글자 · 재생만 흰 칸 */
+.pp,.pp-sheet{display:none}
+html.phone .views,html.phone .tstrip{display:none!important}   /* 가로·세로 같은 타일판 (형 2026-12-02: 통일성) */
+html.phone.pt .pp{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:8px;position:fixed;z-index:6;left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px);top:67%;bottom:calc(env(safe-area-inset-bottom) + 12px);color:#fff}
+html.phone .pp .t{all:unset;box-sizing:border-box;border-radius:16px;background:rgba(22,22,24,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;cursor:pointer;color:#fff;font-family:inherit}
+.pp small{font-size:9.5px;letter-spacing:.16em;opacity:.55;font-weight:500}
+html.phone .pp .t-now{grid-column:1/5;grid-row:1} html.phone .pp .t-dev{grid-column:1/3;grid-row:2;position:relative} html.phone .pp .t-view{grid-column:3/5;grid-row:2} html.phone .pp .t-look{grid-column:1/3;grid-row:3} html.phone .pp .t-col{grid-column:3/5;grid-row:3}   /* 아래 판은 작게: 지금 곡 / 기기 · 각도 / 모습 · 색 */
+html.phone .pp .t-b{align-items:center;justify-content:center;gap:6px}
+.pp-run{overflow:hidden;white-space:nowrap;font-size:17px;font-weight:600;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent)}
+.pp-run span{display:inline-block} .pp-run.flow span{animation:ppflow var(--d,12s) linear infinite;padding-right:50px}
+@keyframes ppflow{0%,8%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+.t-tm{font-size:12px;opacity:.6;font-variant-numeric:tabular-nums}
+.pp-bar{height:2px;background:rgba(255,255,255,.18);border-radius:2px;overflow:hidden} .pp-bar i{display:block;height:100%;width:0;background:#fff}
+.t-vol svg{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)} .t-vol path{fill:none;stroke-linecap:round;stroke-width:7} .t-vol .trk{stroke:rgba(255,255,255,.12)} .t-vol .val{stroke:#fff}
+.t-vn{display:flex;flex-direction:column;align-items:center;gap:2px} .t-vn b{font-size:30px;font-weight:300;font-variant-numeric:tabular-nums}
+.t-b span{font-size:17px}
+html.phone .pp .t-play{background:#fff;color:#000} .t-play small{opacity:.6}
+.t-dev b,.t-view b,.t-look b{font-size:17px;font-weight:600;letter-spacing:.04em} .t-dev i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:22px;opacity:.5}
+#pp-col{display:flex;flex-wrap:wrap;gap:6px} #pp-col button{all:unset;width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);cursor:pointer} #pp-col button.on{box-shadow:0 0 0 2px #111,0 0 0 3.5px #fff}
+html.phone .pp-sheet.open{display:flex;align-items:flex-end;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45)}
+.pp-sh{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;padding:16px 12px calc(env(safe-area-inset-bottom) + 16px);background:#141416;border-radius:20px 20px 0 0}
+.pp-sh button{all:unset;text-align:center;padding:16px 0;border-radius:14px;background:rgba(255,255,255,.06);color:#fff;font-size:15px;font-weight:600;letter-spacing:.06em;cursor:pointer} .pp-sh button.on{background:#fff;color:#000}
+html.phone .credit{display:none!important}
+/* 아이폰 Copyright는 설정 창 맨 아래 (형 2026-12-08: 하단 Credits 줄이 아이폰엔 없음) */ .st-cpy{margin:22px 0 4px;font-size:11px;line-height:1.5;color:#fff;opacity:.4;text-align:center} .st-cpy a{color:inherit} html:not(.phone) .st-cpy{display:none}
+
+/* 세로: 전체 ↔ 조작부 단추 (형 2026-12-02) */
+.pp-zm{display:none} html.phone .pp-zm{all:unset;display:none!important;align-items:center;gap:6px;position:fixed;z-index:7;right:calc(env(safe-area-inset-right) + 14px);top:calc(67% - 50px);height:36px;padding:0 13px 0 10px;border-radius:18px;background:rgba(22,22,24,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);color:#fff;font-size:12px;letter-spacing:.06em;cursor:pointer}
+.pp-zm svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* 손가락 기준 (형 2026-12-02): 누르는 자리는 최소 44pt, 다닥다닥 붙이지 않기 */
+.t-cv{display:flex;align-items:center;gap:10px;min-width:0} .t-cv i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)} .t-cv b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-shc{grid-template-columns:1fr} .pp-shc button{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 18px;font-size:14px;letter-spacing:.02em;min-height:28px} .pp-shc button i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)} .pp-shc button.on{background:rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
+html.phone .pp-zm{height:44px;padding:0 16px 0 13px;border-radius:22px;top:calc(67% - 56px)}
+
+/* 가로: 왼쪽 기기 · 오른쪽 세로 타일판 (세로와 같은 타일, 배치만 옆으로) */
+html.phone:not(.pt) .pp{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.1fr 1fr 1fr 1fr;gap:8px;position:fixed;z-index:6;top:calc(var(--sat) + 10px);bottom:calc(env(safe-area-inset-bottom) + 10px);right:calc(env(safe-area-inset-right) + 10px);left:auto;width:min(290px,36vw);color:#fff}
+html.phone:not(.pt) .pp .t-now{grid-column:1/3;grid-row:1} html.phone:not(.pt) .pp .t-dev{grid-column:1/3;grid-row:2} html.phone:not(.pt) .pp .t-view{grid-column:1;grid-row:3} html.phone:not(.pt) .pp .t-look{grid-column:2;grid-row:3} html.phone:not(.pt) .pp .t-col{grid-column:1/3;grid-row:4}
+html.phone:not(.pt) .pp-zm{right:calc(env(safe-area-inset-right) + min(290px,36vw) + 22px);top:auto;bottom:calc(env(safe-area-inset-bottom) + 12px)}
+html.phone:not(.pt) .info{right:calc(min(290px,36vw) + 30px)!important}
+html.phone:not(.pt) .pp-sheet.open{align-items:center;justify-content:flex-end} html.phone:not(.pt) .pp-sh{width:min(340px,44vw);height:100%;overflow:auto;border-radius:20px 0 0 20px;align-content:center}
+
+html.phone:not(.pt) .pp{top:calc(var(--sat) + 58px)!important}   /* 눈 단추 아래부터 */
+html.phone .info .np,html.phone .info .bar,html.phone .info .meta{display:none!important}   /* 곡·시간은 NOW PLAYING 타일에만 (겹치지 않게) */
+
+/* 아이폰 타일: 반투명 유리 (형 2026-12-02 참고: iOS 잠금화면 재생창) — 흐림 + 옅은 흰 막 + 가는 흰 테, 글자는 흰색만 */
+html.phone .pp .t{background:rgba(255,255,255,.10)!important;-webkit-backdrop-filter:blur(26px)!important;backdrop-filter:blur(26px)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.20),0 8px 24px rgba(0,0,0,.18)!important;border-radius:22px!important}
+html.phone .pp{gap:10px!important}
+html.phone .pp small{opacity:.6;letter-spacing:.12em}
+html.phone .pp .t-now .pp-run{font-size:18px;font-weight:600}
+html.phone .pp .pp-bar{height:4px;border-radius:3px;background:rgba(255,255,255,.22)} html.phone .pp .pp-bar i{border-radius:3px;background:rgba(255,255,255,.92)}
+html.phone .pp .t-dev i{opacity:.45}
+html.phone .pp-zm{background:rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(22px)!important;backdrop-filter:blur(22px)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)!important}
+html.phone .pp-sheet.open{background:rgba(0,0,0,.25)!important}
+html.phone .pp-sh{background:rgba(40,40,44,.55)!important;-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+html.phone .pp-sh button{background:rgba(255,255,255,.10)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)} html.phone .pp-sh button.on{background:rgba(255,255,255,.28)!important;color:#fff!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9)!important}
+
+/* 아이폰 가로: 세로와 똑같은 3줄 (형 2026-12-02: 곡명 한 줄 + 나머지 넷은 2칸씩) — 줄 높이 같게, 위·아래·오른쪽 여백 같게 */
+html.phone:not(.pt) .pp{grid-template-columns:1fr 1fr!important;grid-template-rows:1fr 1fr 1fr!important;gap:10px!important;top:calc(var(--sat) + 64px)!important;bottom:calc(env(safe-area-inset-bottom) + 14px)!important;right:calc(env(safe-area-inset-right) + 14px)!important;width:min(300px,36vw)!important}
+html.phone:not(.pt) .pp .t-now{grid-column:1/3!important;grid-row:1!important} html.phone:not(.pt) .pp .t-dev{grid-column:1!important;grid-row:2!important} html.phone:not(.pt) .pp .t-view{grid-column:2!important;grid-row:2!important} html.phone:not(.pt) .pp .t-look{grid-column:1!important;grid-row:3!important} html.phone:not(.pt) .pp .t-col{grid-column:2!important;grid-row:3!important}
+html.phone:not(.pt) .pp .t{padding:9px 12px!important} html.phone:not(.pt) .pp .t-dev b,html.phone:not(.pt) .pp .t-view b,html.phone:not(.pt) .pp .t-look b{font-size:16px} html.phone:not(.pt) .pp .t-now .pp-run{font-size:15px} html.phone:not(.pt) .pp .t-dev i{right:10px}
+html.phone:not(.pt) .t-cv i{width:22px;height:22px} html.phone:not(.pt) .t-cv b{font-size:12px;white-space:normal;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical} /* 가로: 긴 색 이름은 두 줄로 (Walnut · Wine Gold 잘림, 2026-12-02) */
+html.phone:not(.pt) .close,html.phone:not(.pt) .uitog{top:calc(var(--sat) + 12px)!important;right:calc(env(safe-area-inset-right) + 14px)!important}
+
+html.phone .info{display:none!important}   /* 왼쪽 위 타이틀 없앰 — 지금 곡 칸 안으로 */
+html.phone .pp #pp-al{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.08em;text-transform:uppercase}
+html.phone.pt .pp{top:calc(var(--sat) + 0px + 66%)!important}
+
+html.phone .pp .t{border-radius:14px!important}   /* 칸 모서리 덜 둥글게 (형 2026-12-02) */
+html.phone .pp-zm{border-radius:14px!important}
+html.phone .pp-sh button{border-radius:10px!important} html.phone .pp-sh{border-radius:16px 16px 0 0!important}
+html.phone:not(.pt) .pp-sh{border-radius:16px 0 0 16px!important}
+html.phone,html.phone body{position:fixed;inset:0;overscroll-behavior:none;touch-action:none} html.phone .pp-sh{touch-action:pan-y} /* 아이폰 사파리: 페이지 확대·밀림 막기 — 가로로 돌리면 기기가 판 밑으로 밀리고 단추가 사라지던 것 (형 2026-12-02) */
+:root{--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)} /* 아이폰 가로: 카메라 구멍(다이내믹 아일랜드) 자리 — 3D 기기 배치에 씀 */
+html.phone .uitog{display:none!important} /* 아이폰: 눈 단추 뺌 — 아래 판은 안 숨겨서 하는 일이 없음 (형 2026-12-02) */
+
+/* 아이폰 아래 판 (형 2026-12-03): 곡목 한 줄 + 네 칸 한 줄, 글자 대신 아이콘 — 세로·가로 같게 */
+html.phone .pp,html.phone.pt .pp,html.phone:not(.pt) .pp{grid-template-columns:repeat(4,1fr)!important;grid-template-rows:60px 54px 44px!important;top:auto!important;gap:10px!important}
+html.phone .pp .t-now,html.phone:not(.pt) .pp .t-now{grid-column:1/5!important;grid-row:1!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px;padding:0 16px!important;position:relative;overflow:hidden}
+html.phone .pp .t-dev,html.phone:not(.pt) .pp .t-dev{grid-column:1!important;grid-row:2!important} html.phone .pp .t-view,html.phone:not(.pt) .pp .t-view{grid-column:2!important;grid-row:2!important} html.phone .pp .t-look,html.phone:not(.pt) .pp .t-look{grid-column:3!important;grid-row:2!important} html.phone .pp .t-col,html.phone:not(.pt) .pp .t-col{grid-column:4!important;grid-row:2!important}
+html.phone .pp .t-now .pp-run,html.phone:not(.pt) .pp .t-now .pp-run{font-size:16px!important;flex:0 1 auto;min-width:0;max-width:70%} html.phone .pp .pp-run:not(.flow){-webkit-mask-image:none;mask-image:none}
+html.phone .pp #pp-al{flex:1 1 0;min-width:0;font-size:12px;letter-spacing:0!important;text-transform:none!important}
+html.phone .pp .t-tm{flex:none;font-size:12px}
+html.phone .pp .pp-bar{position:absolute;left:0;right:0;bottom:0;height:3px!important;border-radius:0!important}
+/* 곡 칸 두 줄 (형 2026-12-03): 위 작곡가·곡명, 아래 연주자 · 시간 */
+html.phone .pp .t-now,html.phone:not(.pt) .pp .t-now{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center!important;gap:4px 12px!important}
+html.phone .pp .t-now .pp-run,html.phone:not(.pt) .pp .t-now .pp-run{grid-column:1/3;max-width:none!important} html.phone .pp #pp-al{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.phone .pp .t-ic{align-items:center!important;justify-content:center!important;padding:0!important}
+.t-ic svg{width:37px;height:37px;fill:none;stroke:#fff;stroke-width:.85;stroke-linecap:round;stroke-linejoin:round}
+html.phone .pp .t-opt,html.phone:not(.pt) .pp .t-opt{--tw:calc((100% - 30px)/4);--w:min(100%,max(var(--tw),calc((var(--n,2) - 2)*44px + 80px)));--cx:calc((var(--tw) + 10px)*var(--i,0) + var(--tw)/2);grid-column:1/5!important;grid-row:3!important;position:absolute!important;top:0;bottom:0;width:var(--w)!important;left:clamp(0px,calc(var(--cx) - var(--w)/2),calc(100% - var(--w)));flex-direction:row!important;align-items:stretch!important;justify-content:stretch!important;gap:0;padding:4px!important;cursor:default} /* 누른 칸 바로 아래, 선택지 수만큼의 폭 (형 2026-12-03 그림) */
+html.phone .pp .t-ic.dim{opacity:.3;pointer-events:none} /* 형 2026-12-07: 튜닝 없는 기기(TAPE·RADIO·TV)는 튜닝 칸 흐리게 */
+html.phone .pp .t-opt button{all:unset;flex:1 1 0;min-width:0;display:grid;place-items:center;cursor:pointer;border-radius:10px;opacity:.5} html.phone .pp .t-opt button[data-o^=c],html.phone .pp .t-opt button[data-o^=l]{opacity:1} html.phone .pp .t-opt button.on{opacity:1;background:rgba(255,255,255,.2)}
+html.phone .pp .t-opt svg{width:31px;height:31px;fill:none;stroke:#fff;stroke-width:.9;stroke-linecap:round;stroke-linejoin:round} html.phone .pp .t-opt svg.mic{width:35px;height:24px;stroke-width:.85}
+html.phone .pp .t-ic.on{background:rgba(255,255,255,.24)!important}
+.mpill{position:absolute;top:calc(100% + 2px);display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)} .mpill button{padding:5px 7px!important;border-radius:10px!important;line-height:0}
+svg.mic{width:50px;height:33px;fill:none;stroke:#fff;stroke-width:.8;stroke-linecap:round;stroke-linejoin:round} .mpill button:not(.on) svg{opacity:.5}
+html:not(.phone):not(.mini) #mdl{display:none!important} html:not(.phone):not(.mini) .views{bottom:78px}
+/* 선택지는 칸 없이 아이콘만 (형 2026-12-03: 칸 안에 칸, 가두는 느낌) — 고른 것은 밝게 + 아래 짧은 선 */
+.mpill{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;border:0!important;box-shadow:none!important}
+html.phone .pp .t-ic b{font-size:14.5px!important;font-weight:600;letter-spacing:.06em;white-space:nowrap} html.phone .pp .t-ic:not(.on) b{opacity:.72}
+/* 누른 칸이 아래로 이어져 한 덩어리 (형 2026-12-03: 아래 것이 따로 노는 것 같아) */
+html.phone .pp .t-opt,html.phone:not(.pt) .pp .t-opt{top:-4px!important;padding:0 3px 9px!important;background:rgba(255,255,255,.2)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:0!important;border-radius:14px!important}
+html.phone .pp .t-opt svg.mic{max-width:94%} html.phone .pp .t-opt[data-n="2"]{--w:var(--tw)!important;border-radius:0 0 14px 14px!important} html.phone .pp .t-opt[data-tab=col]{border-top-right-radius:0!important}
+html.phone .pp .t-ic.on{background:rgba(255,255,255,.2)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:0!important;border-radius:14px 14px 0 0!important;margin-bottom:-6px!important;padding-bottom:6px!important}
+.mpill button,html.phone .pp .t-opt button{position:relative;background:none!important;box-shadow:none!important;border:0!important}
+html.phone .pp .t-opt button.on,html.phone .pp .t-opt button[data-o^=l].on{opacity:1} html.phone .pp .t-opt button[data-o^=l]{opacity:.5}
+.mpill button.on::after,html.phone .pp .t-opt button.on::after{content:"";position:absolute;left:50%;bottom:-3px;width:14px;height:1.5px;margin-left:-7px;border-radius:1px;background:#fff}
+/* 위에서부터 선택 아이콘 · 기능 버튼 · 곡목, 누른 칸은 안 커지고 위에 아이콘만 (형 2026-12-04) */
+html.phone .pp,html.phone.pt .pp,html.phone:not(.pt) .pp{grid-template-rows:44px 54px 60px!important;pointer-events:none} html.phone .pp .t,html.phone .pp .t-opt button{pointer-events:auto}
+html.phone .pp .t-now,html.phone:not(.pt) .pp .t-now{grid-row:3!important}
+html.phone .pp .t-opt,html.phone:not(.pt) .pp .t-opt{grid-row:1/2!important;top:0!important;padding:0!important;background:none!important;border-radius:0!important;pointer-events:none!important}
+html.phone .pp .t-opt button.on::after{bottom:1px}
+html.phone .pp .t-ic.on{border-radius:14px!important;margin-bottom:0!important;padding:0!important} html.phone:not(.pt) .pp .t-ic.on{padding:0!important}
+/* 데스크탑 아래 줄: 기기를 바꿔도 칸 길이·자리 고정 (형 2026-12-03: 들쭉날쭉) — 안 쓰는 것은 흐리게 자리만 */
+html:not(.phone):not(.mini) .views #col{width:auto;min-width:181px;justify-content:center} /* 옛 라벨 점이 붙어 늘어남 (형 2026-12-06) */
+html:not(.phone):not(.mini).deck-cd #sndi{display:flex!important;opacity:.35;pointer-events:none} html:not(.phone):not(.mini).deck-cd #snd{display:flex;gap:4px}
+html.notop #vw button[data-v=top],html.nofront #vw button[data-v=front]{display:none!important}   /* 형 2026-12-07: 위에서 재생 못 하는 기기(CD 2·TAPE 2·라디오·TV)는 TOP을 흐리게 두지 말고 아예 안 띄움 — 되살리려면 display:inline!important;opacity:.2;pointer-events:none */
+html.phone .pp-shc{grid-template-columns:repeat(4,1fr)!important} html.phone .pp-shc button{justify-content:center;padding:16px 0} html.phone .pp-shc button i{width:38px;height:38px}
+/* 앨범 단추·판 (형 2026-12-02): 아이폰 눈 자리에 앨범 아이콘, 출처 칸 + 아래 목록 */
+.albtn{display:none}
+html:not(.phone):not(.mini) .albtn{display:grid;place-items:center;position:fixed;z-index:30;right:124px;top:20px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.04);color:#fff;cursor:pointer;padding:0}
+html:not(.phone) .al-sheet.open{align-items:stretch;justify-content:flex-end} html:not(.phone) .al-sh{width:432px;max-height:none;border-radius:20px 0 0 20px;padding:18px 16px} html:not(.phone) .al-grab{display:none} html:not(.phone) .al-row:hover{background:rgba(255,255,255,.07)}
+.homebtn{position:fixed;z-index:31;left:24px;top:20px;width:40px;height:40px;border:0;background:none;padding:0;cursor:pointer}
+.homebtn svg{width:34px;height:34px;display:block;margin:auto}.homebtn circle,.homebtn path{fill:#fff}.homebtn .k{fill:var(--bgc,#000)}
+html.mini .homebtn{display:none} html:not(.phone) .homebtn{width:200px;left:28px} html:not(.phone) .homebtn svg{width:200px;height:auto;margin:0} html.demo:not(.phone) .help{padding-left:232px} html:not(.phone):not(.mini):not(.demo) .help{top:30px;bottom:auto;left:28px;right:150px} /* Atlas 안의 감상실도 안내 글은 위로 — 아래는 모델 아이콘과 겹침 (형 2026-12-03) */
+html.phone .homebtn{left:calc(env(safe-area-inset-left) + 10px);top:calc(var(--sat) + 6px);width:44px;height:44px}
+html.phone:not(.pt) .homebtn{top:calc(var(--sat) + 12px);left:calc(env(safe-area-inset-left) + 14px)}
+html.phone .albtn{display:grid;place-items:center;position:fixed;z-index:31;right:calc(env(safe-area-inset-right) + 10px);top:calc(var(--sat) + 6px);width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(20,20,22,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:0;cursor:pointer}
+html.phone:not(.pt) .albtn{top:calc(var(--sat) + 12px);right:calc(env(safe-area-inset-right) + 14px)}
+.albtn svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.6}
+/* 앨범 아이콘: 흰 판 + 가운데 구멍, 조금 크게 — 도드라지게 (형 2026-12-05) */
+.albtn svg{width:24px;height:24px;fill:#fff;stroke:none}
+html:not(.phone) .albtn svg{width:28px!important;height:28px!important}
+.al-sheet{display:none}
+.al-sheet.open{display:flex;align-items:flex-end;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35)}
+.al-sh{box-sizing:border-box;width:100%;max-height:calc(100vh - var(--sat, 0px) - 76px);max-height:calc(100dvh - var(--sat, 0px) - 76px);/* 형 2026-12-08 '웹에선 메뉴부터 잘림': 사파리 100vh는 주소창을 뺀 높이라 위가 화면 밖으로 → 보이는 높이(dvh) 기준 *//* 형 2026-12-07: 많이 보이게 위로 올리되, 맨 위 줄(로고·앨범 단추)은 남겨서 바깥을 눌러 닫을 수 있게 (예전 74vh → 90vh는 닫을 곳이 없었음) */display:flex;flex-direction:column;background:rgba(22,22,24,.94);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-radius:20px 20px 0 0;padding:8px 14px calc(env(safe-area-inset-bottom) + 12px);color:#fff}
+.al-grab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:4px auto 12px}
+.al-src{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.07)} /* 네 칸 한 줄 (형 2026-12-06) */
+.al-src button{all:unset;flex:1 1 auto;text-align:center;padding:11px 6px;border-radius:11px;font-size:13px;font-weight:600;letter-spacing:0;white-space:nowrap;opacity:.6;cursor:pointer}
+.al-src button.on{background:rgba(255,255,255,.16);opacity:1}
+/* 데스크탑 라이브러리 (형 2026-12-04): 감상실 위를 덮는 큰 창, 머리는 한 줄, 표지 격자 한 줄 8장쯤 */
+.al-lib{display:none;position:fixed;inset:0;z-index:45;overflow-y:auto;background:rgba(10,10,12,.80);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+.al-lib.open{display:block}
+.lb-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:22px 48px 18px;background:linear-gradient(rgba(10,10,12,.92),rgba(10,10,12,.78));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.lb-src{display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(255,255,255,.07)}
+.lb-src button{all:unset;padding:8px 16px;border-radius:9px;font-size:13px;font-weight:600;letter-spacing:.04em;opacity:.6;cursor:pointer} .lb-src button.on{background:rgba(255,255,255,.16);opacity:1}
+.lb-sel{appearance:none;-webkit-appearance:none;border:0;outline:0;padding:10px 34px 10px 14px;border-radius:12px;background:rgba(255,255,255,.07) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5' fill='none' stroke='white' stroke-opacity='.7' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 10px center/16px;color:#fff;font:inherit;font-size:14px;cursor:pointer;max-width:240px} .lb-sel option{color:#000}
+.lb-find{all:unset;box-sizing:border-box;flex:1;min-width:160px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.07);color:#fff;font-size:14px;-webkit-user-select:text;user-select:text} .lb-find::placeholder{color:rgba(255,255,255,.45)}
+.lb-n{font-size:13px;opacity:.6;white-space:nowrap}
+.lb-x{all:unset;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:grid;place-items:center;cursor:pointer;flex:none} .lb-x svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.8}
+.lb-body{padding:8px 48px 60px}
+.lb-grid,.lb-rs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:30px 26px}
+.lb-al{all:unset;display:flex;flex-direction:column;min-width:0;cursor:pointer}
+.lb-cv{display:block;aspect-ratio:1;background:rgba(255,255,255,.06);overflow:hidden;margin-bottom:12px;transition:transform .2s} .lb-cv img{width:100%;height:100%;object-fit:cover;display:block}
+.lb-al:hover .lb-cv{transform:scale(1.03)} .lb-al.on .lb-cv{outline:2px solid #fff;outline-offset:3px}
+.lb-al b{font-size:15px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lb-al i{font-style:normal;font-size:13px;opacity:.6;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-h{margin:44px 0 18px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+.lb-note{margin:40px 0;opacity:.6;font-size:14px}.ap-dl{color:inherit;text-decoration:underline;text-underline-offset:3px;margin-left:6px}
+.lb-top .lb-find{flex:0 1 230px;min-width:110px} .lb-top .lb-g{min-width:0;max-width:200px;flex:0 1 auto;text-overflow:ellipsis} .lb-top{flex-wrap:nowrap} .lb-top>*{flex-shrink:0} .lb-top .lb-find,.lb-top .lb-g{flex-shrink:1} .lb-top .lb-s{order:0} .lb-top .lb-rl{order:2} /* 형 2026-12-07: 정렬은 찾기 바로 옆 (예전 order:1 = 장수 뒤) */ .lb-top .lb-vw{order:3} .lb-top .lb-x{order:4} .lb-n{margin-left:auto}
+.lb-top-btn{all:unset;position:fixed;right:32px;bottom:32px;z-index:46;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(10,10,12,.92);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:12px;font-weight:700;letter-spacing:.08em;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s} .lb-top-btn.on{opacity:1;pointer-events:auto} .lb-top-btn{grid-auto-flow:row;align-content:center;gap:1px;font-size:10px} .lb-top-btn svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;justify-self:center} .lb-top-btn:hover{border-color:rgba(255,255,255,.6)} /* 표지와 겹치니 속을 채움, 판 바탕과 같은 톤 */
+.lb-rl{all:unset;padding:8px 6px;font-size:13px;font-weight:600;opacity:.6;cursor:pointer} .lb-rl:hover{opacity:1}
+.al-lib[data-v=covers] .lb-grid,.al-lib[data-v=covers] .lb-rs{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.al-lib[data-v=covers] .lb-al b,.al-lib[data-v=covers] .lb-al i{display:none} .al-lib[data-v=covers] .lb-cv{margin:0}
+.al-lib[data-v=list] .lb-grid,.al-lib[data-v=list] .lb-rs{grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:0 40px} /* 데스크탑 넓은 화면: 여러 칸 (형 2026-12-04) */
+.al-lib[data-v=list] .lb-al{display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;column-gap:16px;row-gap:2px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.al-lib[data-v=list] .lb-cv{margin:0;grid-row:1/3} .al-lib[data-v=list] .lb-al b,.al-lib[data-v=list] .lb-al i{grid-column:2;align-self:end} .al-lib[data-v=list] .lb-al i{align-self:start} .al-lib[data-v=list] .lb-al:hover .lb-cv{transform:none} .al-lib[data-v=list] .lb-al:hover{background:rgba(255,255,255,.04)}
+.al-lib[data-v=list] .lb-al b{-webkit-line-clamp:1;font-size:14px} .al-lib[data-v=list] .lb-al i{margin:0;font-size:13px}
+.al-find{all:unset;box-sizing:border-box;display:block;width:100%;margin-top:10px;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.07);color:#fff;font-size:15px;-webkit-user-select:text;user-select:text} .al-find::placeholder{color:rgba(255,255,255,.45)} /* Roon 검색 (형 2026-12-04) */
+/* 검색 + 정렬 한 줄 (형 2026-12-05) */
+.al-fr{display:flex;gap:6px;margin-top:10px}.al-fr>.al-find{flex:1;min-width:0;margin-top:0}
+.al-sort{-webkit-appearance:none;appearance:none;flex:none;max-width:42%;box-sizing:border-box;padding:11px 28px 11px 14px;border:0;border-radius:12px;background:rgba(255,255,255,.07) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='white' stroke-opacity='.7' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center/10px 6px;color:#fff;font:inherit;font-size:15px;text-overflow:ellipsis;cursor:pointer}
+.al-sort option{color:#000}
+.al-fr>.al-gen{flex:1 1 auto;max-width:none;min-width:0}.al-cnt{flex:none;align-self:center;padding:0 4px;font-size:13px;opacity:.6;white-space:nowrap}
+.al-gr .al-cnt{float:right;padding:0;font-weight:400;letter-spacing:0;text-transform:none;opacity:1}
+.al-fr>.al-find{flex:1 1 0}.al-fr>.al-sort:not(.al-gen){flex:1 1 0;max-width:none} /* 형 2026-12-07: 찾기 칸 줄이고 정렬과 반반 */
+.lb-grid>.lb-gh{grid-column:1/-1;margin:28px 0 4px} /* 장르 묶음 + 장수 (형 2026-12-06) */
+.al-list::-webkit-scrollbar{display:none} .al-list{scrollbar-width:none;overflow:auto;margin-top:12px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.al-gr{margin:22px 8px 6px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#fff;opacity:.6} .al-gr:first-child{margin-top:6px} /* 장르 묶음 제목 (형 2026-12-03) */
+.al-row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:8px;border-radius:12px;cursor:pointer}
+.al-row.on{background:rgba(255,255,255,.1)}
+.al-cv{flex:none;width:56px;height:56px;border-radius:8px;overflow:hidden;background:#222} #tv-sheet .al-cv{width:96px;height:54px;border-radius:6px} #tv-sheet .al-cv img{width:100%;height:100%;object-fit:cover} #tv-sheet .tv-yt .al-cv{width:54px;height:54px} /* YouTube 채널 로고는 정사각형 — 잘리지 않게 (형 2026-12-08) */ /* TV 목록: 영상 16:9 (형 2026-12-08) */
+.al-cv img{width:100%;height:100%;object-fit:cover;display:block}
+.al-all{display:grid;grid-template-columns:1fr 1fr}
+.al-tx{min-width:0} .al-tx b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .al-tx i{display:block;font-style:normal;font-size:12px;opacity:.55;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.al-note{font-size:14px;opacity:.6;text-align:center;padding:28px 12px;margin:0}
+#rd-sheet .am-in p:first-child{opacity:.85} /* Roon 빈 칸 안내: 첫 줄 진하게 */ /* Apple Music 로그인 (형 2026-12-07): 겹치지 않는 단추라 선만 */ .am-in{text-align:center;padding:18px 12px 10px;grid-column:1/-1} .am-in p{margin:0 0 12px;font-size:14px;opacity:.6} .al-amin{all:unset;cursor:pointer;padding:9px 20px;border:1px solid rgba(255,255,255,.55);border-radius:999px;font-size:13px;font-weight:600;color:#fff}
+/* 형 2026-12-05: 아이폰 앨범 판 — 목록/격자 바꾸기, TOP 단추 */
+.al-sh{position:relative}
+.al-bar{display:flex;align-items:stretch;gap:6px}
+.al-bar>.al-src{flex:1;min-width:0}
+.al-vw{all:unset;flex:none;width:46px;border-radius:14px;background:rgba(255,255,255,.07);display:grid;place-items:center;cursor:pointer}
+.al-vw svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;opacity:.8}
+#al-sheet[data-v=grid] .al-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;align-content:start}
+#al-sheet[data-v=grid] .al-gr,#al-sheet[data-v=grid] .al-note{grid-column:1/-1}
+#al-sheet[data-v=grid] .al-row{flex-direction:column;align-items:stretch;gap:6px;padding:4px}
+#al-sheet[data-v=grid] .al-cv{width:100%;height:auto;aspect-ratio:1}
+#al-sheet[data-v=grid] .al-tx b{font-size:12px}
+#al-sheet[data-v=grid] .al-tx i{font-size:11px;margin-top:2px}
+.al-top{all:unset;position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom) + 22px);width:48px;height:48px;border-radius:50%;background:rgba(44,44,48,.97);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.al-top.on{opacity:1;pointer-events:auto}
+
+html.phone:not(.pt) .al-sheet.open{align-items:stretch;justify-content:flex-end} html.phone:not(.pt) .al-sh{width:min(380px,52vw);max-height:none;height:100%;border-radius:20px 0 0 20px;padding-top:calc(var(--sat) + 8px)} html.phone:not(.pt) .al-grab{display:none}
+#views .v-free{display:inline-flex;align-items:center;gap:7px} #views .v-free .v-sep{width:1px;height:13px;background:currentColor;opacity:.45} #views .v-free svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-top:-1px} /* FREE = 홈 (형 2026-12-04) */
+#look{position:relative} #look .tbg{display:none!important;position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);padding:0;gap:2px} html.toon-flat:not(.phone) #look .tbg{display:flex!important} /* 모델 아이콘처럼 아래에, 배경 없이 (형 2026-12-04) */
+#look .tbg button{position:relative;width:24px;height:24px;padding:0;border-radius:0;display:grid;place-items:center;background:transparent!important;box-shadow:none!important} #look .tbg button::before{content:'';width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)} #look .tbg button.on::before{box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)} #look .tbg button.on::after{content:"";position:absolute;left:50%;bottom:0;width:12px;height:1.5px;margin-left:-6px;border-radius:1px;background:#fff} /* ILLUST·LINE에서만 배경색 (형 2026-12-04) */
+/* 흰 배경 (ILLUST·LINE, 형 2026-12-04): 밝은 바탕엔 검정 글자 — 차이는 원래 투명도 그대로. 표지는 안 건드림 */
+html.toon-light #info,html.toon-light #info *,html.toon-light #list,html.toon-light #list *,html.toon-light .help,html.toon-light .credit a{color:#000!important;text-shadow:none!important}
+html.toon-light .homebtn,html.toon-light #close,html.toon-light #uitog,html.toon-light #albtn,html.toon-light .mpill,html.toon-light .lb-top-btn{filter:invert(1)}
+html.toon-light .views .isl::before{color:#000} html.toon-light #look .tbg button.on::after{background:#000} html.toon-light #look .tbg button::before{box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+
+/* 설정 창 (형 2026-12-04): ⚙ 단추는 앨범 단추 왼쪽, 창은 오른쪽 판(아이폰은 전체). 모서리·그림자 없음 */
+.stbtn{position:fixed;z-index:30;right:176px;top:20px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.04);display:grid;place-items:center;padding:0;cursor:pointer}
+.stbtn svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+html.mini .stbtn{display:none}
+html.phone .stbtn{z-index:31;right:calc(env(safe-area-inset-right) + 62px);top:calc(var(--sat) + 6px);width:44px;height:44px;border-color:rgba(255,255,255,.22);background:rgba(20,20,22,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html.phone:not(.pt) .stbtn{top:calc(var(--sat) + 12px);right:calc(env(safe-area-inset-right) + 66px)}
+html.toon-light .stbtn{filter:invert(1)}
+.st{position:fixed;z-index:60;top:0;right:0;bottom:0;width:400px;max-width:100%;background:rgba(14,14,16,.97);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-left:1px solid rgba(255,255,255,.12);color:#fff;display:flex;flex-direction:column;transform:translateX(102%);transition:transform .28s ease;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+.st.open{transform:none}
+html.phone .st{left:0;right:0;width:auto;max-width:none;box-sizing:border-box;border-left:0;padding:var(--sat) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.st-top{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 12px}
+.st-top b{font-size:17px;font-weight:600;letter-spacing:.02em}
+.st-x{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:none;display:grid;place-items:center;cursor:pointer;padding:0}
+.st-x svg{width:16px;height:16px;stroke:#fff;stroke-width:1.8;fill:none}
+.st-body{flex:1;overflow:auto;padding:0 20px 30px;-webkit-overflow-scrolling:touch}
+.st section{padding:16px 0 18px;border-top:1px solid rgba(255,255,255,.12)}
+.st h3{margin:0 0 12px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.st h4{margin:14px 0 6px;font-size:13px;font-weight:600;color:#fff}
+.st-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}
+.st-row>span{color:rgba(255,255,255,.85)}
+.st-row>i,.st-f i{font-style:normal;color:rgba(255,255,255,.5);font-size:12px}
+.st-note{margin:4px 0;font-size:12px;color:rgba(255,255,255,.5)}
+html.mono .isl{background:var(--mono-bar)!important}
+#skins .monobtn,.skins .monobtn{width:auto!important;min-width:34px;height:22px!important;padding:0 7px!important;border-radius:11px!important;font:600 10px/22px inherit;letter-spacing:.06em;color:#fff;background:transparent!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)!important;margin-right:4px}
+#skins .monobtn::before,#skins .monobtn::after{display:none!important}
+#skins .monobtn.on{background:var(--c)!important;box-shadow:inset 0 0 0 1.5px #fff!important}
+/* 아이폰 SET 창: 작은 칩 한 줄, 글자 없이 (형 2026-12-07 "너무 크다") */ html.phone .lbpop[data-k=mono]{flex-direction:row;flex-wrap:nowrap;justify-content:center;gap:2px;padding:8px;max-width:calc(100vw - 24px)} html.phone .lbpop[data-k=mono] button{padding:3px;flex:none} html.phone .lbpop[data-k=mono] button i{width:min(32px,calc((100vw - 82px) / 8 - 6px))!important;height:min(32px,calc((100vw - 82px) / 8 - 6px))!important} /* 8칸 한 줄 (형 2026-12-08) */ html.phone .lbpop[data-k=mono] button span{display:none} html.phone .lbpop[data-k=mono]{flex-wrap:wrap} html.phone .lbpop[data-k=mono] .mbr{flex-basis:100%;width:auto;height:0;border:0;margin:2px 0} /* 모션 3개는 둘째 줄 (형 2026-12-08) */ .lbpop[data-k=mono] button i.mot-lights{background:radial-gradient(circle at 30% 34%,#ffc46e 0 7%,transparent 12%),radial-gradient(circle at 66% 30%,#96d28c 0 5%,transparent 9%),radial-gradient(circle at 60% 68%,#78c8d2 0 8%,transparent 14%),radial-gradient(circle at 28% 72%,rgba(110,150,230,.6) 0 5%,transparent 10%),#050506!important} .lbpop[data-k=mono] button i.mot-analog{background:radial-gradient(circle,rgba(255,255,255,.08) 1px,transparent 1.6px) 0 0/5px 5px,linear-gradient(180deg,#3b3b3b,#161616)!important} .lbpop[data-k=mono] button i.mot-hall{background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0,rgba(255,255,255,.05) 3px,rgba(0,0,0,.28) 6px),#7a1428!important} .lbpop[data-k=mono] button i.mot-jazz{background:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0,rgba(255,220,170,.05) 4px,rgba(0,0,0,.25) 8px),#4a2a16!important} /* Atlas 스킨 칩과 같은 무늬 */ .lbpop[data-k=mono] button i.mot-spec{background:linear-gradient(#0a0a12 0 0) 0 0/100% 22% no-repeat,linear-gradient(#0a0a12 0 0) 20% 0/12% 55% no-repeat,linear-gradient(#0a0a12 0 0) 80% 0/12% 40% no-repeat,repeating-linear-gradient(90deg,#0a0a12 0 3px,transparent 3px 7px),linear-gradient(to top,#0a0a12 0 22%,transparent 22%),linear-gradient(90deg,#ff2bd6,#22e4ff)!important} .lbpop[data-k=mono] button i.mot-sky{background:linear-gradient(#1e2350,#3a3a6e 45%,#e0744a)!important} .lbpop[data-k=mono] button i.mot-star{background:radial-gradient(circle at 30% 30%,#fff 0 4%,transparent 5%),radial-gradient(circle at 70% 45%,#fff 0 3%,transparent 4%),radial-gradient(circle at 50% 75%,#fff 0 3%,transparent 4%),radial-gradient(circle at 22% 64%,rgba(255,255,255,.7) 0 2%,transparent 3%),#0b1226!important} .lbpop[data-k=mono] button i{background:var(--c)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}.lbpop[data-k=mono] button[data-mk=""] i{background:transparent!important;box-shadow:none!important;border:1.5px dashed rgba(255,255,255,.55);box-sizing:border-box}
+html.phone.mono .views{background:var(--mono-bar)!important}
+html.phone.monolight .pp .t{background:rgba(0,0,0,.07)!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.16)!important}
+html.phone.monolight .pp,html.phone.monolight .pp *{color:#000!important}
+html.monolight #jknp,html.monolight #jknp *,html.monolight #uitog,html.monolight #albtn,html.monolight .lb-top-btn,html.monolight .credit,html.monolight .credit a,html.monolight #stbtn,html.monolight:not(.phone) .isl::before,html.monolight .qbtn,html.monolight #qbtn{color:#000!important} /* 밝은 한 색 배경: 글자·아이콘 검정 (글 읽기 원칙) */
+html.monolight .homebtn{filter:invert(1)} /* 흰 로고 → 검정 */
+/* SET 중에도 판 색·디스크 인쇄·껍데기 색 바꿀 수 있음 (형 2026-12-07) */ /* 한 색 모드: 판 색은 메인 색을 따름 (형 2026-12-07) — 다시 켜려면 이 줄 지우기 */
+.st-seg{display:flex;border:1px solid rgba(255,255,255,.25)}
+.st-seg button{border:0;background:none;color:rgba(255,255,255,.7);font:inherit;font-size:12px;padding:7px 11px;cursor:pointer}
+.st-seg button+button{border-left:1px solid rgba(255,255,255,.25)}
+.st-seg button.on{background:#fff;color:#000}
+.st-seg button.on+button.on{border-left-color:rgba(0,0,0,.18)} /* 여러 개 켜는 줄(앨범 출처): 흰 칸끼리 경계 (형 2026-12-05) */
+.st-b{border:1px solid rgba(255,255,255,.3);background:none;color:#fff;font:inherit;font-size:12px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.st-b:disabled{opacity:.35;cursor:default}
+.st-f{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.st-f span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(255,255,255,.85)}
+.st-f>button:not(.st-b){border:0;background:none;color:rgba(255,255,255,.5);font-size:18px;line-height:1;padding:0 4px;cursor:pointer}
+.st-add{display:flex;gap:8px;margin:10px 0 6px}
+.st-add input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);color:#fff;font:inherit;font-size:13px;padding:7px 10px;outline:none}
+.st-add input::placeholder{color:rgba(255,255,255,.35)}
+.st-off{opacity:.45;pointer-events:none}
+html.solo #close{display:none!important}
+html.solo:not(.phone) .stbtn{right:22px}html.solo:not(.phone) .uitog{right:74px}html.solo:not(.phone):not(.mini) .albtn{right:126px} /* 설정은 맨 오른쪽 (형 2026-12-04) */
+/* 사용법 ? (형 2026-12-04): 위쪽 긴 안내 줄은 숨기고 ? 단추로 — 데스크탑 */
+html:not(.phone) .help{display:none!important}
+.hpbtn{position:fixed;z-index:30;top:20px;right:228px;width:40px;height:40px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+html.solo .hpbtn{right:178px}
+.hpbtn svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.hpbtn:hover{opacity:.7} html.mini .hpbtn{display:none} html.toon-light .hpbtn{filter:invert(1)}
+/* 튜토리얼 막 (형 2026-12-04, 다듬음): 어둡게 + 부품 자리만 스포트라이트, 빛나는 흰 점 → 짧은 선 → 둥근 흰 말풍선(검정 글자: 제목 + 설명). 하나씩 나타남 */
+.tut{position:fixed;inset:0;z-index:58;display:none;cursor:pointer;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+.tut.on{display:block}
+.tut-dim{position:absolute;inset:0;background:rgba(6,6,8,.72);animation:tutFade .35s ease both}
+.tut-x{position:absolute;left:50%;top:20px;transform:translateX(-50%);margin:0;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:12px;letter-spacing:.02em;white-space:nowrap;animation:tutFade .4s ease both}
+.tut-i{position:absolute;width:0;height:0;animation:tutPop .45s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--k) * 70ms + 120ms)}
+.tut-i i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35),0 0 14px 4px rgba(255,255,255,.45)}
+.tut-i i::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid #fff;animation:tutPulse 1.8s ease-out infinite;animation-delay:calc(var(--k) * 70ms + 500ms)}
+.tut-i em{position:absolute;background:rgba(255,255,255,.85)}
+.tut-i.above em{left:-.5px;bottom:8px;width:1px;height:22px}.tut-i.below em{left:-.5px;top:8px;width:1px;height:22px}
+.tut-i.left em{top:-.5px;right:8px;height:1px;width:22px}.tut-i.right em{top:-.5px;left:8px;height:1px;width:22px}
+.tut-i span{position:absolute;display:block;white-space:nowrap;background:#fff;color:#000;border-radius:12px;padding:9px 14px 10px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.tut-i b{display:block;font-size:13px;font-weight:700;line-height:1.25}.tut-i span{white-space:normal;width:max-content;max-width:240px;word-break:keep-all;overflow-wrap:break-word} /* 형 2026-12-06: 한글 단어 중간에서 줄 안 바뀌게 ("다/음") */
+.tut-i small{display:block;font-size:12px;line-height:1.35;color:rgba(0,0,0,.62);margin-top:2px}
+.tut-i.above span{bottom:30px;transform:translateX(-50%)}.tut-i.below span{top:30px;transform:translateX(-50%)}
+.tut-i.left span{right:30px;transform:translateY(-50%)}.tut-i.right span{left:30px;transform:translateY(-50%)}
+.tut-i.far em{height:74px}.tut-i.below.far span{top:82px}.tut-i.far2 em{height:126px}.tut-i.below.far2 span{top:134px}.tut-i.above.far span{bottom:82px} /* 옆 말풍선과 안 겹치게 길게 */
+@keyframes tutFade{from{opacity:0}to{opacity:1}}
+@keyframes tutPop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes tutPulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+html.tut-on .hpbtn{z-index:60}
+/* 아이폰 가로 + 사파리: 홈 화면 추가 안내 (형 2026-12-05) */
+.a2l{display:none}
+html.phone:not(.pt) .a2l{display:flex;position:fixed;inset:0;z-index:90;align-items:center;justify-content:center;background:rgba(6,6,8,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;color:#fff;padding:12px calc(env(safe-area-inset-right) + 16px) 12px calc(env(safe-area-inset-left) + 16px);box-sizing:border-box}
+.a2l-c{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto 1fr;column-gap:28px;align-items:start;max-width:620px;width:100%}
+.a2l-c>img{grid-row:1;width:56px;height:56px;border-radius:13px;margin-bottom:12px}
+.a2l-c>b{grid-row:2;grid-column:1;font-size:19px;font-weight:700;line-height:1.2;max-width:200px}
+.a2l-c>p{grid-row:3;grid-column:1;margin:6px 0 0;font-size:13px;line-height:1.4;opacity:.6;max-width:200px}
+.a2l-c ol{grid-column:2;grid-row:1/4;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:a}
+.a2l-c li{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.3;counter-increment:a}
+.a2l-c li::before{content:counter(a);font-size:12px;opacity:.5;width:10px}
+.a2l-c li i{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:8px;background:rgba(255,255,255,.12)}
+.a2l-c li i svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.a2l-c li i img{width:30px;height:30px;border-radius:7px}
+.a2l-x{grid-column:2;justify-self:end;margin-top:12px;background:none;border:0;color:#fff;opacity:.6;font:inherit;font-size:13px;padding:6px 4px;cursor:pointer}
+/* 아이폰 투토리얼 (형 2026-12-04): ? 누르면 점만 깜빡, 점을 누르면 그 설명 하나. 기본 안내는 ? 바로 아래 */
+html.phone .hpbtn{z-index:31;right:calc(env(safe-area-inset-right) + 114px);top:calc(var(--sat) + 6px);width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(20,20,22,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html.phone:not(.pt) .hpbtn{top:calc(var(--sat) + 12px);right:calc(env(safe-area-inset-right) + 118px)}
+html.phone .hpbtn svg{width:24px;height:24px}html.phone .hpbtn:hover{opacity:1}
+html.phone.tut-on .hpbtn{z-index:60;background:#fff;border-color:#fff}html.phone.tut-on .hpbtn svg{stroke:#000}
+/* 형 2026-12-06: 아이폰 ? 는 모델 줄 오른쪽 끝, 동그라미 물음표만 (속·테두리 없음) / 왼쪽 로고는 아이콘 + 글자 */
+html.phone .hpbtn{background:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important} html.phone .hpbtn svg{width:28px;height:28px;stroke-width:1.4} html.phone.tut-on .hpbtn{background:none!important} html.phone.tut-on .hpbtn svg{stroke:#fff} html.phone .hpbtn svg{opacity:.5} html.phone.tut-on .hpbtn svg{opacity:1} /* 형 2026-12-06: 평소엔 안 고른 기기 아이콘처럼 흐리게, 누르면 진하게 */
+html.phone .homebtn{width:auto!important;display:flex;align-items:center;gap:9px} html.phone .homebtn svg{margin:0} html.phone .homebtn svg.wm{width:132px;height:auto;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))} /* 밝은 그림 위에서도 읽히게 */ html.phone .homebtn svg.wm path{fill:#fff}
+html.phone .tut{cursor:default}
+html.phone .tut-dim{background:rgba(6,6,8,.55)}
+html.phone .tut-x{left:auto;right:calc(env(safe-area-inset-right) + 10px);top:calc(var(--sat) + 60px);transform:none;white-space:normal;max-width:240px;text-align:right;background:#fff;color:#000;border-radius:12px;padding:9px 14px 10px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+html.phone:not(.pt) .tut-x{top:calc(var(--sat) + 66px)}
+html.phone .tut-x b{display:block;font-size:13px;font-weight:700}html.phone .tut-x small{display:block;font-size:12px;color:rgba(0,0,0,.62);margin-top:2px}
+html.phone .tut-i::before{content:"";position:absolute;left:-22px;top:-22px;width:44px;height:44px} /* 손가락 닿는 자리 넓게 */
+html.phone .tut-i em,html.phone .tut-i span{opacity:0;visibility:hidden;transition:opacity .2s}
+html.phone .tut-i.show em,html.phone .tut-i.show span{opacity:1;visibility:visible}
+html.phone .tut-x{transition:opacity .2s}html.phone .tut.pk .tut-x{animation:none;opacity:0}html.phone .tut-i.show{z-index:2}html.phone .tut-i.show i{background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.5),0 0 18px 6px rgba(255,255,255,.6)}
+html.phone .tut-i span{max-width:min(260px,calc(100vw - 24px))}
+/* 오른쪽 위 단추: 원 테두리 빼고 아이콘만 크게 (형 2026-12-04) — 데스크탑 */
+html:not(.phone) .stbtn,html:not(.phone) .uitog,html:not(.phone):not(.mini) .albtn{border:0!important;background:none!important}
+html:not(.phone) .stbtn svg,html:not(.phone) .uitog svg,html:not(.phone) .albtn svg{width:26px!important;height:26px!important}
+html:not(.phone) .stbtn:hover,html:not(.phone) .uitog:hover,html:not(.phone) .albtn:hover{opacity:.7}
+html.phone .stbtn{right:calc(env(safe-area-inset-right) + 10px)!important}html.phone:not(.pt) .stbtn{right:calc(env(safe-area-inset-right) + 14px)!important}html.phone .albtn{right:calc(env(safe-area-inset-right) + 62px)!important}html.phone:not(.pt) .albtn{right:calc(env(safe-area-inset-right) + 66px)!important}
+.st-sel{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.25);color:#fff;font:inherit;font-size:13px;padding:6px 10px;border-radius:0;outline:none}.st-sel option{color:#000}
+.st-r{display:flex;align-items:center;gap:10px}.st-r i{font-style:normal;color:rgba(255,255,255,.5);font-size:12px}.st-fl{margin:4px 0 8px;padding-left:2px}
+html.phone .pp .pp-run.flow{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 16px),transparent)!important;mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 16px),transparent)!important} /* 흐르는 곡목: 양끝을 부드럽게 (형 2026-12-05: 왼쪽이 뚝 잘려 보임) */
+:root{--sat:env(safe-area-inset-top,0px)} /* 위 안전 여백: 홈 화면 앱에서 0으로 읽히면 listen.js가 채움 (형 2026-12-05: 세로에서 위 아이콘이 시계 밑에 숨음) */
+.st-route{margin:0 0 6px}.st-route button{flex:1;padding:8px 10px}.st-step{margin:10px 0 4px;font-size:13px;line-height:1.45;color:rgba(255,255,255,.85)}.st-dl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}a.st-b{text-decoration:none;display:inline-block} /* 출력 칸 (형 2026-12-05): 이 기기 | Roon 단추, 받기 단추 */
+/* 설정 창 다시 짜기 (형 2026-12-05: 버튼 크기·정렬·중요도 구획) — 칸 제목 / 테두리 상자 안 줄 / 상자 아래 설명. 조작은 모두 높이 34, 글자 13 */
+.st-top{padding:22px 20px 14px}.st-top b{font-size:20px;letter-spacing:0}
+.st-body{padding:0 20px 36px}
+.st section{padding:0;border-top:0;margin:22px 0 0}
+.st h3{margin:0 0 8px 2px;font-size:11px;letter-spacing:.12em;color:rgba(255,255,255,.5)}
+.st-g{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03)}
+.st-g>*+*{border-top:1px solid rgba(255,255,255,.08)}
+.st-g .st-row{min-height:54px;padding:0 14px;gap:14px}
+.st-row>span{font-size:15px;color:rgba(255,255,255,.92);flex:none}
+.st-row>i,.st-r i{font-size:13px;color:rgba(255,255,255,.5)}
+.st-r{gap:12px;min-width:0}
+.st-p{margin:0;padding:13px 14px;font-size:13px;line-height:1.55;color:rgba(255,255,255,.62)}
+.st-note{margin:8px 2px 0;font-size:12px;line-height:1.5;color:rgba(255,255,255,.45)}
+.st-b,.st-sel,.st-seg button{height:34px;box-sizing:border-box;font-size:13px}
+.st-b{min-width:84px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;border-color:rgba(255,255,255,.32)}
+.st-sel{min-width:0;max-width:62%;padding:0 30px 0 12px;-webkit-appearance:none;appearance:none;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;background:rgba(255,255,255,.05) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='white' stroke-opacity='.6' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 11px center/11px 8px;border-color:rgba(255,255,255,.32)}
+.st-zone{flex:1;max-width:none;min-width:0}
+.st-seg{border-color:rgba(255,255,255,.32)}
+.st-seg button{padding:0 12px;min-width:46px}
+.st-seg button+button{border-left-color:rgba(255,255,255,.32)}
+.st-route{margin:0 0 10px}.st-route button{flex:1;height:40px;font-size:14px}
+.st-stp{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;font-size:13px;line-height:1.5;color:rgba(255,255,255,.85)}
+.st-stp b{flex:none;width:22px;height:22px;border:1px solid rgba(255,255,255,.4);border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;margin-top:-1px}
+.st-g .st-dl{display:grid;grid-template-columns:1fr;gap:6px;margin:0;padding:0 14px 14px 48px;border-top:0}
+.st-dl a.st-b{display:flex;align-items:center}.st-dl .st-b{min-width:0;justify-content:space-between;padding:0 12px}.st-dl .st-b::after{content:'';width:10px;height:10px;opacity:.6;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 1v7M1.5 5L5 8.5 8.5 5' fill='none' stroke='white' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat center/contain}
+.st-fl{margin:0;padding:4px 14px 10px}
+.st-f{padding:9px 0}
+.st-add{margin:10px 0 2px}.st-add input{height:34px;box-sizing:border-box}
+/* 아이폰 가로 (형 2026-12-06 "어제 최종"): 왼쪽 기기 크게 · 오른쪽 아이콘 두 줄(2×2) · 그 아래 곡명 한 줄 */
+html.phone:not(.pt) .pp{grid-template-columns:1fr 1fr!important;grid-template-rows:44px 54px 54px 60px!important}
+html.phone:not(.pt) .pp .t-dev{grid-column:1!important;grid-row:2!important} html.phone:not(.pt) .pp .t-view{grid-column:2!important;grid-row:2!important} html.phone:not(.pt) .pp .t-look{grid-column:1!important;grid-row:3!important} html.phone:not(.pt) .pp .t-col{grid-column:2!important;grid-row:3!important}
+html.phone:not(.pt) .pp .t-now{grid-column:1/3!important;grid-row:4!important}
+html.phone:not(.pt) .pp .t-opt{--tw:calc((100% - 10px)/2);--cx:calc((var(--tw) + 10px)*mod(var(--i,0),2) + var(--tw)/2);grid-column:1/3!important;grid-row:1/2!important}
+
+/* 가로 (형 2026-12-06 캡처): 버튼판 좁고 작게 → 기기 크게. 곡목은 칸 없이 화면 아래 긴 한 줄 */
+html.phone:not(.pt) .pp{width:min(230px,27vw)!important;grid-template-rows:44px 46px 46px!important;gap:8px!important;bottom:calc(env(safe-area-inset-bottom) + 44px)!important}
+html.phone:not(.pt) .pp .t-dev b,html.phone:not(.pt) .pp .t-view b,html.phone:not(.pt) .pp .t-look b,html.phone:not(.pt) .pp .t-col b{font-size:14px!important}
+html.phone:not(.pt) .pp .t-now{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;right:calc(env(safe-area-inset-right) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 8px)!important;height:26px;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:14px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:auto}
+html.phone:not(.pt) .pp .t-now .pp-run{flex:0 1 auto;min-width:0;max-width:none!important;font-size:14px!important}
+html.phone:not(.pt) .pp .t-now #pp-al{display:block!important;flex:0 1 auto;min-width:0;font-size:12px;opacity:.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.phone:not(.pt) .pp .t-now .pp-bar{display:none!important}
+html.phone:not(.pt) .pp .t-now .t-tm{position:static!important;flex:none;font-size:12px;opacity:.6}
+html.phone:not(.pt) .pp .t-now .pp-run,html.phone:not(.pt) .pp .t-now .pp-run.flow{-webkit-mask-image:none!important;mask-image:none!important;flex:0 1 auto!important;min-width:0!important} html.phone:not(.pt) .pp .t-now .pp-run span{display:block!important;animation:none!important;padding-right:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} html.phone:not(.pt) .pp .t-now #pp-al{flex:0 0 auto!important;max-width:34%} /* 가로 곡목: 흘러가며 사라지지 않게 — 곡명·연주자·시간 한 줄 고정, 곡명이 길면 뒤를 … (형 2026-12-06) */
+/* 가로 한 줄 블록은 형 2026-12-07 밤 "오른쪽 2×2"로 뺌 — 다시 쓰려면 index.before-land2x2-1207.html 625~629줄 */
+/* 설정 창 가로 (형 2026-12-06: 가로에서는 좌우로 다 들어가게) — 칸을 두 줄(왼쪽·오른쪽)로 나눠 놓고 줄 높이를 줄임 */
+@media (orientation:landscape) and (max-height:500px){
+html.phone .st-top{padding:12px 20px 6px}
+html.phone .st-body{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-content:start;align-items:start;padding:0 20px 20px}
+html.phone .st section{margin:0 0 14px;min-width:0}
+html.phone .st-body>section:nth-child(1){grid-column:1;grid-row:1}html.phone .st-body>section:nth-child(2){grid-column:2;grid-row:1}html.phone .st-body>section:nth-child(3){grid-column:2;grid-row:2}html.phone .st-body>section:nth-child(4){grid-column:1;grid-row:2}
+html.phone .st-g .st-row{min-height:46px}
+}
+/* 곡 목록 (형 2026-12-06): 곡 칸 위로 펼침 — 기기 그림과 겹치니 속을 채움(색판 창과 같은 유리) */
+html.phone .tstrip.open{display:flex!important;flex-direction:column;align-items:stretch!important;position:fixed;left:var(--tk-l)!important;right:auto!important;width:var(--tk-w);top:auto!important;bottom:var(--tk-b)!important;max-height:min(62vh,calc(100vh - var(--tk-b) - var(--sat) - 56px));max-height:min(62dvh,calc(100dvh - var(--tk-b) - var(--sat) - 56px));overflow-y:auto;box-sizing:border-box;padding:6px;gap:2px;border-radius:14px;border-top:0;background:rgba(40,40,44,.72);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 10px 30px rgba(0,0,0,.3);z-index:40;opacity:1!important;pointer-events:auto!important;touch-action:pan-y}
+html.phone .tstrip.open button{display:flex!important;gap:14px;padding:10px 12px!important;line-height:18px!important;font-size:14px!important;opacity:.6;border-radius:9px;color:#fff}
+html.phone .tstrip.open button.cur{opacity:1;font-weight:700}
+html.phone .tstrip.open button.hov{opacity:1;background:rgba(255,255,255,.18)}
+html.phone .tstrip.open .tn{display:block!important;font-style:normal;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.phone .pp .t-now{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* 포맷 (형 2026-12-06): 시간 앞, 연주자 줄과 같은 흐림 */
+html.phone .pp .pp-fm{font-style:normal;opacity:.6;margin-right:10px}
+/* 작은 앨범 표지 (형 2026-12-06) — 그림 그대로, 모서리만 살짝 */
+#pp-cv{display:none} html.phone #pp-cv{display:block;position:fixed;z-index:5;object-fit:cover;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.28);pointer-events:none;transition:opacity .25s}
+html.ui-off #pp-cv{opacity:0}
+/* 형 2026-12-05: 표지 누르면 크게(화면 가운데), 다시 누르면 제자리 */
+html.phone #pp-cv{pointer-events:auto;cursor:pointer;transition:opacity .25s,left .3s,top .3s,width .3s,transform .3s}
+html.ui-off #pp-cv{pointer-events:none}
+html.phone.cv-big #pp-cv{left:50%!important;top:50%!important;width:min(86vw,72vh)!important;width:min(86vw,80dvh)!important;height:auto!important;transform:translate(-50%,-50%);z-index:30;border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+html.cv-big #pp-fmt{opacity:0}
+html.phone:not(.pt) .pp .t-now{padding-left:var(--cvr,0px)!important;box-sizing:border-box} /* 가로: 곡명 줄은 표지 오른쪽부터 (형 2026-12-06) */
+html.phone.cv-on:not(.pt) .pp .t-now{justify-content:flex-start!important} html.phone.cv-on:not(.pt) .pp #pp-tm{margin-left:auto} /* 가로: 곡명은 표지 바로 옆에서 시작, 시간은 오른쪽 끝 (형 2026-12-06) */
+#pp-fmt{display:none} html.phone #pp-fmt{display:block;position:fixed;z-index:5;pointer-events:none;text-align:center;font-size:10px;line-height:12px;letter-spacing:.02em;color:#fff;opacity:.7;white-space:nowrap;overflow:visible} html.phone #pp-cv[style*="display: none"]+#pp-fmt{display:none} html.ui-off #pp-fmt{opacity:0}   /* 형 2026-12-06: 음질은 앨범 그림 아래 작게 */ html.phone:not(.pt) .pp .t-now{bottom:calc(env(safe-area-inset-bottom) + 18px)!important} html.phone #pp-fmt{text-align:left!important} .src-en{font-weight:700} /* 형 2026-12-08: 출처(Demo·Roon)는 굵게 */ /* 가로: 곡명 줄 10px 올려 그 아래 출처·음질 한 줄 자리 */ /* 형 2026-12-08: 한 줄 'Roon · FLAC 24/96' — 표지 왼쪽 끝부터 */
+html.phone.pt .pp .t-now{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0 4px!important} html.phone.pt .pp .t-now .pp-bar{display:none!important} html.phone.pt .pp .t-now .pp-run,html.phone.pt .pp .t-now .pp-run.flow{-webkit-mask-image:none!important;mask-image:none!important;overflow:hidden} html.phone.pt .pp .t-now .pp-run span{display:block!important;animation:none!important;padding-right:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #pp-cp{display:none} html.phone.pt .pp #pp-cp{display:block;grid-column:1/3;font-size:13px;font-weight:600;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} html.phone.pt .pp #pp-cp:empty{display:none} html.phone.pt .pp .t-now .pp-run #pp-t{display:flex!important;min-width:0} html.phone.pt .pp #pp-t i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} html.phone.pt .pp #pp-t .pw{flex:0 1 auto;min-width:2.5em} html.phone.pt .pp #pp-t .pm{flex:0 0 auto;max-width:calc(100% - 2.5em)} html.phone.pt .pp #pp-t .pm:only-child{max-width:100%} html.phone.pt .pp .t-now{row-gap:3px!important} /* 세로 세 줄: 작곡가 / 곡명(작품명 쪽만 …) / 연주자·시간 (형 2026-12-06) */ html.phone.pt .pp .t-now .pp-run,html.phone.pt .pp .t-now .pp-run.flow{font-size:14px!important;font-weight:500!important} html.phone.pt .pp #pp-t i{font-weight:500} html.phone.pt .pp .t-now #pp-al,html.phone.pt .pp .t-now .t-tm{font-size:12px!important} html.phone.pt .pp .t-now{padding-left:var(--cvp,4px)!important;box-sizing:border-box} /* 세로: 글자 조금 작게, 표지는 곡목 왼쪽 (형 2026-12-06) */ /* 세로 곡목: 칸 없이 두 줄 고정 — 곡명(길면 …) / 연주자·시간, 흐르지 않음 (형 2026-12-06) */
+/* 형 2026-12-06: 데스크탑 위 단추는 음반 선택만 진하게, ?·눈·설정은 흐리게 — 마우스 올리거나 켜져 있으면 진하게 */
+html.solo:not(.phone):not(.mini) .albtn{right:178px} html.solo:not(.phone) .hpbtn{right:126px} /* 형 2026-12-06: 음반 선택을 ? 앞(왼쪽)으로 */
+html:not(.phone) .hpbtn svg,html:not(.phone) .uitog svg,html:not(.phone) .stbtn svg{opacity:.5} html:not(.phone) .hpbtn:hover,html:not(.phone) .uitog:hover,html:not(.phone) .stbtn:hover{opacity:1!important} html:not(.phone) .hpbtn:hover svg,html:not(.phone) .uitog:hover svg,html:not(.phone) .stbtn:hover svg,html.tut-on:not(.phone) .hpbtn svg,html.ui-off:not(.phone) .uitog svg{opacity:1}
+/* 앨범 메뉴 칸 로고 (형 2026-12-06) — 글자 색 그대로 */
+.lb-src button{display:inline-flex;align-items:center;justify-content:center;gap:6px} .lb-src svg.si{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7} .lb-src svg.si.f{fill:currentColor;stroke:none} .lb-src svg.si.f:not(.rw){margin-top:-3px} .lb-src svg.rw{width:46px;height:14px} .lb-src .nt{margin-left:-2px}
+.al-src button{display:inline-flex;align-items:center;justify-content:center;gap:6px} .al-src svg.si{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7} .al-src svg.si.f{fill:currentColor;stroke:none} .al-src svg.si.f:not(.rw){margin-top:-3px} .al-src svg.rw{width:46px;height:14px} .al-src .nt{margin-left:-2px} /* 형 2026-12-07: 아이폰 앨범 시트 출처 아이콘도 같은 크기 — 없어서 데모·Apple·roon 그림이 크게 터짐 */
+/* 형 2026-12-06: 메인에서 들어올 때 표지 자리(회색 빈 상자)가 잠깐 비치던 것 — 표지 주소가 생기기 전엔 안 보이게 */
+.info .cv:not([src]),.info .cv[src=""]{visibility:hidden}
+/* 옛 LP 라벨 점 (형 2026-12-06): 라벨 그림을 동그라미에 */
+.views .skins button[data-lb],.views .skins button[data-lb].on{background:var(--lbi) center/cover no-repeat,var(--c)}
+html.phone .views .skins button[data-lb]::before{background:var(--lbi) center/cover no-repeat,var(--c)}
+#pp-opt .lbth{display:block;width:22px;height:22px;border-radius:50%;background:var(--lbi) center/cover no-repeat,var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+html.phone #pp-opt[data-tab="col"]{padding-right:40px!important;box-sizing:border-box} /* 색 줄에 옛 라벨까지 늘어나면 오른쪽 끝 ? 단추 자리 비움 (형 2026-12-06) */
+/* 라벨 목록 (형 2026-12-06): 단추 하나 누르면 위로 펼침 */
+.lbpop{position:fixed;z-index:60;min-width:200px;max-height:60vh;overflow:auto;padding:6px;border-radius:14px;background:rgba(22,22,24,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:2px}
+.lbpop .lbh{font:600 11px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;opacity:.5;padding:10px 10px 6px;border-top:1px solid rgba(255,255,255,.12);margin-top:4px}
+.lbpop button{display:flex;align-items:center;gap:12px;padding:7px 10px;border:0;border-radius:9px;background:transparent;color:#fff;opacity:.75;font:500 14px system-ui,sans-serif;text-align:left;cursor:pointer}
+.lbpop button:hover{opacity:1;background:rgba(255,255,255,.08)} .lbpop button.on{opacity:1;background:rgba(255,255,255,.14)}
+html:not(.phone) .lbpop[data-k=mono]{min-width:0} html:not(.phone) .lbpop[data-k=mono] button{justify-content:center} /* SET 색 목록: 이름 없이 색만, 가운데 (형 2026-12-08) */ html:not(.phone) .lbpop[data-k=mono]{gap:2px;padding:6px;max-height:none} html:not(.phone) .lbpop[data-k=mono] button{padding:4px} html:not(.phone) .lbpop[data-k=mono] button i{width:22px;height:22px} /* 데스크탑: 동그라미 작게 → 아래 안 잘림 (형 2026-12-08) */
+.lbpop button i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--lbi) center/cover no-repeat,var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.views .skins button[data-lbopen],.views .skins button[data-lbopen].on{background:var(--lbi) center/cover no-repeat,var(--c)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+html.phone .views .skins button[data-lbopen]::before{background:var(--lbi) center/cover no-repeat,var(--c)}
+/* 라벨 목록: 글 없이 그림만 (형 2026-12-06) */
+.lbpop{min-width:0;padding:8px;gap:6px;align-items:center}
+.lbpop .lbh{width:70%;height:0;padding:0;margin:2px 0;border-top:1px solid rgba(255,255,255,.15)}
+.lbpop button{padding:5px;border-radius:50%;opacity:1}
+.lbpop button i{width:72px;height:72px} /* 형: 좀 크게 */
+.lbpop button.on{background:transparent}.lbpop button.on i{box-shadow:0 0 0 2px rgba(0,0,0,.6),0 0 0 4px rgba(255,255,255,.9)}
+.lbpop button:hover{background:rgba(255,255,255,.08)}
+.lbpop{scrollbar-width:none;overscroll-behavior:contain}.lbpop::-webkit-scrollbar{display:none} /* 라벨 목록 스크롤 막대 숨김 */
+/* 카트리지 단추·목록 (형 2026-12-06) */
+.views .skins button[data-cartopen],.views .skins button[data-cartopen].on,.views .skins button[data-stabopen],.views .skins button[data-stabopen].on,.views .skins button[data-caseopen],.views .skins button[data-caseopen].on{width:22px;height:22px;padding:0;border-radius:50%;background:#1c1c1e!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);display:grid;place-items:center;overflow:hidden}
+.views .skins button[data-cartopen] svg,.views .skins button[data-stabopen] svg,.views .skins button[data-caseopen] svg{width:20px;height:20px}
+.views .skins button[data-lbopen]{width:22px;height:22px}
+html.phone .views .skins button[data-cartopen]::before{display:none}
+#pp-opt .cartth{background:#1c1c1e;display:grid;place-items:center;overflow:hidden} #pp-opt .cartth svg{width:20px;height:20px}
+.cartpop button i{background:#1c1c1e;display:grid;place-items:center;overflow:hidden} .cartpop button i svg{width:60px;height:60px}
+/* 판 색깔 단추·목록 (형 2026-12-06) — 판 그림: 가운데 라벨 점 + 홈 결 */
+.views .skins button[data-vcopen],.views .skins button[data-vcopen].on,.views .skins button[data-cdpropen],.views .skins button[data-cdpropen].on{width:22px;height:22px;padding:0;border-radius:50%;background:radial-gradient(circle,#d8d6d0 0 18%,transparent 19%),repeating-radial-gradient(circle,rgba(255,255,255,.07) 0 1px,transparent 1px 3px),var(--vcb)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+html.phone .views .skins button[data-vcopen]::before{display:none}
+#pp-opt .vcth,.vcpop button i{background:radial-gradient(circle,#d8d6d0 0 18%,transparent 19%),repeating-radial-gradient(circle,rgba(255,255,255,.07) 0 1px,transparent 1px 3px),var(--vcb)}
+/* 테이프 종류 (형 2026-12-07): 판 모양 말고 테이프 띠 색 네모 */ #pp-opt .ttth,.lbpop[data-k=tt] button i,.lbpop[data-k=tl] button i,.lbpop[data-k=ts] button i{background:var(--vcb)!important;border-radius:5px!important} .views .skins button[data-tlopen],.views .skins button[data-ttopen],.views .skins button[data-tsopen]{width:22px;height:22px;padding:0;border-radius:5px;background:var(--vcb)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+/* 바닥 재킷 타입 (형 2026-12-06): 옆 표지·곡목 빼고, 곡 정보는 아래 버튼 줄 위 — 어두운 바탕 흰 글씨, 차이는 투명도 */
+html.jkfloor #info,html.jkfloor #list{display:none!important}
+.jknp{display:none}
+html.jkfloor .jknp{display:block;position:fixed;left:50%;transform:translateX(-50%);bottom:150px;width:min(760px,80vw);text-align:center;color:#fff;pointer-events:none;z-index:5;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.jknp .c{font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+.jknp .t{font-size:20px;font-weight:600;line-height:1.3;margin:4px 0;opacity:.95;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jknp .p{font-size:14px;opacity:.6}
+.views button[data-jk] svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;vertical-align:-4px}
+/* 먼지 덮개 단추 (형 2026-12-06): 켜면 흰 테 */
+.views .skins button[data-lid],.views .skins button[data-lid].on{width:22px;height:22px;padding:0;border-radius:50%;background:#1c1c1e!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);display:grid;place-items:center;overflow:hidden}
+.views .skins button[data-lid].on{box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 0 0 2px rgba(0,0,0,.6),0 0 0 3.5px rgba(255,255,255,.9)}
+.views .skins button[data-lid] svg{width:18px;height:18px}
+html.phone .views .skins button[data-lid]::before{display:none}
+#pp-opt .lidth{background:#1c1c1e;display:grid;place-items:center;overflow:hidden} #pp-opt .lidth svg{width:20px;height:20px}
+/* 튜닝 단추·목록 (형 2026-12-06): 단추 = 가운데 라벨 + 둘레 판 색, 목록 = 라벨 / 카트리지 / 판 색깔 세 줄 */
+.views .skins button[data-tune],.views .skins button[data-tune].on{width:22px;height:22px;padding:0;border-radius:50%;background:radial-gradient(circle,transparent 0 47%,var(--vcr) 48%),var(--lbi) center/cover no-repeat,var(--c)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+html.phone .views .skins button[data-tune]::before{display:none}
+#pp-opt .tuneth{background:radial-gradient(circle,transparent 0 47%,var(--vcr) 48%),var(--lbi) center/cover no-repeat,var(--c)}
+.tunepop{flex-direction:row;align-items:flex-start;gap:4px;overflow:visible;max-height:none}
+.tunepop .tcol{display:flex;flex-direction:column;align-items:center;gap:6px;max-height:60vh;overflow:auto;scrollbar-width:none;overscroll-behavior:contain;padding:0 2px}
+.tunepop .tcol::-webkit-scrollbar{display:none}
+.tunepop .th{width:100%;padding:2px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-align:center;color:#fff;opacity:.6}
+html.phone .tunepop .tcol{max-height:52vh} html.phone .tunepop button i{width:64px;height:64px}
+/* 튜닝 칸 (형 2026-12-06): 재킷 단추는 보기 칸 단추 모양, 나머지 셋은 색 점과 같은 동그라미 */
+#tune{display:inline-flex;align-items:center;gap:6px}
+#tune .tskins{display:inline-flex;align-items:center;gap:8px;padding-right:10px}
+#tune button[data-jk],#tune button[data-jk].on{width:22px;height:22px;min-width:0;padding:0;border-radius:50%;background:#1c1c1e;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);display:grid;place-items:center;color:#fff}   /* 다른 튜닝 단추와 같은 동그라미 */
+#tune button[data-jk] svg{fill:none;stroke:currentColor;stroke-width:1.5}   /* 켜짐 테 없음: 그림이 상태 */
+#tune button[data-jk] svg{width:15px;height:15px;vertical-align:0}
+#tune{gap:8px;padding-left:12px}
+.lbpop .lbmore{position:sticky;bottom:-8px;margin:-4px -8px -8px;width:calc(100% + 16px);min-height:34px;flex:none;display:grid;place-items:center;border-radius:0 0 14px 14px;background:linear-gradient(rgba(22,22,24,0),rgba(22,22,24,.96) 45%);color:#fff;opacity:.85;transition:opacity .2s}
+.lbpop .lbmore svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.lbpop .lbmore.end{opacity:0;pointer-events:none}
+</style>
+
+<style>/* 테이프 라벨 고르기 칸 = 테이프 라벨 모양 네모 + 가운데 알약 창 (형 2026-12-08 '테이프면 기본적으로 사각') */ .lbpop[data-k=tl] button,.lbpop[data-k=ts] button{border-radius:9px} .lbpop[data-k=tl] button i,.lbpop[data-k=ts] button i{width:104px!important;height:45px!important;position:relative;border-radius:7px!important} /* 색상(카세트 몸체) 목록도 같은 네모 (형 2026-12-08 '직사각형으로 통일, 테두리는 테이프처럼 약간 둥글게') */ .lbpop[data-k=tl] button i::after,.lbpop[data-k=ts] button i::after{content:'';position:absolute;left:16.4%;top:37.5%;width:66.3%;height:47.2%;border-radius:99px;background:url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20903%20277%27%3E%3Crect%20width%3D%27903%27%20height%3D%27277%27%20rx%3D%27138.5%27%20fill%3D%27%23111113%27/%3E%3Crect%20x%3D%27278%27%20y%3D%2753%27%20width%3D%27355%27%20height%3D%27174%27%20rx%3D%278%27%20fill%3D%27%233a2c24%27/%3E%3Cg%20fill%3D%27%23d9d9db%27%3E%3Ccircle%20cx%3D%27138.5%27%20cy%3D%27138.5%27%20r%3D%2792%27/%3E%3Ccircle%20cx%3D%27764.5%27%20cy%3D%27138.5%27%20r%3D%2792%27/%3E%3C/g%3E%3Cg%20fill%3D%27%23111113%27%3E%3Ccircle%20cx%3D%27138.5%27%20cy%3D%27138.5%27%20r%3D%2758%27/%3E%3Ccircle%20cx%3D%27764.5%27%20cy%3D%27138.5%27%20r%3D%2758%27/%3E%3C/g%3E%3Cg%20fill%3D%27%23d9d9db%27%3E%3Crect%20x%3D%27130%27%20y%3D%2784%27%20width%3D%2717%27%20height%3D%2726%27/%3E%3Crect%20x%3D%27130%27%20y%3D%27167%27%20width%3D%2717%27%20height%3D%2726%27/%3E%3Crect%20x%3D%27756%27%20y%3D%2784%27%20width%3D%2717%27%20height%3D%2726%27/%3E%3Crect%20x%3D%27756%27%20y%3D%27167%27%20width%3D%2717%27%20height%3D%2726%27/%3E%3C/g%3E%3C/svg%3E') center/100% 100% no-repeat;box-shadow:0 0 0 1px rgba(0,0,0,.35)} /* 형 2026-12-08 '안쪽에 테이프 구멍, 라벨링 느낌 그대로': 실제 라벨 창처럼 두 허브 + 가운데 테이프 창 */ .lbpop[data-k=tl] button.add i::after{content:'+';left:0;top:0;width:100%;height:100%;border-radius:0;background:none;box-shadow:none;color:rgba(255,255,255,.85);font:300 30px/45px system-ui,sans-serif;text-align:center}</style>
+
+<style>/* 튜닝 줄 TAPE 라벨·색 아이콘도 테이프 라벨 모양 직사각형 (형 2026-12-08) */ .views .skins button[data-tlopen],.views .skins button[data-tsopen],#pp-opt .ttth{width:42px!important;height:18px!important;border-radius:4px!important;position:relative} .views .skins button[data-tlopen]::after,.views .skins button[data-tsopen]::after,#pp-opt .ttth::after{content:'';position:absolute;left:16.4%;top:37.5%;width:66.3%;height:47.2%;border-radius:99px;background:url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20903%20277%27%3E%3Crect%20width%3D%27903%27%20height%3D%27277%27%20rx%3D%27138.5%27%20fill%3D%27%23111113%27/%3E%3Crect%20x%3D%27278%27%20y%3D%2753%27%20width%3D%27355%27%20height%3D%27174%27%20rx%3D%278%27%20fill%3D%27%233a2c24%27/%3E%3Cg%20fill%3D%27%23d9d9db%27%3E%3Ccircle%20cx%3D%27138.5%27%20cy%3D%27138.5%27%20r%3D%2792%27/%3E%3Ccircle%20cx%3D%27764.5%27%20cy%3D%27138.5%27%20r%3D%2792%27/%3E%3C/g%3E%3Cg%20fill%3D%27%23111113%27%3E%3Ccircle%20cx%3D%27138.5%27%20cy%3D%27138.5%27%20r%3D%2758%27/%3E%3Ccircle%20cx%3D%27764.5%27%20cy%3D%27138.5%27%20r%3D%2758%27/%3E%3C/g%3E%3Cg%20fill%3D%27%23d9d9db%27%3E%3Crect%20x%3D%27130%27%20y%3D%2784%27%20width%3D%2717%27%20height%3D%2726%27/%3E%3Crect%20x%3D%27130%27%20y%3D%27167%27%20width%3D%2717%27%20height%3D%2726%27/%3E%3Crect%20x%3D%27756%27%20y%3D%2784%27%20width%3D%2717%27%20height%3D%2726%27/%3E%3Crect%20x%3D%27756%27%20y%3D%27167%27%20width%3D%2717%27%20height%3D%2726%27/%3E%3C/g%3E%3C/svg%3E') center/100% 100% no-repeat;box-shadow:0 0 0 1px rgba(0,0,0,.35)}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<aside class="info" id="info">
+ <img class="cv" id="i-cv" alt="">
+ <div class="ar" id="h-al"></div>
+ <div class="tt" id="h-tt"></div>
+ <div class="meta" id="i-meta"></div>
+ <div class="np"><div class="lb" id="i-st">NOW PLAYING</div><div class="nt" id="i-nt"></div>
+  <div class="bar"><i id="i-bar"></i></div><div class="tm" id="h-tm"></div></div>
+</aside>
+<button class="close" id="close" aria-label="Close">×</button><button class="uitog" id="uitog" aria-label="Hide text" title="Hide / show text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+<div class="views" id="views"><span class="isl" id="deck" data-lab="Device"><button data-d="lp" title="LP Turntable">LP</button><span class="sub" id="lpm"><button data-m="modern" title="Modern">1</button><button data-m="vintage" title="Vintage (wood plinth)">2</button><button data-m="dj" title="DJ turntable">3</button></span><span class="sub" id="cdm"><button data-cm="1" title="Modern">1</button><button data-cm="2" title="Solid wood · top-loading">2</button><button data-cm="3" title="Portable">3</button></span><button data-d="cd" title="CD Player">CD</button><button data-d="tape" title="Cassette">TAPE</button><span class="sub" id="tpm"><button data-tm="1" title="Radio Cassette">1</button><button data-tm="2" title="Cassette Deck">2</button><!-- TAPE 3 휴대용: 형 2026-12-07 "접어두자" — 다시 켜려면 이 주석을 풀기: <button data-tm="3" title="Portable">3</button> --></span><button data-d="radio" data-grp="radio" title="Radio" style="display:none">RADIO</button><span class="sub" id="radm"><button data-d="radio" title="Table Radio" style="display:none">1</button><button data-d="dab" title="Digital Radio" style="display:none">2</button></span><button data-d="tv" title="TV" style="display:none">TV</button><span class="sub" id="tvm"><button data-vm="1" title="70s TV">1</button><button data-vm="2" title="Retro Modern TV">2</button></span><button class="dcov" id="dcov" title="Show cover large"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg></button></span><span class="isl" id="mdl" data-lab="Model"><span class="sub" id="one"><button class="on" title="One model">1</button></span></span><span class="isl" id="vw" data-lab="View"><button data-v="free" class="v-free" title="Back to the starting view · drag to rotate freely"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5L12 5l8 6.5M6.5 10v9h11v-9"/></svg><i class="v-sep"></i>FREE</button><button data-v="front">FRONT</button><button data-v="top">TOP</button><button data-v="r45">R 45°</button><button data-v="l45">L 45°</button></span><span class="isl" id="look" data-lab="Look"><span id="tbg" class="skins tbg" title="Background"><button data-b="black" title="Black" style="--c:#09090a"></button><button data-b="navy" title="Navy" style="--c:#1c2a5a"></button><button data-b="blue" title="Blue" style="--c:#1568dc"></button><button data-b="green" title="Green" style="--c:#12803c"></button><button data-b="orange" title="Orange" style="--c:#e96b0c"></button><button data-b="purple" title="Purple" style="--c:#7840ee"></button><button data-b="white" title="White" style="--c:#ffffff"></button></span><button data-t="0" title="Realistic">3D</button><button data-t="1" title="Illustration (fill + line)">ILLUST</button><button data-t="2" title="Lines only">LINE</button></span><span class="isl" id="col" data-lab="Color"><span id="skins" class="skins"><button data-s="black" title="Black" style="--c:#1a1a1c"></button><button data-s="white" title="White" style="--c:#e8e8e4"></button><button data-s="walnut" title="Solid Walnut" style="--c:#5a3420"></button></span></span><span class="isl" id="sndi" data-lab="Sound"><span id="snd" class="snd"><button data-m="orig" title="Music only">ORIGINAL</button><button data-m="vinyl" title="Mix in needle and surface noise (through this computer's speakers)">VINYL</button></span></span></div>
+<div class="list" id="list"></div>
+<div class="help">Drop the needle to play · lift to stop · Front buttons from left: track start · pause · stop · Right slider: volume · With VINYL, needle sounds play through this computer's speakers · In FREE, scroll to zoom, right-drag to move</div>
+<div class="credit"><span class="cpy">© 2026 Analog Play. All rights reserved.</span> · 3D deck: <a href="https://github.com/rauchg/vinyl" target="_blank" rel="noopener">vinyl</a> © Guillermo Rauch (MIT)</div>
+<div class="mini-lb" id="m-lb">NOW PLAYING</div><div class="mini-cap" id="mini-cap"><div class="tt" id="m-tt"></div><div class="ar" id="m-ar"></div><div class="mini-go">Listen on Vinyl ›</div></div>
+<div class="need" id="need" hidden><b id="need-t">For Roon users</b><span id="need-s"></span><a id="need-a" href="/roon-helper.html" target="_top">Get the connector app ↗</a><button type="button" onclick="this.parentElement.hidden=true">Close</button></div>
+<div class="rot" id="rot"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg><b>Rotate your phone</b><button type="button" id="rot-x">Close</button></div>
+<div class="dnote" id="dnote"></div>
+<div class="err" id="err"></div>
+<script type="module" src="./listen.js?v=t1010"></script>
+</body>
+</html>

@@ -4,20 +4,20 @@
 import './conn.js?v=2'; /* Analog Play Connect 찾기 (형 2026-12-05) */
 import './am-shim.js?v=58'; /* Apple Music (형 2026-12-07): ?am=1 이면 MusicKit으로 재생 — 데모보다 먼저: 마지막이 Apple Music이면 주소를 그 앨범으로 바꿔 둠 */ import './demo-shim.js?v=sm49'; import './myalbums.js?v=110'; /* 내 앨범 (형 2026-12-11) */ /* ?demo=1: 서버 없이 무료 음원으로 재생 (형 2026-11-29) — 다른 import보다 먼저 */
 const LDG = '<span class="ldg" role="status"><i></i>Loading</span>';   /* 불러오는 중 = 도는 아이콘 + 작은 영어 글자 (형 12/13 '로딩 아이콘이랑 로딩중 글자 적게 영어로') */
-import { Renderer, DJF, CPF, SLIM } from './vinyl/render.js?v=vl47'; import { dispText } from './cd/dots.js?v=2';
+import { Renderer, glOf, shOf, DJF, CPF, SLIM } from './vinyl/render.js?v=wn2'; import { slowGL, warm } from './vinyl/gl-util.js?v=wn2'; import { dispText } from './cd/dots.js?v=2';
 import { setCover as setCover0, paperLP, paperKey, setVintage, setLabelInfo, setSide, setNoSide, shortWork } from './vinyl/label.js?v=vl36' /* render.js와 같은 v 필수: 다르면 모듈이 둘로 갈려 라벨이 빔 */;
-import { TapeRenderer, TAPE, TAPE_FIN } from './cd/render-tape.js?v=an133tl';
+import { TapeRenderer, TAPE, TAPE_FIN, TAPE_FS } from './cd/render-tape.js?v=wn2';
 import { Cd2Renderer, CD2 } from './cd/render-cd2.js?v=cs30Lb';
 import { Cd3Renderer, CD3 } from './cd/render-cd3.js?v=p56L';
 import { Cd4Renderer, CD4, facePt } from './cd/render-cd4.js?v=b4'; import { Tape2Renderer, TAPE2 } from './cd/render-tape2.js?v=k82tl';
 import { Tape3Renderer, TAPE3 } from './cd/render-tape3.js?v=sq3';
-import { CdRenderer, CD } from './cd/render-cd.js?v=cs126';
+import { CdRenderer, CD, CD_FS } from './cd/render-cd.js?v=wn2';
 import { POPS } from './cd/poproom.js?v=55';
 import { INK_KEYS, drawInk } from './cd/cd-ink.js?v=7b';
-import { RadioRenderer, RADIO, radioFx } from './cd/render-radio.js?v=pw78kbghijqrstuvstLstuxz6x4ncn1d1';
+import { RadioRenderer, RADIO, radioFx, RADIO_FS } from './cd/render-radio.js?v=wn2';
 import { Tuner, STATIONS, AP_F } from './radio/tuner.js?v=wh8';
-import { DabRenderer, DAB } from './cd/render-digital.js?v=d104skbghijqrstuv1Lstuxz6x4nn6n1d1';
-import { TvRenderer, TV } from './cd/render-tv.js?v=t278pcdefr1waLstuxnopsz6p5n1';
+import { DabRenderer, DAB, DAB_FS } from './cd/render-digital.js?v=wn2';
+import { TvRenderer, TV, TV_FS } from './cd/render-tv.js?v=wn2';
 import { Tv2Renderer, TV2 } from './cd/render-tv2.js?v=v99pcdefrwaLstuvwyap5';
 import { TvOverlay } from './tv/overlay.js?v=t22';
 import { createSfx, sfxLevel } from './sfx.js?v=11t';
@@ -649,6 +649,13 @@ const post = (u, b) => (apT('post> ' + u), fetch((u.startsWith('/rl/') ? RL + u.
 
 const canvas = $('c');
 let renderer;
+/* 윈도우: 3D 계산식 번역이 오래 걸려 화면이 까맣게 멈춤 → 뒤에서 번역하는 동안 안내를 보여 주고 기다림 (형 12/20) */
+{ let g = null; try { g = glOf(canvas); } catch (e) {} if (g && slowGL(g)) { const S = shOf(), V = S.std[0], all = { cd: CD_FS, tape: TAPE_FS, radio: RADIO_FS, dab: DAB_FS, tv: TV_FS }, dk = new URLSearchParams(location.search).get('deck') || 'lp', need = all[dk] ? [[V, all[dk]]] : [S.rec];
+  const T = { en: ['Setting up 3D', 'The first time can take a little while.'], ko: ['3D 화면을 준비하고 있습니다', '처음에는 시간이 조금 걸릴 수 있습니다.'], ja: ['3D画面を準備しています', '初回は少し時間がかかることがあります。'], zh: ['正在准备 3D 画面', '首次可能需要一些时间。'], es: ['Preparando el 3D', 'La primera vez puede tardar un poco.'], ar: ['جارٍ تجهيز العرض ثلاثي الأبعاد', 'قد يستغرق ذلك بعض الوقت في المرة الأولى.'] };
+  let lg = 'en'; try { lg = localStorage.getItem('apLang') || (navigator.language || 'en').slice(0, 2); } catch (e) {} const t = T[lg] || T.en, w = document.createElement('div'); w.id = 'apwarm'; w.style.cssText = 'position:fixed;inset:0;z-index:2147483001;display:grid;place-items:center;background:#000;color:#fff;text-align:center;pointer-events:none';
+  w.innerHTML = '<div style="opacity:0;transition:opacity .3s"><span class="ldg" role="status"><i></i>' + t[0] + '</span><p style="margin:12px 0 0;font-size:13px;opacity:.6">' + t[1] + '</p></div>'; document.body.appendChild(w); const sh = setTimeout(() => { w.firstChild.style.opacity = '1'; }, 500);
+  await warm(g, [S.std, ...need, ...S.etc]); clearTimeout(sh);
+  if (!document.getElementById('apveil')) { const v = document.createElement('div'); v.id = 'apveil'; v.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;transition:opacity .35s;background:#000'; document.body.appendChild(v); setTimeout(() => v.remove(), 6000); } setTimeout(() => w.remove(), 60); } }
 try { renderer = new Renderer(canvas); } catch (e) { if (!document.getElementById('apglmsg')) { $('err').style.display = 'grid'; $('err').textContent = 'This browser does not support 3D (WebGL2).'; } throw e; }   /* 형 12/16 안내 두 줄 겹침: 위 안내(켜는 법)가 떠 있으면 옛 한 줄은 안 띄움 */
 // 기계 고르기 (형 2026-11-29): LP 턴테이블 / CD 플레이어(위에서 넣는 탑로더, 판에 앨범 표지 인쇄) — 메인 칸(mini)은 늘 턴테이블
 let cd = null; try { cd = new CdRenderer(renderer); } catch (e) { console.error(e); }

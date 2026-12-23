@@ -6,17 +6,17 @@ import './am-shim.js?v=np2'; /* Apple Music (형 2026-12-07): ?am=1 이면 Music
 const LDG = '<span class="ldg" role="status"><i></i>Loading</span>';   /* 불러오는 중 = 도는 아이콘 + 작은 영어 글자 (형 12/13 '로딩 아이콘이랑 로딩중 글자 적게 영어로') */
 import { Renderer, glOf, shOf, DJF, CPF, SLIM } from './vinyl/render.js?v=rb14'; import { slowGL, warm, need } from './vinyl/gl-util.js?v=wn7'; import { dispText } from './cd/dots.js?v=2';
 import { setCover as setCover0, paperLP, paperKey, setVintage, setLabelInfo, setSide, setNoSide, shortWork } from './vinyl/label.js?v=vl36' /* render.js와 같은 v 필수: 다르면 모듈이 둘로 갈려 라벨이 빔 */;
-import { TapeRenderer, TAPE, TAPE_FIN, TAPE_FS } from './cd/render-tape.js?v=wn2s2c22';
+import { TapeRenderer, TAPE, TAPE_FIN, TAPE_FS } from './cd/render-tape.js?v=wn2s2c22d';
 import { Cd2Renderer, CD2 } from './cd/render-cd2.js?v=cs30Lbs2b21';
 import { Cd3Renderer, CD3 } from './cd/render-cd3.js?v=p56Ls2b21';
-import { Cd4Renderer, CD4, facePt } from './cd/render-cd4.js?v=b4s2b21'; import { Tape2Renderer, TAPE2 } from './cd/render-tape2.js?v=k82tls2c21';
-import { Tape3Renderer, TAPE3 } from './cd/render-tape3.js?v=md2';
+import { Cd4Renderer, CD4, facePt } from './cd/render-cd4.js?v=b4s2b21'; import { Tape2Renderer, TAPE2 } from './cd/render-tape2.js?v=k82tls2c21d';
+import { Tape3Renderer, TAPE3 } from './cd/render-tape3.js?v=md2d';
 import { CdRenderer, CD, CD_FS } from './cd/render-cd.js?v=wn5c21';
 import { POPS } from './cd/poproom.js?v=56';
 import { INK_KEYS, drawInk } from './cd/cd-ink.js?v=7b';
-import { RadioRenderer, RADIO, radioFx, RADIO_FS } from './cd/render-radio.js?v=wn2s2c21';
+import { RadioRenderer, RADIO, radioFx, RADIO_FS } from './cd/render-radio.js?v=wn2s2c21d';
 import { Tuner, STATIONS, AP_F } from './radio/tuner.js?v=wh8';
-import { DabRenderer, DAB, DAB_FS } from './cd/render-digital.js?v=wn2s2c21';
+import { DabRenderer, DAB, DAB_FS } from './cd/render-digital.js?v=wn2s2c21d';
 import { TvRenderer, TV, TV_FS } from './cd/render-tv.js?v=wn2s2c';
 import { Tv2Renderer, TV2 } from './cd/render-tv2.js?v=v99pcdefrwbLstuvwyap5s2';
 import { TvOverlay } from './tv/overlay.js?v=t22';

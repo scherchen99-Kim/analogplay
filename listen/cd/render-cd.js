@@ -3,8 +3,8 @@
 // in the same room as the turntable. Shares the turntable renderer's WebGL context, shadow map and camera.
 // World: same as the turntable (metres, +z up, +y away from the viewer). The disc is printed with the album cover.
 import { monoItems } from './mono.js?v=4';
-import * as G from '../vinyl/gl-util.js?v=wn7';
-import { INK_KEYS, drawInk } from './cd-ink.js?v=7b'; import { drawWalk, drawPiano, drawHorse } from './walk.js?v=10';   /* CD 인쇄 6종 — 거울 위 색 잉크 (형 2026-12-07) */
+import * as G from '../vinyl/gl-util.js?v=wn7'; import { Acryl } from '../vinyl/acryl.js?v=ac2';
+import { INK_KEYS, drawInk } from './cd-ink.js?v=8'; import { drawWalk, drawPiano, drawHorse } from './walk.js?v=10';   /* CD 인쇄 6종 — 거울 위 색 잉크 (형 2026-12-07) */
 import { PRE, STD_VS } from '../vinyl/shaders.js?v=wn8'; import { PopRoom } from './poproom.js?v=56'; import { spineTitle, trimEnd2 } from './title.js?v=1';
 
 // 타입1 (형 2026-11-29): 위로 여는 넓적한 상자 · 윗면 둥근 구멍에 디스크와 묵직한 누름쇠(스태빌라이저) · 윗면 앞쪽 버튼 한 줄 · 앞면 화면과 손잡이
@@ -98,7 +98,7 @@ export const CD_FIN = {
 
 export const CD_FS = PRE + `
 in vec3 vP, vN, vO; out vec4 o;
-uniform sampler2D uTex; uniform vec4 uMonoA; uniform vec3 uMonoB; /* 한 색 모드 (형 2026-12-07): 인쇄 = 그 색의 명암만, 반사 테 = 그 색 */ uniform vec4 uInk; uniform int uKind; uniform vec4 uRect; uniform float uGlow; uniform int uPr; /* 인쇄면 (형 2026-12-06): 0 표지 1 은색+글자 2 흰색+글자 3 골드+글자 */ uniform float uTl; /* 기울어진 판 (CD 4): 거울 테가 위 조명을 정면으로 비춰 하얗게 날아가지 않게 */ uniform float uSmear; /* 돌 때 번짐 각도 (형 2026-11-29: 버벅임 대신 모션) */
+uniform sampler2D uTex; uniform float uRi; /* 인쇄 안쪽 끝: 투명 누름쇠면 가운데까지 찍음 (형 12/24), 0 = 원래 0.0365 */ uniform vec4 uMonoA; uniform vec3 uMonoB; /* 한 색 모드 (형 2026-12-07): 인쇄 = 그 색의 명암만, 반사 테 = 그 색 */ uniform vec4 uInk; uniform int uKind; uniform vec4 uRect; uniform float uGlow; uniform int uPr; /* 인쇄면 (형 2026-12-06): 0 표지 1 은색+글자 2 흰색+글자 3 골드+글자 */ uniform float uTl; /* 기울어진 판 (CD 4): 거울 테가 위 조명을 정면으로 비춰 하얗게 날아가지 않게 */ uniform float uSmear; /* 돌 때 번짐 각도 (형 2026-11-29: 버벅임 대신 모션) */
 /* 골드 CD = 황금 LP와 같은 금속 결 (형 12/20 '이 질감 CD 골드에도'): 동심원 골에 빛이 부채꼴로 퍼짐. 식은 vinyl/shaders.js 의 auTone·auFan 과 같음 */
 vec3 auTone(float w, vec3 g) { vec3 d = g * vec3(0.20, 0.145, 0.10), h = vec3(0.92, 0.53, 0.175); return mix(mix(d, g, smoothstep(0.0, 0.55, w)), h, smoothstep(0.50, 1.25, w)); }
 float auFan(vec3 T, vec3 H, vec3 N, float s) { vec3 h = H - N * dot(N, H); float th = dot(T, h) / sqrt(dot(h, h) + 0.004); return exp(-th * th / (2.0 * s * s)); }
@@ -128,8 +128,8 @@ void mainK() {
     vec2 uv = vec2((vO.x - uRect.x) / (uRect.z - uRect.x), (vO.z - uRect.y) / (uRect.w - uRect.y)); float a = texture(uTex, uv).a; if (a < 0.02) discard; o = vec4(uInk.rgb, a * uInk.a); return; /* 정면 유리 띠 (x, z) */
   }
   if (uKind == 0) {                                   // the disc, label side up
-    float r = length(vO.xy), pw = max(auW, 1e-6), kP = smoothstep(0.0365 - pw, 0.0365 + pw, r) * (1.0 - smoothstep(0.0938 - pw, 0.0938 + pw, r));   /* 인쇄면이 덮은 비율: 경계 한두 점을 섞어 계단을 없앰 (형 12/21 윈도우 '모서리깨짐') */
-    if (r < 0.0269) { c = shade(vP, N, vec3(0.025), 0.10, 0.0, 1.0); }            // clear hub
+    float r = length(vO.xy), pw = max(auW, 1e-6), rI = uRi > 0.0 ? uRi : 0.0365, kP = smoothstep(rI - pw, rI + pw, r) * (1.0 - smoothstep(0.0938 - pw, 0.0938 + pw, r));   /* 인쇄면이 덮은 비율: 경계 한두 점을 섞어 계단을 없앰 (형 12/21 윈도우 '모서리깨짐') */
+    if (r < (uRi > 0.0 && uPr != 3 ? rI - pw : min(0.0269, rI))) { c = shade(vP, N, vec3(0.025), 0.10, 0.0, 1.0); }            // clear hub
     else if (uPr == 3 && uMonoA.a < 0.5) {
       vec2 ro = normalize(vO.xy), to = vec2(-ro.y, ro.x); vec3 T = abs(auD) > 1e-12 ? normalize(((to.x * auB.y - to.y * auB.x) / auD) * auPx + ((auA.x * to.y - auA.y * to.x) / auD) * auPy) : vec3(1.0, 0.0, 0.0);
       vec3 mt = vec3(0.92, 0.50, 0.12); c = auCD(N, V, r, T, length(auA) + length(auB));
@@ -140,6 +140,7 @@ void mainK() {
       vec3 rb = 0.5 + 0.5 * cos(6.2832 * (h + vec3(0.0, 0.33, 0.67)));
       c = shade(vP, N, uMonoA.a > 0.5 ? pow(uMonoB, vec3(2.2)) * 0.85 : uPr == 3 ? mix(vec3(0.95, 0.70, 0.32), rb, 0.12) : mix(vec3(0.78), rb, 0.45), 0.16, 1.0, 1.0);   /* 골드 CD는 반사면도 금색 */
       if (uTl > 0.5 && uDark < 0.5) c = (uMonoA.a > 0.5 ? pow(uMonoB, vec3(2.2)) * 0.85 : mix(vec3(0.62), rb, 0.20)) * (0.07 + 0.22 * max(dot(N, L1), 0.0) * (0.4 + 0.6 * shadow(vP, N)));
+      if (uRi > 0.0 && r < rI + 0.004) c = shade(vP, N, vec3(0.025), 0.10, 0.0, 1.0);   /* 가운데 구멍 둘레 흰 점 없게 */
     rgE = tone(c); } if (kP > 0.001) { kE = kP;                                    // printed artwork under varnish
       vec4 lab4 = vec4(0.0); float wsum = 0.0, jt = hash(gl_FragCoord.xy); for (int k = 0; k < 24; k++) { float tk = (float(k) + jt) / 24.0 - 0.5, wk = exp(-tk * tk / 0.045), a = uSmear * tk, /* 가우시안 무게 (형 2026-11-29): 번짐 양끝이 부드럽게 사라짐 */ ca = cos(a), sa = sin(a); vec2 q = vec2(ca * vO.x - sa * vO.y, sa * vO.x + ca * vO.y); lab4 += texture(uTex, q / 0.192 + 0.5) * wk; wsum += wk; } lab4 /= wsum; vec3 lab = lab4.rgb; if (uMonoA.a > 0.5) lab = mix(uMonoA.rgb, uMonoB, dot(lab, vec3(0.299, 0.587, 0.114))); /* 24번 + 칸마다 어긋나게: 겹쳐 찍힌 글자 자국 없이 */
       if (uPr > 0) {   /* 은색·골드 = 반사면 위에 글자만, 흰색 = 무광 흰 인쇄 위에 글자 (형 2026-12-06) */
@@ -501,7 +502,7 @@ export class CdRenderer {
       [m.sled, sledM, [0.015, 0.015, 0.016], 0.55, 0, 0, off], [m.lensRing, sledM, [0.55, 0.55, 0.57], 0.3, 1, 0, off], [m.lens, sledM, [0.05, 0.03, 0.09], 0.05, 0, 0, off, [1.0, 0]],
       [m.flex, G.chain(SDM, G.T(sx, dy, 0), G.chain(G.ident(), (() => { const k = G.ident(); k[0] = flexL; return k; })())), [0.42, 0.20, 0.035], 0.5, 0, 0, off],
       [m.edge, spin, [0.55, 0.56, 0.58], 0.2, 1, 0, off],
-      ...(st.stab === 'small' ? [[m.puckS, puckM, [0.016, 0.016, 0.018], 0.32, 0.5, 1, off, [0.5, 1.2]]]
+      ...(st.stab === 'clear' && !st.toon ? [] /* 투명 아크릴: 다 그린 뒤 맨 위에 (형 12/24) */ : st.stab === 'small' ? [[m.puckS, puckM, [0.016, 0.016, 0.018], 0.32, 0.5, 1, off, [0.5, 1.2]]]
         : st.stab === 'black' ? [[m.puck, puckM, [0.018, 0.018, 0.020], 0.34, 0.6, 1, off, [0.4, 1.6]], [m.puckCap, puckM, [0.10, 0.10, 0.11], 0.18, 0.8, 1, off, [0.5, 1.0]]]
         : st.stab === 'brass' ? [[m.puck, puckM, [0.86, 0.64, 0.32], 0.30, 1, 1, [0.030, 0.021, 0.009], [0.4, 3.0]], [m.puckCap, puckM, [0.70, 0.50, 0.24], 0.20, 1, 1, off, [0.5, 2.0]]]
         : [[m.puck, puckM, bodyCol, F.metal === 0 ? 0.6 : 0.28, metal * 0.6, F.metal === 0 ? 0 : 1, bodyCol.map((v) => v * 0.05), [0.4, 1.6]], [m.puckCap, puckM, F.knob, F.metal === 0 ? 0.5 : 0.18, metal * 0.8, F.metal === 0 ? 0 : 1, off, [0.5, 1.0]]]),   /* 스테빌라이저 교체 (형 2026-12-06): 기본(본체 색)·검정·황동·작은 자석형 */ /* 누름쇠 = 고른 색 재질 (형 2026-11-29) */
@@ -545,7 +546,7 @@ export class CdRenderer {
     u = this.prog.u;
     gl.useProgram(this.prog.p); common(u);
     gl.activeTexture(gl.TEXTURE0); gl.uniform1i(u.uTex, 0);
-    gl.bindTexture(gl.TEXTURE_2D, this.tex.art); gl.uniform1i(u.uKind, 0); gl.uniform1i(u.uPr, this.prCode); gl.uniform4fv(u.uMonoA, st.mono && !st.mono.keepPr ? [...st.mono.labA, 1] : [0, 0, 0, 0]); gl.uniform3fv(u.uMonoB, st.mono ? st.mono.labB : [1, 1, 1]);  gl.uniform1f(u.uSmear, Math.min(1.9, st.smear || 0)); gl.uniformMatrix4fv(u.uM, false, spin);
+    gl.bindTexture(gl.TEXTURE_2D, this.tex.art); gl.uniform1i(u.uKind, 0); gl.uniform1i(u.uPr, this.prCode); gl.uniform1f(u.uRi, st.stab === 'clear' && !st.toon ? 0.0200 : 0); gl.uniform4fv(u.uMonoA, st.mono && !st.mono.keepPr ? [...st.mono.labA, 1] : [0, 0, 0, 0]); gl.uniform3fv(u.uMonoB, st.mono ? st.mono.labB : [1, 1, 1]);  gl.uniform1f(u.uSmear, Math.min(1.9, st.smear || 0)); gl.uniformMatrix4fv(u.uM, false, spin);
     gl.bindVertexArray(m.disc.vao); gl.drawArrays(gl.TRIANGLES, 0, m.disc.count);
     gl.bindTexture(gl.TEXTURE_2D, this.tex.disp); gl.uniform1i(u.uKind, 1); gl.uniformMatrix4fv(u.uM, false, I);
     gl.uniform4f(u.uRect, CD.DISP[0], CD.DISP[1], CD.DISP[2], CD.DISP[3]); gl.uniform1f(u.uGlow, 1.25 * lit);
@@ -580,6 +581,7 @@ export class CdRenderer {
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, base.tex.shadow);
     }
     gl.useProgram(base.std.p); gl.uniform1f(base.std.u.uChrome, 0); base._ampGlass(st, common);
+    if (st.stab === 'clear' && !st.toon) { if (!this._acr) this._acr = new Acryl(gl, 0.0365, 0.0222); this._acr.draw(puckM, DS, cam.vp, cam.eye, base.std, (q) => { common(q); gl.uniform2f(q.uPivot, 9, 9); }, window.__acL || 0.6); }
     this.caseClear(st, st.amp ? CX : -0.35, CD.FLOOR, common);   /* 투명 케이스 (형 2026-12-07) */
     if (OL) base.outline(OL, cam.vp, st.toon);
     this.popR.end([base.std, this.prog]); base.partEnd();

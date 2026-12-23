@@ -35,7 +35,7 @@ function info(x, T, A, col, o = {}) {
 }
 
 export function drawInk(x, k, T = '', A = '', o_tracks = []) {
-  x.save(); clipRing(x);
+  x.save(); clipRing(x, k === 'paper' ? 100 : R0);   /* 크림 판: 투명 누름쇠 밑까지 (형 12/24) */
   if (k === 'paper') { paperDisc(x, T, A, o_tracks);   /* 화이트 라벨 (형 12/20) */
   } else if (k === 'dg') {   /* 노란 띠: 두꺼운 노란 테 + 위에 노란 상자, 나머지는 거울, 글자는 검정 */
     ring(x, 446, R1, '#f2c81c');

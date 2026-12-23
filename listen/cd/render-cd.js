@@ -129,7 +129,7 @@ void mainK() {
   }
   if (uKind == 0) {                                   // the disc, label side up
     float r = length(vO.xy), pw = max(auW, 1e-6), rI = uRi > 0.0 ? uRi : 0.0365, kP = smoothstep(rI - pw, rI + pw, r) * (1.0 - smoothstep(0.0938 - pw, 0.0938 + pw, r));   /* 인쇄면이 덮은 비율: 경계 한두 점을 섞어 계단을 없앰 (형 12/21 윈도우 '모서리깨짐') */
-    if (r < (uRi > 0.0 && uPr != 3 ? rI - pw : min(0.0269, rI))) { c = shade(vP, N, vec3(0.025), 0.10, 0.0, 1.0); }            // clear hub
+    if (r < (uRi > 0.0 && uPr != 3 ? rI - pw : min(0.0269, rI))) { c = uRi > 0.0 ? vec3(0.010, 0.010, 0.011) + 0.10 * shade(vP, N, vec3(0.025), 0.45, 0.0, 1.0) /* 투명 누름쇠 밑 가운데: 조명을 그대로 비춰 하얗게 뜨던 것 (형 12/24 캡처) */ : shade(vP, N, vec3(0.025), 0.10, 0.0, 1.0); }            // clear hub
     else if (uPr == 3 && uMonoA.a < 0.5) {
       vec2 ro = normalize(vO.xy), to = vec2(-ro.y, ro.x); vec3 T = abs(auD) > 1e-12 ? normalize(((to.x * auB.y - to.y * auB.x) / auD) * auPx + ((auA.x * to.y - auA.y * to.x) / auD) * auPy) : vec3(1.0, 0.0, 0.0);
       vec3 mt = vec3(0.92, 0.50, 0.12); c = auCD(N, V, r, T, length(auA) + length(auB));
@@ -140,7 +140,7 @@ void mainK() {
       vec3 rb = 0.5 + 0.5 * cos(6.2832 * (h + vec3(0.0, 0.33, 0.67)));
       c = shade(vP, N, uMonoA.a > 0.5 ? pow(uMonoB, vec3(2.2)) * 0.85 : uPr == 3 ? mix(vec3(0.95, 0.70, 0.32), rb, 0.12) : mix(vec3(0.78), rb, 0.45), 0.16, 1.0, 1.0);   /* 골드 CD는 반사면도 금색 */
       if (uTl > 0.5 && uDark < 0.5) c = (uMonoA.a > 0.5 ? pow(uMonoB, vec3(2.2)) * 0.85 : mix(vec3(0.62), rb, 0.20)) * (0.07 + 0.22 * max(dot(N, L1), 0.0) * (0.4 + 0.6 * shadow(vP, N)));
-      if (uRi > 0.0 && r < rI + 0.004) c = shade(vP, N, vec3(0.025), 0.10, 0.0, 1.0);   /* 가운데 구멍 둘레 흰 점 없게 */
+      if (uRi > 0.0 && r < rI + 0.004) c = vec3(0.010, 0.010, 0.011) + 0.10 * shade(vP, N, vec3(0.025), 0.45, 0.0, 1.0);   /* 가운데 구멍 둘레 흰 점 없게 */
     rgE = tone(c); } if (kP > 0.001) { kE = kP;                                    // printed artwork under varnish
       vec4 lab4 = vec4(0.0); float wsum = 0.0, jt = hash(gl_FragCoord.xy); for (int k = 0; k < 24; k++) { float tk = (float(k) + jt) / 24.0 - 0.5, wk = exp(-tk * tk / 0.045), a = uSmear * tk, /* 가우시안 무게 (형 2026-11-29): 번짐 양끝이 부드럽게 사라짐 */ ca = cos(a), sa = sin(a); vec2 q = vec2(ca * vO.x - sa * vO.y, sa * vO.x + ca * vO.y); lab4 += texture(uTex, q / 0.192 + 0.5) * wk; wsum += wk; } lab4 /= wsum; vec3 lab = lab4.rgb; if (uMonoA.a > 0.5) lab = mix(uMonoA.rgb, uMonoB, dot(lab, vec3(0.299, 0.587, 0.114))); /* 24번 + 칸마다 어긋나게: 겹쳐 찍힌 글자 자국 없이 */
       if (uPr > 0) {   /* 은색·골드 = 반사면 위에 글자만, 흰색 = 무광 흰 인쇄 위에 글자 (형 2026-12-06) */

@@ -2,7 +2,7 @@
 // 왼쪽: 전원 레버·헤드폰 잭 / 가운데 왼쪽: 테이프 칸(받침이 앞으로 기울어 열림, 카세트가 통째로 보임) + 아래 누름쇠 건반 6개
 // 오른쪽: 카운터 창 · VU 미터 둘(뒤에서 불 켜짐) · 아래 테이프 선택 노브·스위치 둘·볼륨 노브·마이크 잭 둘.
 // 카세트 그림·릴은 TAPE 1 것을 크기만 줄여 씀. 글자 인쇄·미터는 CD 1 셰이더를 씀. 상표·모델명 없음.
-import { cassette, cassetteEnd } from './cassette.js?v=2'; import { tapeMech, FRONT } from './mech.js?v=4';
+import { cassette, cassetteEnd } from './cassette.js?v=3'; import { tapeMech, FRONT } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4';
 import * as G from '../vinyl/gl-util.js';
 import { bindPost } from '../vinyl/post.js?v=2'; import { DayRoom } from './dayroom.js?v=50'; import { spineTitle, cutTo } from './title.js?v=1';

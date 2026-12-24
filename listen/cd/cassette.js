@@ -40,7 +40,7 @@ export function cassetteEnd(t1, base, common, st) {
   if (c.CL) {   /* 뿌연 플라스틱 결(아주 옅게) + 두께 띠 + 또렷한 모서리 선: 진짜 빛을 받는 흰 재질을 옅게 겹침 */
     const X = t1._cx; if (!X.e1) { X.e1 = edges(gl, A.shellF, 0.00028, 0.00006); X.e2 = edges(gl, A.shellF, 0.0011, 0.00004); X.e3 = edges(gl, A.window, 0.00028, 0.00006); }
     gl.uniform1f(u.uGlass, 0); gl.uniform3fv(u.uCol, [0.80, 0.81, 0.83]); gl.uniform1f(u.uRough, 0.5); gl.uniform1f(u.uCoat, 0.1); gl.uniform1f(u.uAmb, 0.8); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
-    const K = window.__casK || (c.flat ? [0.05, 0.12, 0.34] : [0.05, 0.12, 0.55]); for (const [m, a] of [[A.shellF, K[0]], [X.e2, K[1]], [X.e1, K[2]], [X.e3, K[2]]]) { if (!a) continue; gl.blendColor(0, 0, 0, a); gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.count); } }
+    const K = window.__casK || (c.flat ? [0.05, 0.085, 0.23] : [0.05, 0.085, 0.40]); for (const [m, a] of [[A.shellF, K[0]], [X.e2, K[1]], [X.e1, K[2]], [X.e3, K[2]]]) { if (!a) continue; gl.blendColor(0, 0, 0, a); gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.count); } }
   gl.uniform1f(u.uGlass, 0); gl.uniform1f(u.uCoat, 0); gl.uniform1f(u.uAmb, 0); gl.depthMask(true); gl.disable(gl.BLEND);
   if (t1.faceKey && t1.faceKey[0] === 'L') t1.faceKey = ''; t1.drawFace(0, 0, 0);
   const pu = t1.prog.u, tx = t1.lstyle === 'clear', ink = t1._ink ? 1 : 0, Q = G.ident(); Q[5] = 0; Q[6] = -1; Q[9] = 1; Q[10] = 0;   /* 그림 셰이더는 (x, z)로 그림 자리를 셈 → 라벨을 세워 둔 좌표로 돌림 */

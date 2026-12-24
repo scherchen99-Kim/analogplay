@@ -140,7 +140,13 @@ if (Q.get('am') === '1') {
   /* 형 12/23 제목 자리에 숫자만 뜬 일: 앱이 켜질 때 로그인 열쇠가 늦으면 보관함 앨범 요청이 한 번 실패하고 끝이었음 → 받을 때까지 다시 물음 (0.8초부터 최대 10초 간격). 로그인도 인터넷도 되는데 네 번 실패하면 정말 없는 앨범 */
   const getAR = (id) => (async () => { for (let k = 0; ; k++) { try { return await Promise.race([getA(id), new Promise((r, no) => setTimeout(() => no(new Error('album late')), 15000))]); } catch (e) { if (AID !== id || k > 60 || (k > 3 && mk && navigator.onLine !== false && (!id.startsWith('l.') || mk.isAuthorized) && !/late|sdk|network|fetch/i.test(String((e && e.message) || '')))) throw e; await new Promise((r) => { const was = !!(mk && mk.isAuthorized), end = () => { clearTimeout(t); clearInterval(v); removeEventListener('online', end); r(); }, t = setTimeout(end, Math.min(10000, 800 * Math.pow(1.6, k))), v = setInterval(() => { if (!was && mk && mk.isAuthorized) end(); }, 300); addEventListener('online', end); }); } } })();
   let albWait = 0; const albumJ = () => Promise.race([albumP, new Promise((r) => setTimeout(() => r(null), 7000))]).catch(() => null).then((a) => { if (a) return a; if (!albWait) { albWait = 1; albumP.then(() => { albWait = 0; dispatchEvent(new Event('apamalbum')); }).catch(() => { albWait = 0; }); } return null; });
-  let albumP = getAR(AID); /* 이어 듣기로 다음 앨범을 틀면 바뀜 (형 2026-12-09) */
+  /* 형 12/24 '재생 중 로딩 화면, 음악은 나오는데 기기가 사라짐' (밖, 5G): 아이폰이 화면을 새로 띄우면 앨범 정보를 인터넷에서 다시 받을 때까지 기기가 안 보였음
+     → 마지막 앨범 정보를 기억해 두고, 같은 앨범이면 인터넷 없이 바로 그림. 새 정보는 뒤에서 받아 다음을 위해 기억만 */
+  const KP = 'apAmKeep', kpL = () => { try { return localStorage.getItem('apLang') || navigator.language || ''; } catch (e) { return ''; } };
+  const kpPut = (id, a) => setTimeout(() => { try { if (a && a.tracks && a.tracks.length && AID === id) localStorage.setItem(KP, JSON.stringify({ id, l: kpL(), at: Date.now(), a })); } catch (e) {} }, 3000);   /* 작곡가 채우기가 끝난 뒤 */
+  const kpGet = (id) => { try { const k = JSON.parse(localStorage.getItem(KP) || 'null'); return k && k.id === id && k.l === kpL() && k.a && k.a.tracks && k.a.tracks.length && Date.now() - k.at < (isPl(id) ? 432e5 : 6048e5) ? k.a : null; } catch (e) { return null; } };
+  const kp0 = kpGet(AID); if (kp0) A = kp0;
+  let albumP = kp0 ? Promise.resolve(kp0) : getAR(AID); if (!kp0) albumP.then((a) => kpPut(AID, a)).catch(() => {}); else if (!isPl(AID)) { const id0 = AID; setTimeout(() => { if (AID === id0) getAR(id0).then((a) => { kpPut(id0, a); if (!queued && !qP) prep(); }).catch(() => {}); }, 2500); } /* 이어 듣기로 다음 앨범을 틀면 바뀜 (형 2026-12-09) */
   albumP.catch(() => {});
   /* 이 기기에서 틀면 Roon에서 나오던 음악은 멈춤 (데모와 같음) */
   const hushRoon = async () => { try { const c = window.apHome ? location.origin + '/rl' : (window.apConnBase() || await window.apConnFind()); if (!c) return;
@@ -179,7 +185,7 @@ if (Q.get('am') === '1') {
     try { localStorage.setItem('apContSeen', JSON.stringify([pick.id].concat(cur ? [cur] : [], seen).slice(0, 30))); } catch (e) {}
     return pick.id; };
   const goCont = (m, it0) => { const it = it0 || m.nowPlayingItem, pp = (it && it.attributes && it.attributes.playParams) || {}, sid = pp.catalogId || (it && /^\d+$/.test(String(it.id)) ? it.id : ''); if (!sid || !m.isAuthorized) { want = false; return; }
-    stOn = ''; nextAlbum(m, sid).then((rid) => { if (!rid) throw new Error('none'); AID = rid; albumP = getA(rid); return albumP.then(() => m.setQueue({ album: rid, startWith: 0 })); })
+    stOn = ''; nextAlbum(m, sid).then((rid) => { if (!rid) throw new Error('none'); AID = rid; albumP = getA(rid); albumP.then((a) => kpPut(rid, a)).catch(() => {}); return albumP.then(() => m.setQueue({ album: rid, startWith: 0 })); })
       .then(() => { queued = true; qP = Promise.resolve(); try { localStorage.setItem('apAmAlbum', AID); const u = new URL(location.href); u.searchParams.set('id', 'am-' + AID); history.replaceState(history.state, '', u); } catch (e) {} return m.play(); })
       .catch(() => { want = false; }); };
   let endWatch = false;

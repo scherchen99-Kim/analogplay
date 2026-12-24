@@ -452,7 +452,10 @@ void main() {
     rough = rough + (ring - 0.5) * 0.04;
   }
   if (uWb0.w > 0.5 && metal > 0.5 && all(greaterThan(vO, uWb0.xyz - 0.01)) && all(lessThan(vO, uWb1 + vec3(0.01, 0.01, 0.20)))) {   /* 형 12/22 'LP3 크롬 무광 황동빛' (참고 사진: 오래된 금속은 거울 아닌 새틴, 살짝 누런 황동빛) */
-    float bl = dot(alb, vec3(0.30, 0.59, 0.11)), kb = smoothstep(0.25, 0.45, bl) * smoothstep(0.03, 0.045, vO.y - (uWpl.y - uWpl.w));   /* 앞쪽 단추 줄은 그대로 */   /* 검은 금속(단추·추)은 그대로 */ alb = mix(alb, bl * vec3(1.18, 0.98, 0.66), 0.85 * kb); rough = mix(rough, max(rough, 0.34) + 0.08 * vnoise(vO.xy * 300.0 + vO.z * 200.0), kb); }
+    float bl = dot(alb, vec3(0.30, 0.59, 0.11)), kb = smoothstep(0.25, 0.45, bl) * smoothstep(0.03, 0.045, vO.y - (uWpl.y - uWpl.w));   /* 앞쪽 단추 줄은 그대로 */   /* 검은 금속(단추·추)은 그대로 */ alb = mix(alb, bl * vec3(1.18, 0.98, 0.66), 0.85 * kb); rough = mix(rough, max(rough, 0.34) + 0.08 * vnoise(vO.xy * 300.0 + vO.z * 200.0), kb); 
+    /* 형 12/24 'LP3는 지난번처럼 오래된 느낌으로': 부품마다 붙어 다니는 변색 얼룩 + 아주 작은 녹 점 (가까이서만) */
+    if (uWb0.w > 1.5 && uMode == 0) { vec2 pq = vec2(vO.x + vO.z * 0.7, vO.y - vO.z * 0.8); float pt = smoothstep(0.42, 0.78, vnoise(pq * 150.0 + 5.0) * 0.62 + vnoise(pq * 520.0) * 0.38) * kb, pd = smoothstep(0.80, 0.90, vnoise(pq * 1500.0 + 9.0)) * (0.25 + 0.75 * pt) * (1.0 - smoothstep(1.5e-4, 7e-4, px)) * kb;
+    alb *= mix(vec3(1.0), vec3(0.60, 0.50, 0.36), pt * 0.62); alb = mix(alb, vec3(0.085, 0.050, 0.024), pd * 0.6); rough = min(rough + pt * 0.16 + pd * 0.3, 0.9); } }
   if (uWb0.w > 0.5 && (uMode == 7 || uMode == 8) && all(greaterThan(vO, uWb0.xyz - 0.002)) && all(lessThan(vO, uWb1 + vec3(0.002, 0.002, 0.03)))   /* 흰 판 윗면은 나무보다 높음 */) {   /* 세월 (기기 자체 좌표 vO — 무드에선 기기가 옮겨져 그려짐): 실제로 닳는 자리만 — 모서리 칠 벗겨짐, 윗면 잔 긁힘, 손때 얼룩, 흰 판은 살짝 바램 */
     vec3 F = normalize(vN), d3 = min(vO - uWb0.xyz, uWb1 - vO); float wf = 1.0 - smoothstep(1e-4, 9e-4, px);
     float pn = vnoise(vO.xy * 260.0 + vO.z * 310.0) * 0.6 + vnoise(vec2(vO.y + vO.x, vO.z) * 900.0) * 0.4;

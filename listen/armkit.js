@@ -100,8 +100,8 @@ export function armKit(gl, o) {
   const PN = [[0.0044, -0.0174, [0.55, 0.015, 0.012]], [0.0044, -0.0218, [0.015, 0.26, 0.05]], [-0.0044, -0.0174, [0.75, 0.74, 0.70]], [-0.0044, -0.0218, [0.02, 0.06, 0.48]]], ball = (r) => { const p = []; for (let i = 0; i <= 10; i++) { const t = -Math.PI / 2 + i / 10 * Math.PI; p.push([Math.max(0, r * Math.cos(t)), r * Math.sin(t)]); } return G.lathe(p.reverse(), 20); };
   H.push([m(cat(PN.flatMap(([y, z]) => [mv(cx(0.00055, -0.0238, -0.0200, 16), 0, y, z), mv(cx(0.00092, -0.0256, -0.0222, 18), 0, y, z), mv(ball(0.00105), -0.0258, y, z)]))), SI, 0.18, 1]);
   for (const [y, z, c] of PN) { const q = y > 0 ? 1 : -1, y1 = q * 0.0026, z1 = z < -0.02 ? -0.0166 : -0.0142; H.push([m(G.tube(G.bezier([-0.0262, y, z], [-0.0292, y + q * 0.0012, z - 0.0018], [-0.0288, y1 + q * 0.0012, z1 - 0.0034], [-0.0316, y1, z1], 24), 0.00048, 12)), c, 0.36, 0]); }
-  const SH = [...H.slice(0, nShell), [G.rbox(-0.0150, -0.0088, -0.0046, 0.0088, -0.0146, BOT, 0.0012, 0.0003, 4), BLK, 0.32, 0]], lazy = (A) => { let q = null; return () => (q = q || pack(A)); }, hF = lazy(H), sF = lazy(SH);
-  return { get H() { return hF(); }, get shell() { return sF(); }, V: pack(V), W: pack(W), L: pack(L), tube: tubeM, thread, hook: HK, loop: LP };
+  const SH = [...H.slice(0, nShell), [G.rbox(-0.0150, -0.0088, -0.0046, 0.0088, -0.0146, BOT, 0.0012, 0.0003, 4), BLK, 0.32, 0]], lazy = (A) => { let q = null; return () => (q = q || pack(A)); }, hF = lazy(H), sF = lazy(SH), pF = lazy(SH.slice(-1)), oF = lazy(H.slice(nShell)); /* 카트리지 위 검은 고정판만 */
+  return { get H() { return hF(); }, get shell() { return sF(); }, get spacer() { return pF(); }, get cart0() { return oF(); }, V: pack(V), W: pack(W), L: pack(L), tube: tubeM, thread, hook: HK, loop: LP };
 }
 const ringT = (R, r) => { const p = []; for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI * 2; p.push([R * Math.cos(a), 0, R * Math.sin(a)]); } return G.tube(p, r, 10); };
 /* 고른 간격 + 평균 방향으로 매끈한 관 */

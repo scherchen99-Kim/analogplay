@@ -78,7 +78,7 @@ export function mesh(gl, data) {
   return { vao, count: data.length / 6 };
 }
 /* 윈도우(Direct3D)는 계산식 하나 번역에 몇 초~수십 초 → 한꺼번에 뒤에서 번역시키고(warm), 처음 그릴 때 마무리 (형 12/20 '윈도우 PC 검은 창') */
-const raw = (gl, vs, fs) => { const p = gl.createProgram(); for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(type); gl.shaderSource(s, gl.__d3 ? src.replace('precision highp float;', '#define D3D\nprecision highp float;') : src); gl.compileShader(s); gl.attachShader(p, s); } gl.bindAttribLocation(p, 0, 'aP'); gl.bindAttribLocation(p, 1, 'aN'); gl.linkProgram(p); return p; };
+export const raw = (gl, vs, fs) => { const p = gl.createProgram(); for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(type); gl.shaderSource(s, gl.__d3 ? src.replace('precision highp float;', '#define D3D\nprecision highp float;') : src); gl.compileShader(s); gl.attachShader(p, s); } gl.bindAttribLocation(p, 0, 'aP'); gl.bindAttribLocation(p, 1, 'aN'); gl.linkProgram(p); return p; };
 const later = (gl, p, vs, fs) => { let r = null; const go = () => p || (p = raw(gl, vs, fs)), f = () => r || (r = done(gl, go())); if (!p) { (gl.__lz = gl.__lz || new Map()).set(vs + fs, { go, p: () => p, d: () => r }); if (fs.length < 24000 || !gl.__d3) line(gl, go); } /* 형 12/21 윈도우 '뒤로 가니 까만 화면, 다른 창도 안 됨': 안 보는 기기의 큰 계산식까지 뒤에서 번역시키면 크롬이 그걸 다 끝낼 때까지 통째로 멈춤 → 윈도우에선 그 기기를 누를 때만 번역 */ return { get p() { return f().p; }, get u() { return f().u; } }; };
 /* 나머지 기기 것은 첫 그림이 뜨고 4초 뒤부터 하나씩 (한꺼번에 시키면 첫 그림이 그 뒤로 밀려 25초쯤 멈춤). 그 전에 쓰이면 그때 바로 */
 const line = (gl, go) => { if (gl.__ln) { gl.__ln.push(go); return; } const L = gl.__ln = [go]; let cur = null, t0 = 0; const h = setInterval(() => { if (gl.isContextLost()) { clearInterval(h); return; } if (!document.documentElement.classList.contains('gl1') || document.getElementById('apveil') || document.getElementById('apwarm')) return; const n = performance.now(); if (!t0) t0 = n; if (n - t0 < 4000 || (cur && !gl.getProgramParameter(cur, 0x91B1))) return; if (!L.length) { clearInterval(h); gl.__ln = null; return; } cur = L.shift()(); }, 400); };
@@ -108,7 +108,7 @@ export function program(gl, vs, fs) {
   gl.bindAttribLocation(p, 0, 'aP'); gl.bindAttribLocation(p, 1, 'aN');
   gl.linkProgram(p); return done(gl, p);
 }
-function done(gl, p) {
+export function done(gl, p) {
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error((gl.getAttachedShaders(p) || []).map((s) => gl.getShaderInfoLog(s)).join(' ') + gl.getProgramInfoLog(p));
   const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
   for (let i = 0; i < n; i++) { const name = gl.getActiveUniform(p, i).name.replace(/\[0\]$/, ''); u[name] = gl.getUniformLocation(p, name); }

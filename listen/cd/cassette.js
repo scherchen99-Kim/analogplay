@@ -21,12 +21,26 @@ export function cassette(t1, base, M, st, SHELL, glow, flat) {
     [A.spring, G.chain(M, G.T(0, SY, 0), S3(1, 1 - up / 0.0043, 1), G.T(0, -SY, 0)), [0.70, 0.32, 0.12], 0.32, 0.9, 0, [0.010, 0.004, 0.001], [0.2, 1.0]], [A.pad, G.chain(M, G.T(0, up, 0)), [0.42, 0.36, 0.25], 0.9, 0, 0, O, [0, 0.8]], seg(...L), seg(...R), ...P.slice(1).map((b, i) => seg(P[i], b))];
   t1._cas = { A, M, CL, col, glow: st.lift > 0.02 ? 1 : glow, flat, spin: 0 }; return items;
 }
+/* 투명 껍데기의 모서리 (형 12/25 '너무 투명해서 구조가 하나도 안보여'): 모형에서 실제로 꺾이는 모서리만 찾아 그 자리에 가는 띠를 냄 → 플라스틱 두께가 빛을 받는 자리 */
+function edges(gl, m, w, dz) {
+  gl.bindVertexArray(m.vao); const b = gl.getVertexAttrib(0, gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING), D = new Float32Array(m.count * 6); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.getBufferSubData(gl.ARRAY_BUFFER, 0, D); gl.bindBuffer(gl.ARRAY_BUFFER, null);
+  const id = new Map(), Pt = [], E = new Map(), vid = (i) => { const k = Math.round(D[i] * 1e5) + ',' + Math.round(D[i + 1] * 1e5) + ',' + Math.round(D[i + 2] * 1e5); let v = id.get(k); if (v == null) { v = Pt.length; id.set(k, v); Pt.push([D[i], D[i + 1], D[i + 2]]); } return v; };
+  for (let t = 0; t < m.count; t += 3) { const v = [vid(t * 6), vid(t * 6 + 6), vid(t * 6 + 12)], [a, b1, c] = v.map((i) => Pt[i]), u = [b1[0] - a[0], b1[1] - a[1], b1[2] - a[2]], q = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; let n = [u[1] * q[2] - u[2] * q[1], u[2] * q[0] - u[0] * q[2], u[0] * q[1] - u[1] * q[0]]; const l = Math.hypot(...n); if (l < 1e-14) continue; n = n.map((x) => x / l);
+    for (let i = 0; i < 3; i++) { const x = v[i], y = v[(i + 1) % 3], k = x < y ? x * 1e6 + y : y * 1e6 + x, e = E.get(k); if (e) e.push(n); else E.set(k, [x, y, n]); } }
+  const o = []; for (const e of E.values()) { if (e.length < 4) continue; const n = e[2], q = e[3]; if (n[0] * q[0] + n[1] * q[1] + n[2] * q[2] > 0.85) continue; const a = Pt[e[0]], b1 = Pt[e[1]], dx = b1[0] - a[0], dy = b1[1] - a[1], l = Math.hypot(dx, dy); if (l < 5e-5 || Math.abs(b1[2] - a[2]) > l * 0.5) continue;
+    const X = -dy / l * w / 2, Y = dx / l * w / 2, V = (p, s) => o.push(p[0] + X * s, p[1] + Y * s, p[2] + dz, 0, 0, 1); V(a, -1); V(b1, -1); V(b1, 1); V(a, -1); V(b1, 1); V(a, 1); }
+  return G.mesh(gl, new Float32Array(o));
+}
 /* 맑은 창·투명 껍데기 → 라벨 (불투명한 것들을 다 그린 뒤) */
 export function cassetteEnd(t1, base, common, st) {
   const c = t1._cas; if (!c || !c.A) return; const gl = base.gl, A = c.A, u = base.std.u;
   gl.useProgram(base.std.p); common(u); gl.uniformMatrix4fv(u.uM, false, c.M); gl.uniform3fv(u.uEmis, O); gl.uniform1f(u.uRough, 0.04); gl.uniform1f(u.uMetal, 0); gl.uniform1f(u.uCoat, 1); gl.uniform1f(u.uAmb, 0.35); gl.uniform1i(u.uMode, 0); gl.uniform3fv(u.uCol, O);
   gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(u.uGlass, 1);
-  for (const g of c.CL ? ['shellB', 'window', 'shellF'] : ['window']) { gl.bindVertexArray(A[g].vao); gl.drawArrays(gl.TRIANGLES, 0, A[g].count); }
+  for (const g of window.__casG || (c.CL ? ['shellB', 'window', 'shellF'] : ['window'])) { gl.bindVertexArray(A[g].vao); gl.drawArrays(gl.TRIANGLES, 0, A[g].count); }
+  if (c.CL) {   /* 뿌연 플라스틱 결(아주 옅게) + 두께 띠 + 또렷한 모서리 선: 진짜 빛을 받는 흰 재질을 옅게 겹침 */
+    const X = t1._cx; if (!X.e1) { X.e1 = edges(gl, A.shellF, 0.00028, 0.00006); X.e2 = edges(gl, A.shellF, 0.0011, 0.00004); X.e3 = edges(gl, A.window, 0.00028, 0.00006); }
+    gl.uniform1f(u.uGlass, 0); gl.uniform3fv(u.uCol, [0.80, 0.81, 0.83]); gl.uniform1f(u.uRough, 0.5); gl.uniform1f(u.uCoat, 0.1); gl.uniform1f(u.uAmb, 0.8); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
+    const K = window.__casK || (c.flat ? [0.05, 0.12, 0.34] : [0.05, 0.12, 0.55]); for (const [m, a] of [[A.shellF, K[0]], [X.e2, K[1]], [X.e1, K[2]], [X.e3, K[2]]]) { if (!a) continue; gl.blendColor(0, 0, 0, a); gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.count); } }
   gl.uniform1f(u.uGlass, 0); gl.uniform1f(u.uCoat, 0); gl.uniform1f(u.uAmb, 0); gl.depthMask(true); gl.disable(gl.BLEND);
   if (t1.faceKey && t1.faceKey[0] === 'L') t1.faceKey = ''; t1.drawFace(0, 0, 0);
   const pu = t1.prog.u, tx = t1.lstyle === 'clear', ink = t1._ink ? 1 : 0, Q = G.ident(); Q[5] = 0; Q[6] = -1; Q[9] = 1; Q[10] = 0;   /* 그림 셰이더는 (x, z)로 그림 자리를 셈 → 라벨을 세워 둔 좌표로 돌림 */

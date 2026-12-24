@@ -451,25 +451,32 @@ void main() {
     alb *= mix(0.88, 1.04, smoothstep(0.15, 0.85, ring)) * (0.97 + 0.06 * fine); // 결 대비 줄임 (형 2026-11-29)
     rough = rough + (ring - 0.5) * 0.04;
   }
+  const float WK = 0.5;   /* 세월 세기 (형 12/25 '녹슬고 오래된 건 절반으로, 골동품 같아'). 1.0 = 12/22~24 때 */
   if (uWb0.w > 0.5 && metal > 0.5 && all(greaterThan(vO, uWb0.xyz - 0.01)) && all(lessThan(vO, uWb1 + vec3(0.01, 0.01, 0.20)))) {   /* 형 12/22 'LP3 크롬 무광 황동빛' (참고 사진: 오래된 금속은 거울 아닌 새틴, 살짝 누런 황동빛) */
-    float bl = dot(alb, vec3(0.30, 0.59, 0.11)), kb = smoothstep(0.25, 0.45, bl) * smoothstep(0.03, 0.045, vO.y - (uWpl.y - uWpl.w));   /* 앞쪽 단추 줄은 그대로 */   /* 검은 금속(단추·추)은 그대로 */ alb = mix(alb, bl * vec3(1.18, 0.98, 0.66), 0.85 * kb); rough = mix(rough, max(rough, 0.34) + 0.08 * vnoise(vO.xy * 300.0 + vO.z * 200.0), kb); 
+    float bl = dot(alb, vec3(0.30, 0.59, 0.11)), kb = smoothstep(0.25, 0.45, bl) * smoothstep(0.03, 0.045, vO.y - (uWpl.y - uWpl.w));   /* 앞쪽 단추 줄은 그대로 */   /* 검은 금속(단추·추)은 그대로 */ alb = mix(alb, bl * vec3(1.18, 0.98, 0.66), 0.85 * WK * kb); rough = mix(rough, max(rough, 0.34) + 0.08 * WK * vnoise(vO.xy * 300.0 + vO.z * 200.0), kb); 
     /* 형 12/24 'LP3는 지난번처럼 오래된 느낌으로': 부품마다 붙어 다니는 변색 얼룩 + 아주 작은 녹 점 (가까이서만) */
     if (uWb0.w > 1.5 && uMode == 0) { vec2 pq = vec2(vO.x + vO.z * 0.7, vO.y - vO.z * 0.8); float pt = smoothstep(0.42, 0.78, vnoise(pq * 150.0 + 5.0) * 0.62 + vnoise(pq * 520.0) * 0.38) * kb, pd = smoothstep(0.80, 0.90, vnoise(pq * 1500.0 + 9.0)) * (0.25 + 0.75 * pt) * (1.0 - smoothstep(1.5e-4, 7e-4, px)) * kb;
-    alb *= mix(vec3(1.0), vec3(0.60, 0.50, 0.36), pt * 0.62); alb = mix(alb, vec3(0.085, 0.050, 0.024), pd * 0.6); rough = min(rough + pt * 0.16 + pd * 0.3, 0.9); } }
+    alb *= mix(vec3(1.0), vec3(0.60, 0.50, 0.36), pt * 0.62 * WK); alb = mix(alb, vec3(0.085, 0.050, 0.024), pd * 0.6 * WK); rough = min(rough + (pt * 0.16 + pd * 0.3) * WK, 0.9); } }
+  if (uWb0.w > 0.5 && uMode == 0 && metal < 0.5 && vO.x > 0.1495 && vO.x < 0.2575 && vO.y > -0.0205 && vO.y < 0.1585 && vO.z > -0.0285 && vO.z < -0.0215) {   /* 톤암 밑 검은 판 (형 12/25 '너무 깨끗해서 이질감'): 살짝 바랜 검정, 닦은 잔 긁힘, 모서리만 닳음 */
+    vec3 F = normalize(vN); vec2 q = abs(vO.xy - vec2(0.2035, 0.069)) - vec2(0.0535, 0.089) + 0.010; float de = -(length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.010), wf = 1.0 - smoothstep(1e-4, 9e-4, px);
+    float pn = vnoise(vO.xy * 260.0) * 0.6 + vnoise(vO.xy * 900.0) * 0.4, big = vnoise(vO.xy * 34.0 + 7.0) * 0.65 + vnoise(vO.xy * 95.0 + 2.0) * 0.35;
+    alb = alb * 0.92 + vec3(0.0036, 0.0031, 0.0024) * smoothstep(0.35, 0.75, big); rough = mix(0.50, 0.60, big); gCoat *= 0.6;
+    if (F.z > 0.5) { float sc = 0.0; for (int k = 0; k < 4; k++) { float a = 0.3 + float(k) * 1.21; vec2 r = mat2(cos(a), -sin(a), sin(a), cos(a)) * vO.xy; float h = hash(floor(r * vec2(34.0, 560.0)) + float(k) * 23.0); sc = max(sc, step(0.95, h) * (1.0 - smoothstep(0.0, 0.08, abs(fract(r.y * 560.0) - 0.5)))); } alb += vec3(0.030, 0.028, 0.025) * sc * wf; }
+    float dt = F.z > 0.7 ? de - 0.0016 : (-0.0230 - vO.z) + (1.0 - F.z) * 0.0006, edge = (1.0 - smoothstep(0.0002, 0.0013, dt + (pn - 0.5) * 0.0022)) * smoothstep(0.50, 0.70, pn + 0.04); alb = mix(alb, vec3(0.070, 0.063, 0.053), edge * 0.32); rough = mix(rough, 0.82, edge); }
   if (uWb0.w > 0.5 && (uMode == 7 || uMode == 8) && all(greaterThan(vO, uWb0.xyz - 0.002)) && all(lessThan(vO, uWb1 + vec3(0.002, 0.002, 0.03)))   /* 흰 판 윗면은 나무보다 높음 */) {   /* 세월 (기기 자체 좌표 vO — 무드에선 기기가 옮겨져 그려짐): 실제로 닳는 자리만 — 모서리 칠 벗겨짐, 윗면 잔 긁힘, 손때 얼룩, 흰 판은 살짝 바램 */
     vec3 F = normalize(vN), d3 = min(vO - uWb0.xyz, uWb1 - vO); float wf = 1.0 - smoothstep(1e-4, 9e-4, px);
     float pn = vnoise(vO.xy * 260.0 + vO.z * 310.0) * 0.6 + vnoise(vec2(vO.y + vO.x, vO.z) * 900.0) * 0.4;
     if (uMode == 7) { float de = abs(F.z) > 0.5 ? min(d3.x, d3.y) : (abs(F.y) > abs(F.x) ? min(d3.x, d3.z) : min(d3.y, d3.z));
-      float edge = (1.0 - smoothstep(0.0010, 0.0085, de + (pn - 0.5) * 0.008)) * smoothstep(0.30, 0.55, pn + 0.15);
+      float edge = (1.0 - smoothstep(0.0008, 0.0085 * mix(1.0, WK, 0.8), de + (pn - 0.5) * 0.008 * WK)) * smoothstep(0.30, 0.55, pn + 0.15) * mix(1.0, WK, 0.7);
       alb = mix(alb, alb * vec3(2.1, 1.8, 1.45) + vec3(0.035, 0.024, 0.012), edge * 0.9); rough = mix(rough, 0.88, edge); gCoat *= 1.0 - edge; }
-    else { alb *= vec3(1.0, 0.975, 0.92);   /* 형 12/22 '너무 더럽게, 모서리 정도만 + 광택 없애기': 가장자리 때·칠 까짐만, 나머지는 무광 */
+    else { alb *= mix(vec3(1.0), vec3(1.0, 0.975, 0.92), WK);   /* 형 12/22 '너무 더럽게, 모서리 정도만 + 광택 없애기': 가장자리 때·칠 까짐만, 나머지는 무광 */
       vec2 q = abs(vO.xy - uWpl.xy) - (uWpl.zw - 0.030); float dp = -(length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.030);
-      float rim = 1.0 - smoothstep(0.0, 0.006, dp + (pn - 0.5) * 0.004); alb *= 1.0 - rim * 0.22;
-      float chip = step(0.80, vnoise(vO.xy * 520.0 + 11.0)) * (1.0 - smoothstep(0.0010, 0.0040, dp)); alb = mix(alb, vec3(0.045, 0.043, 0.040), chip * 0.8 * wf);
+      float rim = 1.0 - smoothstep(0.0, 0.006, dp + (pn - 0.5) * 0.004); alb *= 1.0 - rim * 0.22 * WK;
+      float chip = step(0.80, vnoise(vO.xy * 520.0 + 11.0)) * (1.0 - smoothstep(0.0010, 0.0040, dp)); alb = mix(alb, vec3(0.045, 0.043, 0.040), chip * 0.8 * WK * wf);
       rough = max(rough, 0.92); gCoat = 0.0; }
     if (uMode == 7 && F.z > 0.5) { float sc = 0.0; for (int k = 0; k < 4; k++) { float a = 0.5 + float(k) * 1.37; vec2 r = mat2(cos(a), -sin(a), sin(a), cos(a)) * vO.xy; float h = hash(floor(r * vec2(28.0, 520.0)) + float(k) * 17.0); sc = max(sc, step(0.93, h) * (1.0 - smoothstep(0.0, 0.07, abs(fract(r.y * 520.0) - 0.5)))); }
-      sc *= wf; alb = mix(alb, alb * 1.9 + 0.03, sc * 0.75); rough = mix(rough, 0.95, sc * 0.8); gCoat *= 1.0 - sc * 0.7; }
-    float gr = smoothstep(0.55, 0.95, vnoise(vO.xy * 38.0 + vO.z * 20.0 + 3.0)); if (uMode == 7) alb *= 1.0 - gr * 0.18;
+      sc *= wf; sc *= WK; alb = mix(alb, alb * 1.9 + 0.03, sc * 0.75); rough = mix(rough, 0.95, sc * 0.8); gCoat *= 1.0 - sc * 0.7; }
+    float gr = smoothstep(0.55, 0.95, vnoise(vO.xy * 38.0 + vO.z * 20.0 + 3.0)); if (uMode == 7) alb *= 1.0 - gr * 0.18 * WK;
     if (uMode == 7 && F.y < -0.5 && uStkR.z > 0.0 /* 형 12/22 '스티커는 떼고' → uStkR.z 0 = 없음 */) { vec2 sp = vec2(vO.x - uStkR.x, vO.z - uStkR.y); sp = mat2(0.9976, 0.0698, -0.0698, 0.9976) * sp; vec2 su = sp / uStkR.zw + 0.5;   /* 앞면 스티커 (살짝 비뚤게) */
       if (su.x > 0.0 && su.x < 1.0 && su.y > 0.0 && su.y < 1.0) { vec4 sk = texture(uStk, vec2(su.x, 1.0 - su.y)); alb = mix(alb, pow(sk.rgb, vec3(2.2)) * 0.82, sk.a); rough = mix(rough, 0.6, sk.a); gCoat *= 1.0 - sk.a; } }
   }

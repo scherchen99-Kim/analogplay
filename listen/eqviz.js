@@ -39,10 +39,12 @@ const draw = {
     const cw = W * (0.25 + 0.4 * tot), g2 = g.createLinearGradient(W / 2 - cw, 0, W / 2 + cw, 0); g2.addColorStop(0, 'rgba(60,200,200,0)'); g2.addColorStop(0.5, `rgba(255,255,255,${0.35 + 0.5 * tot})`); g2.addColorStop(1, 'rgba(60,200,200,0)');
     g.fillStyle = g2; g.fillRect(W / 2 - cw, H - 2 * dpr, cw * 2, 2 * dpr); g.globalCompositeOperation = 'source-over'; },
 };
+/* 길이 = 위 곡 정보·재생 줄과 똑같이 (형 12/24 '길이는 맞춰줘, 어중간하게 짧다'). 창 크기가 바뀌면 따라감 */
+let bw = 280, bl = 28, bt = 0; const fit = (T) => { if (T - bt < 400) return; bt = T; const e = document.querySelector('.info .np'), q = e && e.getBoundingClientRect(); if (q && q.width > 120 && q.width < 700) { bw = Math.round(q.width); bl = Math.round(q.left); } const w = bw + 'px', l = bl + 'px'; if (cv.style.width !== w) cv.style.setProperty('width', w, 'important'); if (cv.style.left !== l) cv.style.setProperty('left', l, 'important'); };
 const frame = (T) => { requestAnimationFrame(frame); if (T - last < 30) return; last = T;
   const RA = window.__radio, ra = RA && RA.on && RA.an ? RA.an : null, au = window.__demoAu, an = ra || (au && !au.paused ? window.__demoAn : null), sb = !an && window.__sysBands ? window.__sysBands() : null, play = !!(an || sb), mood = window.__apMoodNow ? window.__apMoodNow() : false, off = document.documentElement.classList.contains('ui-off');
-  const want = play && !mood && !off; if (want !== !!show) { show = want ? 1 : 0; cv.style.opacity = want ? '1' : '0'; cv.style.pointerEvents = want ? 'auto' : 'none'; } if (!show) return;
-  const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(240 * dpr), H = Math.round(72 * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const want = play && !mood && !off; if (want !== !!show) { show = want ? 1 : 0; cv.style.opacity = want ? '1' : '0'; cv.style.pointerEvents = want ? 'auto' : 'none'; } if (!show) return; fit(T);
+  const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(bw * dpr), H = Math.round(72 * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   g.clearRect(0, 0, W, H); if (an) bands(an); else sys(sb); draw[type](W, H, dpr, an); };
 requestAnimationFrame(frame);
 window.__eqViz = { set: (t) => { if (TYPES.includes(t)) type = t; }, get: () => type, TYPES };

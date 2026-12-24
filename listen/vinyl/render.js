@@ -1337,7 +1337,7 @@ void main() { ivec2 p = ivec2(gl_FragCoord.xy), sz = textureSize(uE, 0); if (tex
   _lampU(u, st) { if (!u.uLampL) return; const gl = this.gl, Lp = this._lampP, D = Lp && this._lampD && this._lampD.L, q = D ? D.light : { p: [0, 0, 0.23], k: 1 }, k = Lp ? Lp[4] || 1 : 1;   /* 스탠드 → 주변 (형 12/12) */
     gl.uniform4f(u.uLampL, Lp ? Lp[0] + q.p[0] * k : 0, Lp ? Lp[1] + q.p[1] * k : 0, Lp ? Lp[2] + q.p[2] * k : 0, Lp && st.amp ? Lp[3] * 4.0 * q.k : 0); gl.uniform3fv(u.uLampH, (st.lampC || LAMP0).l); if (u.uLampF) gl.uniform2f(u.uLampF, Lp ? Lp[2] : 0, Lp ? (D ? D.cone : 1) * k : 0);
     if (u.uLampE) gl.uniform3fv(u.uLampE, (q.e || [0, 0, 0]).map((v) => v * k)); if (u.uLampB) gl.uniform3fv(u.uLampB, q.f ? [q.f[0] * k, q.f[1] * k, q.f[2]] : [0, 0, 0]); if (u.uLampD) gl.uniform4fv(u.uLampD, q.d || [0, 0, 0, 0]); }
-  moodU(u, st) { const gl = this.gl;
+  moodU(u, st) { if (u.uWb0) this.gl.uniform4f(u.uWb0, 0, 0, 0, 0); /* LP 3 의 손때(uWb0.w)가 켜진 채 남아 다른 기기 윗면이 얼룩지던 것 (12/24): 기기마다 먼저 끄고, LP 3 만 뒤에서 다시 켬 */ const gl = this.gl;
     if (u.uDark) gl.uniform1f(u.uDark, Math.max(0, Math.min(0.95, st.dark || 0)));
     if (u.uAmpO && this._ampO) { gl.uniform3fv(u.uAmpO, this._ampO); gl.uniform3f(u.uDeckB0, this._deckB[0], this._deckB[1], this._deckB[2]); gl.uniform3f(u.uDeckB1, this._deckB[3], this._deckB[4], this._deckB[5]); }
     if (u.uLedL) gl.uniform4f(u.uLedL, 0, 0, 0, 0);

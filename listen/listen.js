@@ -4,7 +4,7 @@
 import './conn.js?v=4'; /* Analog Play Connect 찾기 (형 2026-12-05) */
 import './am-shim.js?v=np31'; /* Apple Music (형 2026-12-07): ?am=1 이면 MusicKit으로 재생 — 데모보다 먼저: 마지막이 Apple Music이면 주소를 그 앨범으로 바꿔 둠 */ import './demo-shim.js?v=mf18'; import './myalbums.js?v=bm2'; /* 내 앨범 (형 2026-12-11) */ /* ?demo=1: 서버 없이 무료 음원으로 재생 (형 2026-11-29) — 다른 import보다 먼저 */
 const LDG = '<span class="ldg" role="status"><i></i>Loading</span>';   /* 불러오는 중 = 도는 아이콘 + 작은 영어 글자 (형 12/13 '로딩 아이콘이랑 로딩중 글자 적게 영어로') */
-import { Renderer, glOf, shOf, DJF, CPF, SLIM } from './vinyl/render.js?v=rb38'; import { slowGL, warm, need } from './vinyl/gl-util.js?v=wn7'; import { dispText } from './cd/dots.js?v=2';
+import { Renderer, glOf, shOf, DJF, CPF, SLIM } from './vinyl/render.js?v=rb39'; import { slowGL, warm, need } from './vinyl/gl-util.js?v=wn7'; import { dispText } from './cd/dots.js?v=2';
 import { setCover as setCover0, paperLP, paperKey, setVintage, setSquare, setLabelInfo, setSide, setNoSide, shortWork } from './vinyl/label.js?v=vl38' /* render.js와 같은 v 필수: 다르면 모듈이 둘로 갈려 라벨이 빔 */;
 import { TapeRenderer, TAPE, TAPE_FIN, TAPE_FS } from './cd/render-tape.js?v=wn2s2c22dn';
 import { Cd2Renderer, CD2 } from './cd/render-cd2.js?v=cs31';
@@ -3812,7 +3812,7 @@ function setDeck(d) { if (d !== 'tv' && tvCv) { tvCv = 0; document.documentEleme
 if (!PHONE && $('mdl')) { const one = $('one'); for (const id of ['lpm', 'radm', 'cdm', 'tpm', 'tvm']) if ($(id)) $('mdl').insertBefore($(id), one); } /* 데스크탑: 모델 1·2를 기기 칸에서 떼어 '모델' 칸으로 (형 2026-12-01) — 아이폰은 세로 막대 그대로 */
 if (!PHONE && !MINI && $('mdl')) { /* 데스크탑 (형 2026-12-03): 윗줄은 고정, 누른 기기 바로 아래에 두 모델 아이콘 — 옆에 멀리 있던 1·2는 못 알아봄 */
   const mp = document.createElement('div'); mp.className = 'mpill'; $('views').appendChild(mp); let mk = '';
-  const sync = () => { const on = [...document.querySelectorAll('#deck > button.on')].find((b) => b.offsetWidth); if (!on) { mp.style.display = 'none'; return; }
+  const sync = () => { const on = [...document.querySelectorAll('#deck > button.on')].find((b) => b.offsetWidth); if (!on) { mp.style.display = 'none'; mk = ''; return; }
     const id = { lp: 'lpm', cd: 'cdm', tape: 'tpm', radio: 'radm', dab: 'radm', tv: 'tvm' }[on.dataset.grp || on.dataset.d], bs = id && !(id === 'tvm' && tvTh) ? [...document.querySelectorAll('#' + id + ' button')].filter((b) => getComputedStyle(b).display !== 'none') : []; /* 형 12/17 'SCREEN 고르면 TV 아래 1·2는 아예 안 보이게' */   /* 형 12/13: 숨긴 모델(LP 4)은 동그라미 숫자에서도 뺌 */
     const k = id + (tvTh ? 'th' : '') + bs.map((b) => b.classList.contains('on') ? 1 : 0).join('') + Math.round(on.getBoundingClientRect().left - $('views').getBoundingClientRect().left); /* MODE 칸이 나타났다 사라지면 위치가 바뀜 */ if (k === mk) return; mk = k; mp.style.display = bs.length > 1 ? '' : 'none';
     mp.innerHTML = bs.map((b, i) => '<button type="button" data-i="' + i + '" aria-label="Model ' + (i + 1) + '" title="' + (b.title || '') + '" class="' + (b.classList.contains('on') ? 'on' : '') + '"><b class="mpn">' + (i + 1) + '</b></button>' /* 형 2026-12-11 '아이폰처럼 동그라미 안 숫자': 모델이 늘어도 그림 없이 1·2·3… (그림 micSvg는 남겨 둠) */).join(''); mp.dataset.id = id;

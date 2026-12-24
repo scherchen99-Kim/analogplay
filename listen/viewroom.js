@@ -3,7 +3,7 @@
    table: 기기까지 다 그린 뒤 탁자 위에 덧그림 — 창 넓이에서 오는 부드러운 빛과 그림자(상자로 어림), 한쪽에서 드는 빛의 창틀 그림자, 창·기기가 비친 모습(방금 그린 화면을 되비춤) */
 import * as G from './vinyl/gl-util.js?v=wn8';
 /* 창살 (형 12/24 '가는 창살 이야기했는데 대들보처럼' · '빛이 창밖에서 들어오면 정면은 어둡고 옆면이 밝지'): 얇은 철제 창 단면을 입체로 — 앞날 6mm, 단턱, 유리 고무. 밝기는 면이 향한 쪽으로만: 방 쪽 정면은 역광이라 어둡고, 옆면은 바깥 빛, 빛 드는 왼쪽 뒤(기기와 같은 KEYD)를 보는 면이 가장 밝음 */
-export const KEYD = [-0.3816, 0.3013, 0.8738];   /* = shaders.js KEY: 기기·창·탁자가 같은 빛 */
+export const KEYD = [-0.1000, 0.4013, 0.9105];   /* 형 12/24 '시계랑 기기 오른쪽에 길게 그림자???': 창은 뒤에 있으니 그림자는 앞으로 짧게. 기기 그림자 지도(render.js vrLight)·창살·탁자가 모두 이 방향 */
 const FV = `#version 300 es
 in vec3 aP, aN; uniform mat4 uVP; uniform vec2 uE; uniform vec3 uL; out vec3 vN, vP; void main() { vN = aN; vP = aP; gl_Position = uVP * vec4(aP.x + aP.z * uL.x, uE.x + aP.y + aP.z * uL.y, uE.y + aP.z * uL.z, 1.0); }`;
 const FF = `#version 300 es
@@ -28,7 +28,7 @@ vec3 scr(vec3 w, float lod) { vec4 c = uVP * vec4(w, 1.0); vec2 u = clamp(c.xy /
 /* 형 12/24 '윈도우에선 아예 안 열림': 겹친 반복문(빛 일곱 곳 × 상자 여섯, 비침 다섯 갈래 × 상자 여섯)이 윈도우 그래픽을 끊음 → 상자를 한 번만 훑음. 반복문 안에 반복문을 다시 넣지 말 것 */
 void main() { vec3 P = vec3(vP, uE.y), V = normalize(P - uC); vec3 me = texelFetch(uS, ivec2(gl_FragCoord.xy), 0).rgb; float jt = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), dS = uE.x - uH.y - 0.003 - vP.y;
   vec3 Ls = normalize(uSun.xyz), R = normalize(vec3(V.xy, max(-V.z, 0.01)) + vec3((jt - 0.5) * 0.03, 0.0, 0.0)), Q = P + vec3(0.0, 0.0, 1e-4), W1 = normalize(vec3(-0.12, 1.0, 0.35)), W2 = normalize(vec3(-0.20, 1.0, 1.10)); float ao = 1.0, vis = 1.0, sv = 1.0, bt = 1e9;
-  for (int i = 0; i < 6; i++) if (i < uN) { vec4 a = uO[i], d = uD[i]; float t, e; vec2 q = vP - a.xy; q = vec2(q.x * d.z + q.y * d.w, -q.x * d.w + q.y * d.z); vec2 g = max(abs(q) - d.xy, 0.0); ao *= 1.0 - 0.62 * exp(-length(g) / (0.10 * min(a.w - uE.y, 0.16) + 0.004)) * exp(-(a.z - uE.y) * 18.0);
+  for (int i = 0; i < 6; i++) if (i < uN) { vec4 a = uO[i], d = uD[i]; float t, e; vec2 q = vP - a.xy; q = vec2(q.x * d.z + q.y * d.w, -q.x * d.w + q.y * d.z); vec2 g = max(abs(q) - d.xy, 0.0); if (uTop > 0) continue; /* 형 12/24 '플래터가 엄청 긴 그림자, 네모 그림자': 기기 윗면은 기기 자신의 그림자 지도가 이미 정확히 그림 → 둥근 플래터를 네모 상자로 어림한 그림자를 덧칠하지 않음 */ ao *= 1.0 - 0.62 * exp(-length(g) / (0.10 * min(a.w - uE.y, 0.16) + 0.004)) * exp(-(a.z - uE.y) * 18.0);
     if (box(i, Q, W1, t, e)) vis -= 0.34 * smoothstep(0.0, 0.10, e); if (box(i, Q, W2, t, e)) vis -= 0.34 * smoothstep(0.0, 0.10, e); if (box(i, Q, Ls, t, e)) sv *= smoothstep(0.022, 0.0, e); if (box(i, P, R, t, e) && t > 0.0) bt = min(bt, t); }
   vis = clamp(vis, 0.12, 1.0); ao *= 1.0 - 0.45 * exp(-max(dS, 0.0) / 0.010);
   float fall = 1.0 / (1.0 + dS * dS * 2.2), sun = sv * uSun.w * fall; vec3 lt = mix(vec3(dot(uA, vec3(0.333))), uA, 0.55) * vec3(1.06, 1.0, 0.92) * (0.60 + 0.40 * uK); float sh = ao * mix(0.30, 1.0, vis); vec3 add = me * lt * (1.10 * vis * fall + 2.6 * sun) * ao;

@@ -1,8 +1,9 @@
 /* 바늘이 판에 닿은 느낌 (형 12/24 '바늘이 바닥에 닿는 느낌을 어떻게 주지? 그림자는 위에서 봐야 생기는데'):
    검은 판 위 검은 그림자는 안 보임 → 반들반들한 판에 카트리지가 거꾸로 비치고, 바늘 끝에서 비친 것과 만나게. 닿는 자리엔 짙고 좁은 그늘 */
 import * as G from './gl-util.js?v=wn7';
+/* 칠하는 네모를 24cm → 11cm로: 그 밖은 어차피 0이라 모양은 같고 칸 수는 1/5 (형 12/24 '바늘 닿은 느낌 사라짐' → 기본 화면에서도 켜려고 가볍게) */
 const VS = `#version 300 es
-uniform mat4 uVP; uniform vec3 uT; out vec2 q; void main() { vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0; q = uT.xy + c * 0.12; gl_Position = uVP * vec4(q, 0.00006, 1.0); }`;
+uniform mat4 uVP; uniform vec3 uT; out vec2 q; void main() { vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0; q = uT.xy + c * 0.055; gl_Position = uVP * vec4(q, 0.00006, 1.0); }`;
 const FS = `#version 300 es
 precision highp float; in vec2 q; out vec4 o; uniform sampler2D uS; uniform vec4 uV; uniform vec3 uT, uE; uniform float uK, uR;
 void main() { float r = length(q), d = length(q - uT.xy); if (r > uR) discard; float lab = smoothstep(0.0502, 0.0512, r);

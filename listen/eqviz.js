@@ -1,5 +1,5 @@
 /* 형 12/22 '내 파일은 음악 추적 가능하니 데모 때 쓴 이퀄라이저 왼쪽 하단에, 무드 말고 포커스, 타입도 교체 가능하게'
-   데스크탑 + 우리가 직접 트는 소리(데모·내 파일)만: 실제 소리를 나눠 그림. Apple Music·Roon은 소리 데이터를 안 줘서 안 띄움.
+   데스크탑 + 우리가 직접 트는 소리(데모·내 파일)만: 실제 소리를 나눠 그림. Roon은 12/24부터 Analog Play Connect가 잰 24칸 세기(window.__sysBands)로 그림. Apple Music은 소리 데이터를 안 줘서 안 띄움.
    누르면 다음 모양 (Glow → Bars → 띠 → 끔), 고른 것은 apEqViz에 기억. */
 const TYPES = ['glow', 'bars', 'ribbon', 'off']; /* 형 12/22 '4가지로, 하나는 사라지는 거': off = 안 보임(누를 자리만 남음, 다시 누르면 Glow) */ /* 형 12/22 '1,2,3' — 빛줄기(beam) 그림은 남겨 두고 목록에서만 뺌 */ /* 형 12/22 '첫번째 두번째만' + 클래시컬 아틀라스의 띠·빛줄기 (거기선 소리 흉내, 여기선 실제 소리) */
 const COL = [[255, 80, 190], [190, 90, 255], [40, 170, 255], [80, 220, 255], [255, 255, 255], [150, 230, 200], [120, 120, 255], [200, 110, 255]];
@@ -12,6 +12,7 @@ const NB = 24, lv = new Float32Array(NB), pk = new Float32Array(NB); let fd = nu
 const edges = Array.from({ length: NB + 1 }, (_, i) => 40 * Math.pow(16000 / 40, i / NB));
 const bands = (an) => { if (!fd || fd.length !== an.frequencyBinCount) fd = new Uint8Array(an.frequencyBinCount); an.getByteFrequencyData(fd); const hz = an.context.sampleRate / an.fftSize;
   for (let i = 0; i < NB; i++) { const a = Math.max(1, Math.floor(edges[i] / hz)), b = Math.max(a + 1, Math.floor(edges[i + 1] / hz)); let m = 0; for (let k = a; k < b && k < fd.length; k++) m = Math.max(m, fd[k]); const v = Math.pow(m / 255, 1.6); lv[i] += (v - lv[i]) * (v > lv[i] ? 0.4 : 0.09); } };
+const sys = (b) => { for (let i = 0; i < NB; i++) { const v = Math.pow(b[i], 1.6); lv[i] += (v - lv[i]) * (v > lv[i] ? 0.4 : 0.09); } };
 const cAt = (f) => { const x = f * (COL.length - 1), i = Math.min(COL.length - 2, Math.floor(x)), t = x - i, A = COL[i], B = COL[i + 1]; return [0, 1, 2].map((k) => Math.round(A[k] + (B[k] - A[k]) * t)); };
 const draw = {
   glow(W, H) { const base = H - 3, n = 8; g.globalCompositeOperation = 'lighter';
@@ -39,9 +40,9 @@ const draw = {
     g.fillStyle = g2; g.fillRect(W / 2 - cw, H - 2 * dpr, cw * 2, 2 * dpr); g.globalCompositeOperation = 'source-over'; },
 };
 const frame = (T) => { requestAnimationFrame(frame); if (T - last < 30) return; last = T;
-  const an = window.__demoAn, au = window.__demoAu, play = !!(an && au && !au.paused), mood = window.__apMoodNow ? window.__apMoodNow() : false, off = document.documentElement.classList.contains('ui-off');
+  const RA = window.__radio, ra = RA && RA.on && RA.an ? RA.an : null, au = window.__demoAu, an = ra || (au && !au.paused ? window.__demoAn : null), sb = !an && window.__sysBands ? window.__sysBands() : null, play = !!(an || sb), mood = window.__apMoodNow ? window.__apMoodNow() : false, off = document.documentElement.classList.contains('ui-off');
   const want = play && !mood && !off; if (want !== !!show) { show = want ? 1 : 0; cv.style.opacity = want ? '1' : '0'; cv.style.pointerEvents = want ? 'auto' : 'none'; } if (!show) return;
   const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(240 * dpr), H = Math.round(72 * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-  g.clearRect(0, 0, W, H); bands(an); draw[type](W, H, dpr, an); };
+  g.clearRect(0, 0, W, H); if (an) bands(an); else sys(sb); draw[type](W, H, dpr, an); };
 requestAnimationFrame(frame);
 window.__eqViz = { set: (t) => { if (TYPES.includes(t)) type = t; }, get: () => type, TYPES };

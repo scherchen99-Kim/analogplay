@@ -67,7 +67,7 @@ const Q = new URLSearchParams(location.search);
   /* 폴더 기억 앨범: 원래 자리 파일 주소 받기 (ask = 손님이 누른 순간만 허용을 물음) */ const fileFix = async (ask) => { try { if (!PICK.file || !PICK.tracks.some((t) => /^apfile:/.test(t.src || ''))) return true; const M = await import('./myfiles.js?v=mf5'), U = await M.urls(PICK.id, ask); if (!U) return 'perm'; if (!U.some(Boolean)) return 'miss'; PICK.tracks.forEach((t, k) => { if (U[k]) t.src = U[k]; }); A.tracks.forEach((t, k) => { if (U[k]) t.src = U[k]; }); return true; } catch (e) { return false; } }; fileFix(false);
   A.cover = A.tracks[0].cover; const coverReady = Promise.resolve(); // 표지는 곡마다 자기 음반 것 (형 2026-11-29: 하나씩 자기 순서 오면)
   const TOUCH = Q.get('phone') === '1' || matchMedia('(pointer: coarse)').matches;
-  const au = new Audio(); au.preload = 'auto'; window.__demoAu = au; if (!TOUCH) import('./eqviz.js?v=eq4').catch(() => {}); /* 형 12/22 포커스 왼쪽 아래 이퀄라이저 */
+  const au = new Audio(); au.preload = 'auto'; window.__demoAu = au; if (!TOUCH) import('./eqviz.js?v=eq5').catch(() => {}); /* 형 12/22 포커스 왼쪽 아래 이퀄라이저 */
   let idx = 0, stopped = true, want = false, vol = (() => { try { const v = localStorage.getItem('apVol'); return v != null && +v >= 0 && +v <= 100 ? +v : 60; } catch (e) { return 60; } })();   /* 형 2026-12-10 볼륨 기억 */ /* want: 형이 틀어 달라고 한 상태 — 이게 아니면 저절로 소리 내지 않음 (형 2026-11-30: 아무것도 안 했는데 2번 곡이 나옴) */ au.volume = apTap(vol / 100);
   /* 아이폰 관 음색 (형 12/22 '아이폰에서는 이퀄라이저 버튼으로 lp는 진공관 선택음향'): 소리 요소는 하나 그대로, 고른 관을 입힌 곡을 폰 안에서 만들어 같은 자리에서 바꿔 끼움. 만드는 1~3초 동안은 원음이 이어짐, 다음 곡도 미리 만들어 둠 (잠겨 있어도 이어지게) */
   const TB = {}, tKey = () => (TOUCH && window.__toneKey && window.__toneKey()) || ''; let tOn = '', tHold = null, tBusy = '', tBad = {};
@@ -179,7 +179,7 @@ const Q = new URLSearchParams(location.search);
     d.querySelector('button').addEventListener('click', () => { d.remove(); try { localStorage.setItem('alA2HS', '1'); } catch (e) {} });
   });
   addEventListener('DOMContentLoaded', () => {
-    const cv = document.createElement('canvas'); cv.className = 'glow'; (document.querySelector('.info .np') || document.body).appendChild(cv); /* NOW PLAYING 위 선 = 소리 빛의 바닥 선 (형 2026-12-03) */ const g = cv.getContext('2d');
+    if (!TOUCH) return; /* 형 12/24 '데모에 이퀄라이저 2개여...위에꺼 빼': 데스크탑은 왼쪽 아래 것(eqviz.js) 하나만. 휴대폰은 바탕이 쓰는 저음 계산만 */ const cv = document.createElement('canvas'); cv.className = 'glow'; (document.querySelector('.info .np') || document.body).appendChild(cv); /* NOW PLAYING 위 선 = 소리 빛의 바닥 선 (형 2026-12-03) */ const g = cv.getContext('2d');
     const COL = [[255, 80, 190], [190, 90, 255], [40, 170, 255], [80, 220, 255], [255, 255, 255], [150, 230, 200], [120, 120, 255], [200, 110, 255]]; // 분홍 → 보라 → 파랑 → 하늘 → 흰빛 → 민트 → 남보라
     const N = COL.length, lv = new Float32Array(N), SPD = {};
     const edges = Array.from({ length: N + 1 }, (_, i) => Math.round(40 * Math.pow(16000 / 40, i / N))); // 40Hz~16kHz를 귀에 맞게 고르게

@@ -4,6 +4,7 @@
 // 구조: 윗면·아랫면·양옆이 한 장으로 감긴 원목 통(두께 1cm, 바깥 모서리 둥글게, 결은 통을 따라 빙 돎),
 // 그 안에 4mm 들어가 끼운 앞판(도장) — 왼쪽 타공 스피커, 오른쪽 카세트 문(문 안에 실제 카세트), 오른쪽 아래 볼륨 노브.
 // 뒤판도 안쪽에 끼움. 윗면에 작은 버튼 네 개 (◀◀ ▶❚❚ ■ ▶▶), 누르면 들어감.
+import { tapeMech, FRONT } from './mech.js?v=4';
 import { monoItems, softSlot } from './mono.js?v=6';
 import * as G from '../vinyl/gl-util.js?v=wn7';
 import { PRE, STD_VS } from '../vinyl/shaders.js?v=wn8'; import { DayRoom } from './dayroom.js?v=50'; import { spineTitle, cutFit } from './title.js?v=1';
@@ -225,6 +226,7 @@ export class TapeRenderer {
       })(),
       cavity: m(G.merge(G.box(DX0, CB, DZ0, DX1, CB + 0.001, DZ1), G.box(DX0 - 0.001, FY + PT, DZ0, DX0, CB, DZ1), G.box(DX1, FY + PT, DZ0, DX1 + 0.001, CB, DZ1),
         G.box(DX0, FY + PT, DZ0 - 0.001, DX1, CB, DZ0), G.box(DX0, FY + PT, DZ1, DX1, CB, DZ1 + 0.001))),  // 문 뒤 카세트 칸 (실제로 뚫린 공간)
+      cavityM: m(((B) => G.merge(G.box(DX0, B, DZ0, DX1, B + 0.001, DZ1), G.box(DX0 - 0.001, FY + PT, DZ0, DX0, B, DZ1), G.box(DX1, FY + PT, DZ0, DX1 + 0.001, B, DZ1), G.box(DX0, FY + PT, DZ0 - 0.001, DX1, B, DZ0), G.box(DX0, FY + PT, DZ1, DX1, B, DZ1 + 0.001)))(CB + 0.010)),   /* 속 기계가 들어가게 1cm 더 깊은 칸 (형 12/25) */
       grille: m(frontQuad(T.GRILLE[0], T.GRILLE[1], T.GRILLE[2], T.GRILLE[3], FY - 0.0003)),
       door: m(G.merge(G.box(d0, FY, wz1, d1, FY + DT, dz1), G.box(d0, FY, dz0, d1, FY + DT, wz0),
         G.box(d0, FY, wz0, w0, FY + DT, wz1), G.box(w1, FY, wz0, d1, FY + DT, wz1))),         // 앞판과 같은 면의 문 (창 자리만 뚫림)
@@ -553,6 +555,7 @@ export class TapeRenderer {
       /* [m.led, ...] 재생 표시등도 PLAY 글자와 함께 뺌 (형 12/18) */
       ...m.keyN.flatMap((mk, k) => [[mk, P(k), F.key, 0.75, 0, 0, off, [0, 0.2]], [m.iconN[k], P(k), [0.42, 0.42, 0.42], 0.7, 0, 0, off]]),
     ];
+    const MQ = st.finish === 'clear' ? null : tapeMech(this, base, FRONT((T.CAS[0] + T.CAS[2]) / 2, FYd + 0.016, (T.CAS[1] + T.CAS[3]) / 2, 1.607, 1), 'plateA', st, items.find((it) => it[0] === m.deckLamp)); if (MQ) { const c = items.find((it) => it[0] === m.cavity); if (c) c[0] = m.cavityM; items.push(...MQ); }   /* 카세트 뒤 속 기계 */
     const CLR = st.finish === 'clear' /* SET 통일 중이면 listen.js가 이미 'grey'로 넘김 */, GLS = CLR ? [[m.sleeve, I], [m.slab, I], [m.door, D], [m.backP, I], [m.bBay, I], [m.bPortRim, I], [m.cavity, I], [m.iPart, I], ...(tapeIn ? [[m.cShell, Cm]] : [])] : null;   /* 투명: 이 판들은 유리로 따로 (그림자·불투명 그리기에서 뺌) */
     if (CLR) { const out = new Set([...GLS.map((g) => g[0]), m.shell, m.deckLamp]);   /* 검은 카세트 몸통·주황 판 대신 투명 카세트 */ for (let k = items.length - 1; k >= 0; k--) { const it = items[k]; if (it === 'sleeve' || (typeof it !== 'string' && out.has(it[0]))) items.splice(k, 1); }
       const now = performance.now(); if (st.playing) this._fwA = ((this._fwA || 0) + Math.min(0.1, (now - (this._fwT || now)) / 1000) * 2 * Math.PI * 1.6) % (2 * Math.PI); this._fwT = now;   /* 플라이휠: 재생 중 1초에 1.6바퀴 */

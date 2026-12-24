@@ -2,6 +2,7 @@
 // Shape is our own (no brand), built in code with vinyl's helpers and lighting (MIT, Guillermo Rauch) so it sits
 // in the same room as the turntable. Shares the turntable renderer's WebGL context, shadow map and camera.
 // World: same as the turntable (metres, +z up, +y away from the viewer). The disc is printed with the album cover.
+import { cdMech, swapIn } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4';
 import * as G from '../vinyl/gl-util.js?v=wn7'; import { Acryl } from '../vinyl/acryl.js?v=ac2';
 import { INK_KEYS, drawInk } from './cd-ink.js?v=8'; import { drawWalk, drawPiano, drawHorse } from './walk.js?v=10';   /* CD 인쇄 6종 — 거울 위 색 잉크 (형 2026-12-07) */
@@ -515,6 +516,7 @@ export class CdRenderer {
       [m.rSw, I, [0.02, 0.02, 0.022], 0.55, 0, 0, off], [m.rRock, I, [0.03, 0.03, 0.032], 0.45, 0, 0, off], [m.rRock2, I, [0.03, 0.03, 0.032], 0.45, 0, 0, off],
       [m.rScrews, I, [0.55, 0.55, 0.57], 0.35, 1, 0, off], [m.rVents, I, [0.006, 0.006, 0.006], 0.9, 0, 0, off], /* 뒷면 단자·나사·통풍 (형 2026-12-01) */
     ];
+    swapIn(items, [m.hub, m.rails, m.motor, m.sled, m.lensRing, m.lens, m.flex], cdMech(base, SDM, G.chain(G.T(dx, dy, CD.DISC_Z - 0.0013), SCm(1.6 * DS, 1.6 * DS, 1)), CD, st));   /* 가운데 축·픽업 새 설계 (형 12/25) */
     items.push(...caseItems(base, m, st, st.amp ? CX : -0.35, CD.FLOOR));
     base.roomFor(items, POP ? { ...st, amp: 0 } : st, { key: 'cd1', fz: CD.FLOOR, box: [CD.X0, CD.Y0, CD.BOTTOM, CD.X1, CD.Y1, CD.TOP], by: CD.Y1, out: [[-0.085, -0.0425], [-0.085, -0.0255]], pw: [0.138, -0.034], sl: 0.270 /* 왼쪽 스피커: 스탠드 옆, 케이스가 안 끼게 조금 바깥 (형 12/12 '케이스 찡겨죽겠다') */ });   /* 무드 방 (형 12/12 'CD까지는 같이 써먹어도') */
     // 1. shadow map from the key light (the disc and the glass too)

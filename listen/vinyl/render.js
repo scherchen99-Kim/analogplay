@@ -3,7 +3,7 @@
 import { softSlot } from '../cd/mono.js?v=6'; import { drawLed, touchIcons } from '../cd/dots.js?v=2';
 import * as G from './gl-util.js?v=wn7'; import { Acryl } from './acryl.js?v=ac2'; import { DustLid } from './dustlid.js?v=10'; import { DiscRefl } from './discrefl.js?v=dr9'; import { armKit } from '../armkit.js?v=ak10c'; /* LP 3 옛 톤암 (형 12/23) */ import { djKit } from '../djkit.js?v=dj3b'; /* LP 2 톤암 (형 12/23) */
 const LUX = new URLSearchParams(location.search).get('lux') !== '0';   /* 형 12/19 새 낮 방: 몬스테라 그림자 + 호두나무 책상 ('LP 낮방에서 돌은 없애고, 돌은 테이프 책상 전체로'). 옛 낮 방은 ?lux=0 */
-import { STD_VS, STD_FS, REC_VS, REC_FS, DEPTH_FS, KEY } from './shaders.js?v=tb8';
+import { STD_VS, STD_FS, REC_VS, REC_FS, DEPTH_FS, KEY } from './shaders.js?v=tb9';
 import { SolidAmp } from './amp-solid.js?v=7k'; import { ModernAmp } from './amp-modern.js?v=6';
 import { Lamps } from './lamps.js?v=57';
 import { TAU } from './dsp.js';
@@ -202,7 +202,7 @@ const CART3 = { orig: [['body', [0.004, 0.004, 0.0045], 0.34, 0.1], ['holder', [
 const CART3N = [['cant', [0.66, 0.665, 0.68], 0.26, 0.9], ['shank', [0.50, 0.50, 0.52], 0.24, 0.9], ['tip', [0.85, 0.87, 0.92], 0.06, 0.2, [1, 0.8]], ['rubber', [0.007, 0.007, 0.007], 0.85, 0], ['sleeve', [0.60, 0.605, 0.62], 0.22, 0.95]];   /* 바늘: 관, 심, 다이아몬드, 고무 고리, 쇠 통 */
 /* 판 바탕의 밝기 (0~1, 빛 기준) — 바늘 밑 그늘 세기를 맞추는 데 씀. 그림 판은 홈 자리 평균을 재서 적음, 색 판은 색에서 계산 */
 const VCLUM = { paper: 0.77, paper1: 0.77, sun: 0.39, 'jp-wave': 0.14, 'jp-ume': 0.43, 'kr-nacre': 0.24, 'cn-dragon': 0.21, 'spl-1': 0.34, 'spl-2': 0.04, 'spl-3': 0.11, 'ari-wave': 0.29, zodiac: 0.01, 'nacre-magnolia': 0.14, 'nacre-notes': 0.04, 'nacre-pine': 0.06, 'zoe-violin': 0.52, 'zoe-neon': 0.03, 'zoe-lotus': 0.11, 'zoe-dahlia': 0.09, 'zoe-dahlia1': 0.09, 'zoe-wave': 0.14, 'zoe-sax': 0.06, mimi: 0.20, gold: 0.38, photo: 0.18, white: 0.75, marble: 0.55, swirl: 0.3, spiral: 0.3 };
-const vcL = (k, c, clr) => clr ? 0.05 : VCLUM[k] != null ? VCLUM[k] : c && c[3] > 0.5 ? 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] : 0;
+const vcL = (k, c, clr) => clr ? 1 /* 투명 판: 바탕색이 비치니 덧그늘 없음 (형 사진 12/25) */ : VCLUM[k] != null ? VCLUM[k] : c && c[3] > 0.5 ? 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] : 0;
 export class Renderer {
   constructor(canvas) {
     const gl = this.gl = glOf(canvas);   /* KEEP: 형 12/18 '무드 화면 무거운 거 고쳐줘' — 안 움직이는 건 그려 둔 걸 그대로 둠 */
@@ -1680,7 +1680,7 @@ void main() { ivec2 p = ivec2(gl_FragCoord.xy), sz = textureSize(uE, 0); if (tex
       gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(u[name], i);
     });
     gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, this.tex.pd); gl.uniform1i(u.uPd, 8); gl.activeTexture(gl.TEXTURE0);   /* 내 사진 판: 8번 칸 (3번은 그림자) */
-    if (clrDisc) { gl.uniform1f(u.uClear, cVin && !this._clr ? 5 : 4); gl.uniform4fv(u.uVc, [0, 0, 0, 0]); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(m.disc.vao); gl.drawArrays(gl.TRIANGLES, 0, m.disc.count); gl.disable(gl.BLEND); gl.uniform1f(u.uClear, 0); } else
+    gl.uniform1f(u.uLc, clrDisc && st.lbClr ? 1 : 0); if (clrDisc) { gl.uniform1f(u.uClear, cVin && !this._clr ? 5 : 4); gl.uniform4fv(u.uVc, [0, 0, 0, 0]); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(m.disc.vao); gl.drawArrays(gl.TRIANGLES, 0, m.disc.count); gl.disable(gl.BLEND); gl.uniform1f(u.uClear, 0); } else
     { const clr = false && !!(this._clr && !st.toon);   /* 형 2026-12-10 'LP판이랑 라벨은 원래 재질 살리자 투명하지 말고': 투명 기기여도 판·라벨은 보통 그대로 (되살리려면 false && 지우기) */ gl.uniform1f(u.uClear, clr ? 1 : 0); if (clr) { gl.uniform4fv(u.uVc, [0.05, 0.055, 0.065, 1]); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); if (XRAY) gl.depthMask(false); }   /* 투명 기기면 판도 맑은 투명 바이닐 */
       gl.bindVertexArray(m.disc.vao); if (clr && GLASSL) { gl.uniform1f(u.uClear, 2); gl.blendFunc(gl.ZERO, gl.SRC_COLOR); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, m.disc.count); gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform1f(u.uClear, 3); }   /* 크롬+유리: 판은 곱하기로 한 번, 라벨은 보통으로 한 번 */
       gl.drawArrays(gl.TRIANGLES, 0, m.disc.count); if (clr) { gl.disable(gl.BLEND); gl.depthMask(true); } }

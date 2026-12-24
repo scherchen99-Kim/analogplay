@@ -1,6 +1,7 @@
 // CD 2 (형 2026-12-01): 정면은 원목 통 + 알루미늄 앞판 (양쪽 둥근 스피커 · 가운데 표시창 · 볼륨 노브 · 버튼 넷),
 // 윗면은 은색 판에 뒤로 젖혀 여는 탑로딩 뚜껑 (뚜껑 안쪽에 누름쇠). CD 1이 현대식이라 이건 아날로그 느낌.
 // CD 1 렌더러의 판 그림·표시창·셰이더를 같이 씀. 상표·모델명 없음.
+import { cdMech, swapIn } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4';
 import * as G from '../vinyl/gl-util.js'; import { PopRoom } from './poproom.js?v=57';
 
@@ -222,6 +223,7 @@ export class Cd2Renderer {
       [m.lidFrame, lidM, ...PNL, [0.5, 1.6]], [m.clamp, clampM, [0.05, 0.05, 0.055], 0.4, 0.5, 1, off],
       [cd.m.edge, G.chain(spin, G.T(0, 0, 0)), [0.55, 0.56, 0.58], 0.2, 1, 0, off],
     ];
+    { const C1 = cd.CD, k = T.DISC_S, cx = (T.LID[0] + T.LID[2]) / 2, cy = (T.LID[1] + T.LID[3]) / 2, zf = T.TOP - T.PLT; swapIn(items, [m.hub, cd.m.rails, cd.m.motor, cd.m.sled, cd.m.lensRing, cd.m.lens, cd.m.flex], cdMech(base, G.chain(G.T(cx, cy, zf + 0.0004), S3(k), G.T(-C1.D[0], -C1.D[1], -(C1.BODY_TOP + 0.0002))), G.T(cx, cy, zf + 0.0020), C1, st)); }   /* 가운데 축·픽업 새 설계 (형 12/25) */
     const toon = +(st.toon || 0);
     // 1. 그림자
     const SZ = base.shadowSize || 2048; gl.bindFramebuffer(gl.FRAMEBUFFER, base.fbo); gl.viewport(0, 0, SZ, SZ); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(base.dep.p); gl.uniformMatrix4fv(base.dep.u.uVP, false, LVP);

@@ -2,6 +2,7 @@
 // 왼쪽: 전원 레버·헤드폰 잭 / 가운데 왼쪽: 테이프 칸(받침이 앞으로 기울어 열림, 카세트가 통째로 보임) + 아래 누름쇠 건반 6개
 // 오른쪽: 카운터 창 · VU 미터 둘(뒤에서 불 켜짐) · 아래 테이프 선택 노브·스위치 둘·볼륨 노브·마이크 잭 둘.
 // 카세트 그림·릴은 TAPE 1 것을 크기만 줄여 씀. 글자 인쇄·미터는 CD 1 셰이더를 씀. 상표·모델명 없음.
+import { tapeMech, FRONT } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4';
 import * as G from '../vinyl/gl-util.js';
 import { bindPost } from '../vinyl/post.js?v=2'; import { DayRoom } from './dayroom.js?v=50'; import { spineTitle, cutTo } from './title.js?v=1';
@@ -249,6 +250,7 @@ export class Tape2Renderer {
       [m.bGrom, I, [0.02, 0.02, 0.022], 0.7, 0, 0, off], /* 전원선(bCord) 안 그림 — 지저분 (형 2026-12-08) */ ...(st.amp && !st.day && !window.__shotBare ? [[m.bCordL, I, [0.010, 0.010, 0.011], 0.62, 0, 22, off]] : []), /* 무드에선 바닥까지 이어진 긴 전원선 (형 12/16) */
       ...this._caseItems(st, off),   /* 카세트 케이스 (형 2026-12-07) */
     ];
+    { const MQ = tapeMech(this, base, FRONT(T.CAS_C[0], FY + 0.0181, T.CAS_C[1], 1, 0.7), 'plateB', st, items.find((it) => it[0] === t1.m.deckLamp)); if (MQ) items.push(...MQ); }   /* 카세트 뒤 속 기계 (형 12/25) */
     const LVP = this.dayR.begin(st, base.lvp); base.roomFor(items, st, { key: 'tape2', sr: st.day > 0 ? 0.225 : 0.115 /* 오른쪽 스피커 바깥쪽으로 (형 12/12) · 햇살 거실은 왼쪽과 같은 간격 — 정면에서 좌우 똑같이 잘리게 (형 12/16) */, fz: T.FLOOR, box: [T.X0, T.Y0, T.BOTTOM, T.X1, T.Y1, T.TOP], by: T.Y1 - 0.003, spk: SPK, noAmp: true, sl: 0.225 }); if (st.day > 0) base.dropCords(items); this.dayR.phLamp(base, st, items); /* 형 12/16 '커피랑 책은 여기 쓰지 마, 햇살 분위기만': 소품 안 넣음 */   /* 무드 방: 앰프 없이 스탠드·스피커만, 왼쪽 스피커는 스탠드 바로 옆 (형 12/12) */
     // 1. 그림자
     const SZ = base.shadowSize || 2048; gl.bindFramebuffer(gl.FRAMEBUFFER, base.fbo); gl.viewport(0, 0, SZ, SZ); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(base.dep.p); gl.uniformMatrix4fv(base.dep.u.uVP, false, LVP);

@@ -584,7 +584,7 @@ void main() {
 export const REC_FS = PRE + `
 in vec3 vP, vN; in vec2 vQ; out vec4 o;
 uniform mat4 uM; uniform sampler2D uLut, uVis, uLabel; uniform sampler2D uPd; /* 내 사진 판 (형 2026-12-06: 미미 사진) */
-uniform float uLow; /* 1배 화면(형 윈도우)이면 1 — 화소보다 가는 홈·라벨 끝을 여러 점 평균으로 (형 12/21 '이 부분 정말 못 봐줄 정도') */ uniform vec2 uVcK; /* 홈 반짝임 세기: 스탠드, 관 */ uniform float uRLo, uRHi, uRows, uRevEnd, uW, uDust, uClear; uniform vec4 uScr[12]; uniform int uNScr; uniform vec4 uVc; uniform vec3 uVc2; uniform vec4 uMonoA; uniform vec3 uMonoB;   /* 한 색 모드 라벨: 어두운 색(rgb)~밝은 색, a=켬 */   /* 판 색깔 (형 2026-12-06): a 0=검정 1=한 색 2=마블(rgb↔uVc2) */
+uniform float uLc; /* 투명 라벨 (형 12/25 '라벨도 투명 만들어줄래? 다 비치면 멋질 것 같아서'): 투명 판에서 라벨 자리도 판과 같은 맑은 유리 */ uniform float uLow; /* 1배 화면(형 윈도우)이면 1 — 화소보다 가는 홈·라벨 끝을 여러 점 평균으로 (형 12/21 '이 부분 정말 못 봐줄 정도') */ uniform vec2 uVcK; /* 홈 반짝임 세기: 스탠드, 관 */ uniform float uRLo, uRHi, uRows, uRevEnd, uW, uDust, uClear; uniform vec4 uScr[12]; uniform int uNScr; uniform vec4 uVc; uniform vec3 uVc2; uniform vec4 uMonoA; uniform vec3 uMonoB;   /* 한 색 모드 라벨: 어두운 색(rgb)~밝은 색, a=켬 */   /* 판 색깔 (형 2026-12-06): a 0=검정 1=한 색 2=마블(rgb↔uVc2) */
 float lut(float r) {
   float x = clamp((r - uRLo) / (uRHi - uRLo), 0.0, 1.0) * 2047.0; int i = int(floor(x));
   return mix(texelFetch(uLut, ivec2(i, 0), 0).r, texelFetch(uLut, ivec2(min(i + 1, 2047), 0), 0).r, x - float(i));
@@ -611,10 +611,10 @@ void main() {
     gl6 = (uVc.rgb * rim * 2.2 + wr * hot * 2.0 + uVc.rgb * big * 0.30) * smoothstep(0.0500, 0.0500 + px * 0.8, r);
   }
   /* 종이 라벨 빛은 여기서 한 번만 계산 (형 12/21 '윈도우 이젠 열리지도 않아'): 라벨 끝을 섞느라 같은 계산을 세 군데 적어 두니 윈도우 번역이 그만큼 길어짐 */
-  bool lbE = uLow > 0.5 && r >= 0.05 && r < 0.05 + 1.3 * pw; vec3 lab = vec3(0.0), pap = vec3(0.0);
-  if (r < 0.05 || lbE) { lab = textureGrad(uLabel, vQ / 0.1 * (lbE ? 0.0498 / r : 1.0) + 0.5, pdX * 3.04, pdY * 3.04).rgb; if (uMonoA.a > 0.5 && !(lbE && uClear > 3.5)) lab = mix(uMonoA.rgb, uMonoB, dot(lab, vec3(0.299, 0.587, 0.114)));   /* 한 색 모드: 라벨도 그 색의 명암만 */
+  bool lbE = uLow > 0.5 && uLc < 0.5 && r >= 0.05 && r < 0.05 + 1.3 * pw; vec3 lab = vec3(0.0), pap = vec3(0.0);
+  if ((r < 0.05 && uLc < 0.5) || lbE) { lab = textureGrad(uLabel, vQ / 0.1 * (lbE ? 0.0498 / r : 1.0) + 0.5, pdX * 3.04, pdY * 3.04).rgb; if (uMonoA.a > 0.5 && !(lbE && uClear > 3.5)) lab = mix(uMonoA.rgb, uMonoB, dot(lab, vec3(0.299, 0.587, 0.114)));   /* 한 색 모드: 라벨도 그 색의 명암만 */
     gAmb = 0.9; gPic = 1.0; pap = shade(vP, N, pow(lab, vec3(2.2)), 0.6, 0.0, 1.0); gAmb = 0.0; gPic = 0.0; }
-  if (r < 0.05) {                                              // paper label
+  if (r < 0.05 && uLc < 0.5) {                                 // paper label
     if (uClear > 1.5 && uClear < 2.5) { o = vec4(1.0); return; }   /* 곱하기 판: 라벨 자리는 그대로 둠 (다음 번에 라벨만 그림) */
     if (uClear > 0.5 && uClear < 1.5) { float lm = dot(lab, vec3(0.299, 0.587, 0.114)); o = vec4(tone(vec3(0.10, 0.20, 0.32) * (0.35 + 1.1 * lm)), 0.55); return; }   /* 투명(엑스레이) 기기: 라벨 그림도 한 색 푸른빛으로 비침 (형 2026-12-09) */
     if (bh && uVc2.y > 0.5) { va = vec3(0.0015); c = vec3(0.0012); }   /* 소용돌이 판: 라벨 자리 = 검은 구멍 */ else

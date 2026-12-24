@@ -1,6 +1,7 @@
 // CD 3 (형 2026-12-07 '휴대용 CD플레이어'): 둥근 네모 몸체(아래 판 + 위 뚜껑) · 뚜껑 가운데 둥근 연기색 창 · 뒤 경첩으로 열림.
 // 앞면: 왼쪽 표시창 · 단추 넷(◀◀ ▶❚❚ ■ ▶▶) · 전원. 오른쪽 옆면 볼륨 단추·헤드폰 구멍. 상표·모델명 없음.
 // 판 그림·표시창·픽업·셰이더는 CD 1 것을 같이 씀 (CD 2와 같은 방식).
+import { cdMech, swapIn } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4';
 import * as G from '../vinyl/gl-util.js'; import { PopRoom } from './poproom.js?v=57';
 
@@ -225,6 +226,7 @@ export class Cd3Renderer {
       [m.hSlot, I, [0.006, 0.006, 0.007], 0.9, 0, 0, off], [m.hKnob, I, KN, 0.4, F3.metal * 0.6, 0, off, [0.3, 1.2]],
       [cd.m.edge, spin, [0.55, 0.56, 0.58], 0.2, 1, 0, off],
     ];
+    { const C1 = cd.CD, k = T.DISC_S, W = [0.90, 0.89, 0.86]; swapIn(items, [m.hub, m.hubPins, cd.m.rails, cd.m.motor, cd.m.sled, cd.m.lensRing, cd.m.lens, cd.m.flex], cdMech(base, G.chain(G.T(0, 0, WELL + 0.0004), S3(k), G.T(-C1.D[0], -C1.D[1], -(C1.BODY_TOP + 0.0002))), G.T(0, 0, WELL + 0.0052), C1, st, { hub: [W, 0.4, 0, [0.3, 1.2], off], hubCone: [W, 0.4, 0, [0.3, 1.2], off], hubSteel: [ORG, 0.35, 0, [0.4, 1.2], off] })); }   /* 가운데 축·픽업 새 설계, 흰 축 + 주황은 그대로 (형 12/25) */
     const toon = +(st.toon || 0);
     const LV = LVP;   /* 무드: 그림자 지도를 오른쪽으로 옮겨 헤드폰 그림자가 끝에서 안 잘리게 */
     // 1. 그림자

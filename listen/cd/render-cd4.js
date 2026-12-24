@@ -1,6 +1,7 @@
 // CD 4 (형 2026-12-20 도면 '모던한 CD플레이어 하나 더 · 블랙 무광 · CD 바로 아래 LED 글자로 시간'): 22.2도로 자른 공 + 얇은 네모 받침 + 받침 앞 둥근 단추 넷.
 // 치수는 형 도면(px)을 그대로 잰 것: 공 반지름 270 · 자른 면은 중심에서 63.6 위 · 받침 465 × 500 × 53 · 받침 앞끝은 공 중심에서 330 앞. 자른 면의 구멍이 실제 CD(12cm)에 맞게 1px = 0.4306mm.
 // 판 그림·픽업·셰이더는 CD 1 것을 같이 씀 (CD 2·3과 같은 방식).
+import { cdMech, swapIn } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4'; import { dispText, drawLed, touchIcons } from './dots.js?v=2';
 import * as G from '../vinyl/gl-util.js'; import { PopRoom } from './poproom.js?v=57';
 
@@ -105,6 +106,7 @@ export class Cd4Renderer {
       [cd.m.edge, spin, [0.10, 0.10, 0.105], 0.5, 1, 0, off], [m.puck, puck, WH ? [0.72, 0.72, 0.71] : [0.0070, 0.0070, 0.0075], 0.8, 0, 0, off, [0, 0.8]], [m.clear, spin, [0.0045, 0.0045, 0.005], 0.6, 0, 0, off, [0, 0.5]],
       [m.rca, I, [0.72, 0.72, 0.74], 0.3, 1, 0, off], [m.rcaIn, I, [0.004, 0.004, 0.004], 0.9, 0, 0, off], [m.dc, I, [0.05, 0.05, 0.052], 0.5, 0, 0, off], [m.dcIn, I, [0.002, 0.002, 0.002], 0.9, 0, 0, off],
     ];
+    { const C1 = cd.CD; swapIn(items, [m.seat, m.spindle, cd.m.rails, cd.m.motor, cd.m.sled, cd.m.lensRing, cd.m.lens, cd.m.flex], cdMech(base, G.chain(FM, G.T(0, 0, -T.DEPTH + 0.0004), S3(T.DISC_S), G.T(-C1.D[0], -C1.D[1], -(C1.BODY_TOP + 0.0002))), G.chain(FM, G.T(0, 0, T.DISC_Z - 0.0008)), C1, st)); }   /* 가운데 축·픽업 새 설계 (형 12/25) */
     const toon = +(st.toon || 0), KC = cd.CD.R * T.DISC_S / 0.060, CX = st.amp ? [-0.235, -0.060] : -0.235;
     // 1. 그림자
     const SZ = base.shadowSize || 2048; gl.bindFramebuffer(gl.FRAMEBUFFER, base.fbo); gl.viewport(0, 0, SZ, SZ); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(base.dep.p); gl.uniformMatrix4fv(base.dep.u.uVP, false, LV); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4);

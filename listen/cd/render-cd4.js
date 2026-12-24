@@ -2,7 +2,7 @@
 // 치수는 형 도면(px)을 그대로 잰 것: 공 반지름 270 · 자른 면은 중심에서 63.6 위 · 받침 465 × 500 × 53 · 받침 앞끝은 공 중심에서 330 앞. 자른 면의 구멍이 실제 CD(12cm)에 맞게 1px = 0.4306mm.
 // 판 그림·픽업·셰이더는 CD 1 것을 같이 씀 (CD 2·3과 같은 방식).
 import { monoItems } from './mono.js?v=4'; import { dispText, drawLed, touchIcons } from './dots.js?v=2';
-import * as G from '../vinyl/gl-util.js'; import { PopRoom } from './poproom.js?v=56';
+import * as G from '../vinyl/gl-util.js'; import { PopRoom } from './poproom.js?v=57';
 
 const U = 0.0004306, F0 = -0.080, B0 = F0 + 0.0012, TILT = 22.2 * Math.PI / 180;
 export const CD4 = {
@@ -121,7 +121,7 @@ export class Cd4Renderer {
     const TL = POP && !WH ? (window.__tl || [-0.12, 0.02, 0.40, 0.19 * (1 + 6 * (this.popR.n || 0))]) : null, TLM = new Set([m.base, m.bowl, m.puck]);   /* 위에서 비추는 부드러운 조명 (형 12/20): 검정 기기 무드에서만 */
     for (const [mesh, M, col, ro, me, mode, emis, e2] of items) { if (TL) gl.uniform4f(u.uTopL, ...(TLM.has(mesh) ? TL : [0, 0, 0, 0])); gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3fv(u.uCol, col); gl.uniform3fv(u.uEmis, emis); gl.uniform1f(u.uRough, ro); gl.uniform1f(u.uMetal, me); gl.uniform1i(u.uMode, mode); gl.uniform1f(u.uCoat, e2 ? e2[0] : 0); gl.uniform1f(u.uAmb, e2 ? e2[1] : 0); gl.uniform1f(u.uChrome, e2 && e2[2] ? 1 : 0); gl.bindVertexArray(mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, mesh.count); }
     if (TL) gl.uniform4f(u.uTopL, 0, 0, 0, 0);
-    if (POP) (this.popR.dev = { c: BK, r: SH[1], m: 0 }, this.popR.cs = st.cdCase !== 'digipak' && cd.caseItems(st, CX, T.FLOOR, KC).length ? { x: CX.length ? CX[0] : CX, y: CX.length ? CX[1] : -0.03, k: KC } : null, this.popR.draw(u, off));
+    if (POP) (this.popR.dev = { c: BK, r: SH[1], m: 0 }, this.popR.cs = st.cdCase !== 'digipak' && cd.caseItems(st, CX, T.FLOOR, KC).length ? { x: CX.length ? CX[0] : CX, y: CX.length ? CX[1] : -0.03, k: KC } : null, this.popR.cam = cam, this.popR.draw(u, off));
     // 판 그림 · 단추 기호 · LED (CD 1 셰이더)
     const pu = cd.prog.u; gl.useProgram(cd.prog.p); common(pu); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(pu.uTex, 0); const up2 = (t, cv) => { cd._upload(t, cv); reSh(); gl.activeTexture(gl.TEXTURE0); };
     if (up < 0.6) { gl.bindTexture(gl.TEXTURE_2D, cd.tex.art); gl.uniform1i(pu.uKind, 0); gl.uniform1i(pu.uPr, cd.prCode); gl.uniform4fv(pu.uMonoA, st.mono && !st.mono.keepPr ? [...st.mono.labA, 1] : [0, 0, 0, 0]); gl.uniform3fv(pu.uMonoB, st.mono ? st.mono.labB : [1, 1, 1]); gl.uniform1f(pu.uSmear, Math.min(1.9, st.smear || 0)); gl.uniformMatrix4fv(pu.uM, false, spin); gl.uniform1f(pu.uTl, 1); gl.bindVertexArray(cd.m.disc.vao); gl.drawArrays(gl.TRIANGLES, 0, cd.m.disc.count); gl.uniform1f(pu.uTl, 0); }

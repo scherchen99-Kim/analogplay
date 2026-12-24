@@ -2,7 +2,7 @@
 // 윗면은 은색 판에 뒤로 젖혀 여는 탑로딩 뚜껑 (뚜껑 안쪽에 누름쇠). CD 1이 현대식이라 이건 아날로그 느낌.
 // CD 1 렌더러의 판 그림·표시창·셰이더를 같이 씀. 상표·모델명 없음.
 import { monoItems } from './mono.js?v=4';
-import * as G from '../vinyl/gl-util.js'; import { PopRoom } from './poproom.js?v=56';
+import * as G from '../vinyl/gl-util.js'; import { PopRoom } from './poproom.js?v=57';
 
 /* 재생 기호를 글꼴 대신 도형으로 (형 2026-12-02: 아이폰 사파리에서 ◀▶❚ 글자가 뭉개져 구분 안 됨) */
 function drawIcon(x, k, cx, cy, h) { const tri = (x0, d, w) => { x.moveTo(x0, cy - h / 2); x.lineTo(x0 + d * w, cy); x.lineTo(x0, cy + h / 2); x.closePath(); }; x.beginPath();
@@ -241,7 +241,7 @@ export class Cd2Renderer {
       gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3fv(u.uCol, col); gl.uniform3fv(u.uEmis, emis); gl.uniform1f(u.uRough, ro); gl.uniform1f(u.uMetal, me); gl.uniform1i(u.uMode, mode);
       gl.uniform1f(u.uCoat, e2 ? e2[0] : 0); gl.uniform1f(u.uAmb, e2 ? e2[1] : 0); gl.uniform1f(u.uChrome, e2 && e2[2] ? 1 : 0); gl.bindVertexArray(mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
     }
-    if (POP) (this.popR.dev = { c: ALU, r: F2.rough, m: F2.metal }, this.popR.cs = st.cdCase !== 'digipak' && cd.caseItems(st, -0.33, T.FLOOR, cd.CD.R * CD2.DISC_S / 0.060).length ? { x: -0.33, y: -0.03, k: cd.CD.R * CD2.DISC_S / 0.060 } : null, this.popR.draw(u, off));   /* 컬러 방: 벽·바닥·펜던트·스피커 */
+    if (POP) (this.popR.dev = { c: ALU, r: F2.rough, m: F2.metal }, this.popR.cs = st.cdCase !== 'digipak' && cd.caseItems(st, -0.33, T.FLOOR, cd.CD.R * CD2.DISC_S / 0.060).length ? { x: -0.33, y: -0.03, k: cd.CD.R * CD2.DISC_S / 0.060 } : null, this.popR.cam = cam, this.popR.draw(u, off));   /* 컬러 방: 벽·바닥·펜던트·스피커 */
     gl.uniform1f(u.uWoodOn, 0);
     // 판 그림 · 표시창 · 앞판 인쇄 (CD 1 셰이더)
     const pu = cd.prog.u; gl.useProgram(cd.prog.p); common(pu); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(pu.uTex, 0);

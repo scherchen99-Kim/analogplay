@@ -2,15 +2,16 @@
    검은 무광 원통 몸통 + 얇은 금속 테 + 크림색 눈금판(숫자·눈금은 그림 한 장) + 바늘 셋(셰이더에서 계산해 또렷하게) + 볼록 유리 비침. 기기 그림 뒤에 같은 카메라로 덧그림 */
 import * as G from './vinyl/gl-util.js?v=wn7';
 const VS = `#version 300 es
-layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; uniform mat4 uM, uVP; out vec3 vL, vW, vN;
-void main() { vec4 w = uM * vec4(aP, 1.0); vL = aP; vW = w.xyz; vN = mat3(uM) * aN; gl_Position = uVP * w; }`;
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aT; uniform mat4 uM, uVP; out vec3 vL, vW, vN; out vec2 vU;
+void main() { vec4 w = uM * vec4(aP, 1.0); vL = aP; vW = w.xyz; vN = mat3(uM) * aN; vU = aT; gl_Position = uVP * w; }`;
 const FS = `#version 300 es
-precision highp float; in vec3 vL, vW, vN; out vec4 o; uniform vec3 uEye, uA, uK, uC; uniform vec4 uP; uniform vec3 uT; uniform int uMd, uSt; uniform sampler2D uD;
+precision highp float; in vec3 vL, vW, vN; in vec2 vU; out vec4 o; uniform float uCt; uniform vec3 uEye, uA, uK, uC; uniform vec4 uP; uniform vec3 uT; uniform int uMd, uSt; uniform sampler2D uD;
 float hand(vec2 p, float a, float l, float b, float w0, float w1, float px) { vec2 d = vec2(sin(a), cos(a)); float y = dot(p, d), x = abs(dot(p, vec2(d.y, -d.x))), t = clamp((y + b) / (l + b), 0.0, 1.0), w = mix(w0, w1, t); return smoothstep(px, -px, max(x - w, max(y - l, -b - y))); }
 float h1(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); } float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
 vec3 wood(vec3 q) { vec2 p = vec2(q.x * 9.0 + 0.35 * ns(q.xy * 22.0), (q.y + q.z * 0.8) * 60.0 + 1.6 * ns(vec2(q.x * 11.0, q.y * 24.0))); float g = 0.6 * ns(p * vec2(1.0, 1.0)) + 0.4 * ns(p * vec2(2.2, 3.4)), f = ns(vec2(q.x * 60.0, (q.y + q.z) * 1500.0)); return mix(vec3(0.150, 0.066, 0.032), vec3(0.400, 0.200, 0.100), smoothstep(0.18, 0.85, g)) * (0.86 + 0.22 * f); }   /* 월넛 결 */
 void main() {
   if (uMd == 2) { float r = length(vL.xy / vec2(0.066, 0.040)); o = vec4(0.0, 0.0, 0.0, 0.62 * exp(-r * r * 2.6) * smoothstep(1.7, 0.9, r)); return; }   /* 탁자에 닿은 그늘 */
+  if (uMd == 4) { vec4 t = texture(uD, vU); vec3 l = uA * 1.05 + uK * 0.8; if (uCt > 1.5) { if (t.a < 0.02) discard; o = vec4(t.rgb * l, t.a); } else { if (t.a < 0.02) discard; o = vec4(uC * l, t.a); } return; }   /* 시계 앞면 인쇄 (다른 방 시계들) */
   vec3 N = normalize(vN), V = normalize(uEye - vW), L = normalize(vec3(-0.45, -0.62, 0.72)), H = normalize(L + V), R = reflect(-V, N); float nl = max(dot(N, L), 0.0), nh = max(dot(N, H), 0.0), F = 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
   float env = 0.16 + 0.84 * smoothstep(-0.15, 0.95, R.z) + 0.9 * smoothstep(0.90, 0.985, dot(R, normalize(vec3(-0.62, -0.50, 0.60))));
   if (uMd == 1) { vec2 p = vL.xy / 0.0436; float px = length(fwidth(p)) * 0.75; vec3 c = texture(uD, p * vec2(0.5, -0.5) + 0.5).rgb; vec2 sh = vec2(0.022, -0.030);
@@ -38,7 +39,9 @@ export class ViewClock {
     const D = G.chain(B, G.T(0, 0, st ? 0.0586 : 0.0565), X), n = new Date(), s = n.getSeconds() + n.getMilliseconds() / 1000, mi = n.getMinutes() + s / 60, hr = (n.getHours() % 12) + mi / 60, TT = Math.PI * 2, go = (m, M, md, col, p) => { gl.uniformMatrix4fv(u.uM, false, M); gl.uniform1i(u.uMd, md); if (col) gl.uniform3fv(u.uC, col); if (p) gl.uniform4f(u.uP, p[0], p[1], p[2], c.z); gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.count); };
     gl.useProgram(this.pg.p); gl.uniformMatrix4fv(u.uVP, false, cam.vp); gl.uniform3fv(u.uEye, cam.eye); gl.uniform3fv(u.uA, c.a); gl.uniform3fv(u.uK, c.s); gl.uniform3f(u.uT, hr / 12 * TT, mi / 60 * TT, s / 60 * TT); gl.bindTexture(gl.TEXTURE_2D, this.tx[st]); gl.uniform1i(u.uSt, st); gl.uniform1i(u.uD, 0);
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); go(this.sh, G.chain(B, G.T(0, 0.012, 0.0004)), 2); gl.disable(gl.BLEND); gl.depthMask(true);
-    if (st) { go(this.case, D, 3, [0.2, 0.1, 0.05], [34, 0, 0.16]); go(this.ring, D, 0, [0.66, 0.47, 0.20], [80, 1, 0.5]); } else { go(this.foot, B, 0, [0.030, 0.030, 0.032], [40, 0, 0.10]); go(this.body, D, 0, [0.030, 0.030, 0.032], [40, 0, 0.10]); go(this.ring, D, 0, [0.62, 0.60, 0.57], [90, 1, 0.5]); }
-    go(this.dial, D, 1);
+    if (c.ext) { const E = this.ex = this.ex || {}, K = c.ext; if (!E[K]) { E[K] = { c: null }; (K === 'alarm' ? import('./cd/clock3d.js?v=8').then((q) => new q.Clock3D(gl)) : K === 'flip' ? import('./cd/flipclock3d.js?v=3').then((q) => new q.FlipClock3D(gl)) : import('./cd/lcdclock3d.js?v=3').then((q) => new q.LcdClock3D(gl))).then((x) => { E[K].c = x; }).catch((e) => console.warn('clock', e)); }
+      const X = E[K].c; if (X) { const L = []; X.items(L, B, 0); for (const [me, M, col, ro, mt] of L) go(me, M, 0, col, mt > 0.5 ? [90, 1, 0.5] : [24 + 90 * (1 - ro), 0, 0.10 + 0.30 * (1 - ro)]); if (X.drawInk) { gl.uniform1i(u.uMd, 4); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); X.drawInk({ uM: u.uM, uCol: u.uC, uCoat: u.uCt }, B); gl.disable(gl.BLEND); } } }
+    else { if (st) { go(this.case, D, 3, [0.2, 0.1, 0.05], [34, 0, 0.16]); go(this.ring, D, 0, [0.66, 0.47, 0.20], [80, 1, 0.5]); } else { go(this.foot, B, 0, [0.030, 0.030, 0.032], [40, 0, 0.10]); go(this.body, D, 0, [0.030, 0.030, 0.032], [40, 0, 0.10]); go(this.ring, D, 0, [0.62, 0.60, 0.57], [90, 1, 0.5]); }
+    go(this.dial, D, 1); }
     gl.bindTexture(gl.TEXTURE_2D, t0); gl.activeTexture(at); gl.depthMask(dm); gl.depthFunc(df); gl.blendFuncSeparate(...bf); for (const [e, v] of on) v ? gl.enable(e) : gl.disable(e); gl.useProgram(pr); gl.bindVertexArray(pv); }
 }

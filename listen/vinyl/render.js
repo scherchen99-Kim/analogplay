@@ -1545,6 +1545,7 @@ void main() { ivec2 p = ivec2(gl_FragCoord.xy), sz = textureSize(uE, 0); if (tex
     if (this._clr && GLASSL) { const k = items.findIndex((x) => x[0] === m.slot); if (k >= 0) this._clr.slot = items.splice(k, 1)[0]; } else softSlot(items, m.slot, [m.body, m.vPlinth, m.djBody]);
     this._xSh = null; this._ampM = null; this._occ = null; this.ampSpots = null; this._ampL = null; this._ampO = null; this._lampP = null; this._rcaOn = false;
     const nDeck = items.length; if (st.amp && this.ampG && !(st.bare || window.__shotBare) && st.toon !== 2) this._roomItems(items, st);
+    if (window.__lpDay) { if (!this._baseLvp) this._baseLvp = this.lvp; if (!this._dayLvp) { const d = [-0.74, -0.34, 0.58], l = Math.hypot(...d); this._sd = d.map((x) => x / l); const c0 = [0.04, 0.06, -0.04], eye = c0.map((v, i) => v + this._sd[i] * 1.4); this._dayLvp = G.mul(G.ortho(-0.9, 0.9, -0.9, 0.9, 0.2, 2.8), G.lookAt(eye, c0).m); } this.lvp = this._dayLvp; } else if (this._baseLvp) this.lvp = this._baseLvp;   /* 해 방향은 그림자를 만들기 전에 (형 12/24 '밤 낮 변환 때 중간에 시커먼 그림자가 생겼다 사라짐': 앞 장면의 밤 방향으로 만든 그림자를 낮 햇살로 비췄음) */
     // 1. shadow map from the key light
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, SHADOW, SHADOW); gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.useProgram(this.dep.p); gl.uniformMatrix4fv(this.dep.u.uVP, false, this.lvp);
@@ -1558,7 +1559,6 @@ void main() { ivec2 p = ivec2(gl_FragCoord.xy), sz = textureSize(uE, 0); if (tex
 
     const DAY = window.__lpDay ? 1 : 0; this._day = DAY;   /* 형 12/16 시험 'LP 무드 낮 분위기 — 라디오처럼 창 그림자': 햇살 방향으로 그림자 지도 */
     if (DAY) for (const it of items) if (it[0] === this.m.floor) it[2] = (window.__lpDayO || {}).fl || [0.30, 0.25, 0.19];   /* 낮: 바닥 밝게 */
-    if (DAY) { if (!this._baseLvp) this._baseLvp = this.lvp; if (!this._dayLvp) { const d = [-0.74, -0.34, 0.58], l = Math.hypot(...d); this._sd = d.map((x) => x / l); const c0 = [0.04, 0.06, -0.04], eye = c0.map((v, i) => v + this._sd[i] * 1.4); this._dayLvp = G.mul(G.ortho(-0.9, 0.9, -0.9, 0.9, 0.2, 2.8), G.lookAt(eye, c0).m); } this.lvp = this._dayLvp; } else if (this._baseLvp) this.lvp = this._baseLvp;
     this._roomShadow(st, items, nDeck, info && (st.discUp || 0) > 0.0005 ? [m.disc, discM] : null);
     if (DAY && LUX && !window.__shotBare) this._lux(items);
     if (DAY) {   /* 형 12/16 '벽을 없애면?': 벽은 wall:1일 때만, 파스텔 바닥은 그대로 */ const W = window.__lpDayO || {}, F = FLOOR_Z, fl = items.find((it) => it[0] === m.floor), off = fl ? fl[6] : 0; if (!this._dayW) { const gl = this.gl; this._dayW = { b: G.mesh(gl, G.box(-4, 0.30, F - 0.95, 4, 0.33, F + 1.8)), l: G.mesh(gl, G.box(-1.63, -4, F - 0.95, -1.60, 0.33, F + 1.8)) }; }   /* 형 12/16 'CD 바탕처럼 파스텔톤으로 하고 벽 세우면?': 뒷벽 + 왼벽 (CD 컬러 방과 같은 자리) — 그림자 지도엔 안 넣음(창 빛은 나뭇잎 그림자 장치가 만듦) */

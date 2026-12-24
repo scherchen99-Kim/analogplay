@@ -464,6 +464,7 @@ const D = {
   'Options': ["옵션", "オプション", "选项", "Opciones", "الخيارات"],
   'Choices for the tile you picked': ["고른 칸의 옵션", "選んだ項目の選択肢", "所选项目的选项", "Opciones de la casilla elegida", "خيارات المربع الذي اخترته"],
   'Drag': ['끌기', 'ドラッグ', '拖动', 'Arrastra', "اسحب"],
+  'Touch, then slide left or right': ["누른 채 좌우로 밀기", "触れたまま左右にスライド", "按住后左右滑动", "Toca y desliza a izquierda o derecha", "المس ثم مرّر يمينًا أو يسارًا"],
   'Turn the knob': ["손잡이 돌리기", "つまみを回す", "转动旋钮", "Gira el mando", "أدر المقبض"],
   'Tap for the next channel. Drag to step.': ['누르면 다음 채널, 끌면 한 칸씩', 'タップで次のチャンネル、ドラッグで1つずつ', '点按换下一频道，拖动逐个切换', 'Toca para el siguiente canal. Arrastra para avanzar.', "المس للقناة التالية. اسحب للتنقل."],
   'Settings · Language': ['설정 · 언어', '設定 · 言語', '设置 · 语言', 'Ajustes · Idioma', "الإعدادات · اللغة"],

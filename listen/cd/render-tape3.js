@@ -2,10 +2,10 @@
 // 윗면 = 유리 뚜껑(뒤쪽 경첩) 아래 카세트 · 이름 · 빨간 불 · 앞쪽에 넓은 단추 넷. 볼륨 +/−와 헤드폰은 오른쪽 옆면.
 // 크기는 그림의 카세트 폭 432px = 실제 10cm로 잼. 옛 휴대용(워크맨)은 git 기록(67d6351)에 있음.
 // 카세트 그림·릴은 TAPE 1 것을, 글자 인쇄는 CD 1 셰이더를 같이 씀 (TAPE 2·CD 3와 같은 방식).
-import { tapeMech } from './mech.js?v=4';
+import { cassette, cassetteEnd } from './cassette.js?v=1'; import { tapeMech } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4';
 import * as G from '../vinyl/gl-util.js';
-import { TAPE } from './render-tape.js?v=an62tmn';
+import { TAPE, TAPE_SHELL } from './render-tape.js?v=an62tmn';
 import { DayRoom } from './dayroom.js?v=50';
 
 function drawIcon(x, k, cx, cy, h) { const tri = (x0, d, w) => { x.moveTo(x0, cy - h / 2); x.lineTo(x0 + d * w, cy); x.lineTo(x0, cy + h / 2); x.closePath(); }; x.beginPath();
@@ -166,6 +166,7 @@ export class Tape3Renderer {
       ...[0, 1].flatMap((q) => [[m.vkey, VM(q), F3.key, 0.60, 0, DM, off, [0.06, 1.2]], [q ? m.vMinus : m.vPlus, VM(q), KD ? [0.03, 0.03, 0.03] : [0.55, 0.55, 0.55], 0.6, 0, 0, off]]),
       [m.jack, G.T(T.A, T.JACK[0], T.JACK[1]), [0.72, 0.72, 0.74], 0.3, 1, 0, off], [m.jackHole, G.T(T.A + 0.0001, T.JACK[0], T.JACK[1]), [0.004, 0.004, 0.004], 0.9, 0, 0, off],
     ];
+    { const NC = tapeIn ? cassette(t1, base, G.chain(up, G.T(CX, CY, zF - 0.012)), st, TAPE_SHELL, 1, 1) : (t1._cas = null); if (NC) { for (let i = items.length - 1; i >= 0; i--) if (items[i] === 'face' || items[i][0] === t1.m.shell) items.splice(i, 1); items.push(...NC); } }   /* 새 카세트 (형 12/25) */
     { const MQ = tapeMech(this, base, G.T(CX, CY, zF - 0.012), 'plateA', st, items.find((it) => it[0] === t1.m.deckLamp)); if (MQ) { const old = new Set([m.spindle, m.head, m.pinch, m.capstan]); for (let i = items.length - 1; i >= 0; i--) if (old.has(items[i][0])) items.splice(i, 1); items.push(...MQ); } }   /* 옛 축·헤드 대신 속 기계 (형 12/25) */
     base._ampM = base._xSh = null; const CO = RM && st.jacket && this.caseOf && st.toon !== 2 ? this.caseOf : null, cst = { ...st, caseAt: [-0.196, -0.062] };
     if (RM) { this.dayR.lamp(base, items, st); items.push(...this._hpItems(st)); if (CO) items.push(...CO._caseItems(cst, off)); }   /* 형 '요거 넣어 주고' = 검은 스탠드 + 카세트 케이스 */
@@ -192,6 +193,7 @@ export class Tape3Renderer {
       gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3fv(u.uCol, col); gl.uniform3fv(u.uEmis, emis); gl.uniform1f(u.uRough, ro); gl.uniform1f(u.uMetal, me); gl.uniform1i(u.uMode, mode);
       gl.uniform1f(u.uCoat, e2 ? e2[0] : 0); gl.uniform1f(u.uAmb, e2 ? e2[1] : 0); const cs = mesh === t1.m.shell && t1.clr(toon); if (cs) t1.clrShell(u, 1); gl.bindVertexArray(mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, mesh.count); if (cs) t1.clrShell(u, 0);
     }
+    cassetteEnd(t1, base, common, st); stdOn();
     if (RM) { stdOn(); this.dayR.draw(base, base.std.u, off); this.cam = cam; base.cam = base.cam || cam; base._ampGlass(st, common); if (CO) CO._caseClear(cst, common); }   /* 방 · 바닥 그늘 · 불빛 번짐 · 케이스 투명 */
     // 3. 글자 (CD 1 셰이더, 윗면 인쇄): 이름 · 단추 기호(단추와 같이 눌림) · 빨간 불 번짐
     const pu = cd.prog.u; gl.useProgram(cd.prog.p); common(pu); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(pu.uTex, 0);

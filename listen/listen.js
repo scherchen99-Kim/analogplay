@@ -7,11 +7,11 @@ import './am-shim.js?v=np31'; /* Apple Music (형 2026-12-07): ?am=1 이면 Musi
 const LDG = '<span class="ldg" role="status"><i></i>Loading</span>';   /* 불러오는 중 = 도는 아이콘 + 작은 영어 글자 (형 12/13 '로딩 아이콘이랑 로딩중 글자 적게 영어로') */
 import { Renderer, glOf, shOf, DJF, CPF, SLIM } from './vinyl/render.js?v=rb84'; import { slowGL, warm, need } from './vinyl/gl-util.js?v=wn7'; import { dispText } from './cd/dots.js?v=2';
 import { setCover as setCover0, paperLP, paperKey, setVintage, setSquare, setLabelInfo, setSide, setNoSide, shortWork } from './vinyl/label.js?v=vl38' /* render.js와 같은 v 필수: 다르면 모듈이 둘로 갈려 라벨이 빔 */;
-import { TapeRenderer, TAPE, TAPE_FIN, TAPE_FS } from './cd/render-tape.js?v=mc3';
+import { TapeRenderer, TAPE, TAPE_FIN, TAPE_FS } from './cd/render-tape.js?v=cs1';
 import { Cd2Renderer, CD2 } from './cd/render-cd2.js?v=mc3';
 import { Cd3Renderer, CD3 } from './cd/render-cd3.js?v=mc3';
-import { Cd4Renderer, CD4, facePt } from './cd/render-cd4.js?v=mc3'; import { Tape2Renderer, TAPE2 } from './cd/render-tape2.js?v=mc3';
-import { Tape3Renderer, TAPE3 } from './cd/render-tape3.js?v=mc3';
+import { Cd4Renderer, CD4, facePt } from './cd/render-cd4.js?v=mc3'; import { Tape2Renderer, TAPE2 } from './cd/render-tape2.js?v=cs1';
+import { Tape3Renderer, TAPE3 } from './cd/render-tape3.js?v=cs1';
 import { CdRenderer, CD, CD_FS } from './cd/render-cd.js?v=mc3';
 import { POPS } from './cd/poproom.js?v=57';
 import { INK_KEYS, drawInk } from './cd/cd-ink.js?v=8';
@@ -3595,7 +3595,7 @@ const ROW_G = {
   vc: { plain: ['black', 'blk', 'clear', 'red', 'blue', 'white', 'gold', 'paper'], spl: ['spl-1', 'spl-2', 'spl-3'], pat: ['nacre-magnolia', 'kr-nacre', 'jp-wave', 'jp-ume', 'cn-dragon'] /* 나라별 패턴만 — 별자리는 그림 쪽 (형 12/20) */, art: [] },
   lb: { cover: ['square', 'cover'], plain: ['vortex', 'clear', 'logo', 'paper'], vint: ['black', 'dg', 'blue', 'impulse', 'bluenote', 'red', 'verve'], art: [] },
   cdpr: { cover: ['square', 'cover'], plain: ['g-logo', 'paper', 'silver', 'gold'], spl: ['spl-1', 'spl-2', 'spl-3'], vint: ['dg', 'emi'], art: [] },
-  tl: { cover: ['cover'], vint: ['g-black', 'g-dg', 'g-blue', 'g-red', 'g-impulse', 'g-bluenote', 'g-verve', 'stripe', 'stereo'], art: [] } };
+  tl: { cover: ['cover', 'clear'], vint: ['g-black', 'g-dg', 'g-blue', 'g-red', 'g-impulse', 'g-bluenote', 'g-verve', 'stripe', 'stereo'], art: [] } };
 const ROW_NM = { spl: 'Splatter & marble', cover: 'Album cover', plain: 'Basic', pat: 'World patterns', vint: 'Vintage labels', art: 'Artwork', my: 'My photo', shell: 'Shell colour', fig: 'Figures', wt: 'Stabilizer' };
 const ROW_LAST = (() => { try { return JSON.parse(localStorage.getItem('apRowLast') || '{}') || {}; } catch (e) { return {}; } })();
 const rowSecs = (key) => { const ph = (pre, has) => (k) => pre(k) && !!has[k], mk = (kk, list, cur, sty, set, o = {}) => { const G = ROW_G[kk], L = list.filter((r) => r[0] !== '-').map((r) => r[0]), my = L.filter((k) => isPh(k) || isTph(k)), got = L.filter((k) => !my.includes(k)), inG = new Set(Object.values(G).flat()), gs = Object.keys(G).map((g) => [g, g === 'art' ? got.filter((k) => !inG.has(k)) : G[g].filter((k) => got.includes(k))]).filter((x) => x[1].length); return { key: kk, gs, cur, sty, set, my: o.has ? my.filter((k) => o.has[k]) : null, add: o.has ? my.find((k) => !o.has[k]) : '', tp: o.tp }; };
@@ -3658,8 +3658,8 @@ setTpType(tpType);
 /* K-pop 태극 라벨은 LP·CD·TAPE 목록에서 뺌 (형 2026-12-08 'K-pop 느낌 안 나'), 되살리려면 세 목록에 'kpop-taeguk' 다시 넣기 — 그림·LP_LABELS 정보는 남김 */ const TL_GENRE = [['g-hiphop-star', 'Hip-hop star'], ['g-hiphop-type', 'Hip-hop type'], ['g-disco-star', 'Disco shooting star'], ['g-disco-heart', 'Disco heart']];   /* 형 2026-12-08 'Tape도 디자인 적용': LP 장르 라벨 8개 (원 가운데를 라벨 크기로) */
 const TL_LIST = [['cover', 'Album cover'], ...(PHONE ? [['stripe', 'Stripes'], ['stereo', 'Vintage stereo']] : []) /* 형 12/20 되살림 */];   /* 형 2026-12-12: 줄무늬·검정금·빈티지 스테레오 뺌 — 되살리려면 ['stripe', 'Stripes'], ['black', 'Black & gold'], ['stereo', 'Vintage stereo'] 를 다시 넣으면 됨 */   /* 형 2026-12-08: 흰 종이·크라프트지·은박 뺌 — 되살리려면 ['white', 'White paper'], ['kraft', 'Kraft paper'], ['silver', 'Silver foil'] 를 다시 넣으면 됨 (그리는 코드는 render-tape.js에 남아 있음) */
 const TL_VINT = [['g-black', 'Black and silver'], ['g-dg', 'Yellow tulip'], ['g-blue', 'Blue and gold'], ['g-red', 'Red'], ['g-impulse', 'Orange and grey'], ['g-bluenote', 'Blue and white'], ['g-verve', 'Black and silver T'], ['mimi', 'Mimi']];   /* 형 2026-12-08 'CD·LP에 썼던 디자인 접목': LP 옛 라벨·재즈 라벨 + 미미 */   /* 옛 LP 스테레오 띠 (형 2026-12-07) */
-const TL_BG = { white: 'linear-gradient(#c8372d 0 14%,#f3f0e8 14%)', stripe: 'linear-gradient(#f1ebdd 0 52%,#e8a33a 52% 63%,#e0742f 63% 74%,#c94a35 74% 85%,#8e3a55 85%)', kraft: '#b48d63', black: 'linear-gradient(transparent 44%,#b89a52 44% 52%,transparent 52%),#121212', silver: 'linear-gradient(#e9eaec,#b9bcc1 45%,#d4d6da 55%,#9fa3a9)', stereo: 'linear-gradient(90deg,#c8263a,#ee6a24,#f4c21e,#55b04a,#2f8fd2) 0 0/100% 30% no-repeat,#f2ece0' };
-const tlList = () => TL_LIST.slice(0, 1).concat([['g-logo', 'Analog Play']] /* 형 12/16 로고 라벨 */, TL_GENRE, TL_VINT, TL_LIST.slice(1), tphSlots().map((k) => [k, 'My photo'])), tlOk = (v) => tlList().some((r) => r[0] === v) && (!isTph(v) || PHT[v]);
+const TL_BG = { clear: 'linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 45%,rgba(255,255,255,.4) 60%,rgba(255,255,255,.1))', white: 'linear-gradient(#c8372d 0 14%,#f3f0e8 14%)', stripe: 'linear-gradient(#f1ebdd 0 52%,#e8a33a 52% 63%,#e0742f 63% 74%,#c94a35 74% 85%,#8e3a55 85%)', kraft: '#b48d63', black: 'linear-gradient(transparent 44%,#b89a52 44% 52%,transparent 52%),#121212', silver: 'linear-gradient(#e9eaec,#b9bcc1 45%,#d4d6da 55%,#9fa3a9)', stereo: 'linear-gradient(90deg,#c8263a,#ee6a24,#f4c21e,#55b04a,#2f8fd2) 0 0/100% 30% no-repeat,#f2ece0' };
+const tlList = () => TL_LIST.slice(0, 1).concat([['clear', 'Clear']] /* 형 12/25 '라벨도 하나는 투명': 종이 없이 글자만 */, [['g-logo', 'Analog Play']] /* 형 12/16 로고 라벨 */, TL_GENRE, TL_VINT, TL_LIST.slice(1), tphSlots().map((k) => [k, 'My photo'])), tlOk = (v) => tlList().some((r) => r[0] === v) && (!isTph(v) || PHT[v]);
 const tlStyle = (k) => { if (k.startsWith('g-') || k === 'mimi') { const t = tlThumb(k); return '--vcb:' + (t ? 'url(' + t + ') center/cover' : '#2c2c2e'); } if (isTph(k)) return '--vcb:' + (PHT[k] ? 'url(' + PHT[k] + ') center/cover' : '#2c2c2e'); if (k === 'cover') { const u = ($('i-cv') && $('i-cv').getAttribute('src')) || ''; return '--vcb:' + (u ? 'url(' + encodeURI(decodeURI(u)).replace(/[()'"]/g, escape) + ') center/cover' : '#8a8a8a'); } return '--vcb:' + (TL_BG[k] || '#8a8a8a'); };
 let tpLabel = (() => { try { const v = localStorage.getItem('alListenTapeLabel'); return tlOk(v) ? v : 'cover'; } catch (e) { return 'cover'; } })();
 const tlImgs = {};   /* 장르 라벨(원만 잘라 둔 것)·내 사진 그림은 한 번 불러 두고 다시 씀 */

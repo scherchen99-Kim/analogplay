@@ -234,6 +234,7 @@ const D = {
   'Tap: snow → rain → off': ['누를 때마다: 눈 → 비 → 끔', 'タップごとに: 雪 → 雨 → オフ', '每点一次: 雪 → 雨 → 关', 'Cada toque: nieve → lluvia → apagado', "مع كل ضغطة: ثلج ← مطر ← إيقاف"],
   'Snowy village': ['눈 오는 마을', '雪の村', '雪村', 'Pueblo nevado', "قرية ثلجية"],
   'Cherry blossoms': ['벚꽃', '桜', '樱花', 'Cerezos en flor', "أزهار الكرز"],
+  'More views are on the way.': ['풍경은 앞으로 더 추가됩니다.', '風景はこれからも追加されます。', '更多风景即将加入。', 'Pronto habrá más paisajes.', "ستُضاف مناظر أخرى قريبًا."],
   /* 데스크탑 풍경방 (12/24) */ 'Tuscany': ['토스카나', 'トスカーナ', '托斯卡纳', 'Toscana', "توسكانا"], 'New York': ['뉴욕', 'ニューヨーク', '纽约', 'Nueva York', "نيويورك"], 'Venice': ['베네치아', 'ヴェネツィア', '威尼斯', 'Venecia', "البندقية"], 'Paris': ['파리', 'パリ', '巴黎', 'París', "باريس"], 'Prague': ['프라하', 'プラハ', '布拉格', 'Praga', "براغ"], 'Mount Fuji': ['후지산', '富士山', '富士山', 'Monte Fuji', "جبل فوجي"], 'London': ['런던', 'ロンドン', '伦敦', 'Londres', "لندن"], 'Kyoto': ['교토', '京都', '京都', 'Kioto', "كيوتو"], 'Previous view': ['이전 풍경', '前の景色', '上一个风景', 'Vista anterior', "المشهد السابق"], 'Next view': ['다음 풍경', '次の景色', '下一个风景', 'Vista siguiente', "المشهد التالي"], 'Ten views, one player each': ['풍경 열 곳, 풍경마다 기기 하나', '景色10か所、それぞれに1台', '十处风景，各配一台', 'Diez vistas, un equipo en cada una', "عشرة مشاهد، جهاز لكل مشهد"],
   'Autumn leaves': ['가을 단풍', '紅葉', '秋叶', 'Hojas de otoño', "أوراق الخريف"],
   'City lights': ['도시 야경', '街の夜景', '城市夜景', 'Luces de la ciudad', "أضواء المدينة"],

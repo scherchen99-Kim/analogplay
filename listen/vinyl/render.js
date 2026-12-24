@@ -3,7 +3,7 @@
 import { softSlot } from '../cd/mono.js?v=6'; import { drawLed, touchIcons } from '../cd/dots.js?v=2';
 import * as G from './gl-util.js?v=wn7'; import { Acryl } from './acryl.js?v=ac2'; import { DiscRefl } from './discrefl.js?v=dr3'; import { armKit } from '../armkit.js?v=ak10'; /* LP 3 옛 톤암 (형 12/23) */ import { djKit } from '../djkit.js?v=dj3'; /* LP 2 톤암 (형 12/23) */
 const LUX = new URLSearchParams(location.search).get('lux') !== '0';   /* 형 12/19 새 낮 방: 몬스테라 그림자 + 호두나무 책상 ('LP 낮방에서 돌은 없애고, 돌은 테이프 책상 전체로'). 옛 낮 방은 ?lux=0 */
-import { STD_VS, STD_FS, REC_VS, REC_FS, DEPTH_FS, KEY } from './shaders.js?v=tb1';
+import { STD_VS, STD_FS, REC_VS, REC_FS, DEPTH_FS, KEY } from './shaders.js?v=tb3';
 import { SolidAmp } from './amp-solid.js?v=7k'; import { ModernAmp } from './amp-modern.js?v=6';
 import { Lamps } from './lamps.js?v=57';
 import { TAU } from './dsp.js';
@@ -1533,12 +1533,11 @@ void main() { ivec2 p = ivec2(gl_FragCoord.xy), sz = textureSize(uE, 0); if (tex
       else if (K === 'black') items.push([m.lpStabC, sM, [0.020, 0.020, 0.022], 0.30, 0.6, 1, off, [0.4, 1.6]], [m.lpStabCt, sM, [0.10, 0.28, 0.66], 0.12, 0, 0, [0.01, 0.03, 0.08], [1.0, 0.8]]);
       else if (K === 'wood') items.push([m.lpStabW, sM, [0.016, 0.016, 0.018], 0.40, 0.3, 0, off, [0.4, 0.6]], [m.lpStabWt, sM, [0.045, 0.020, 0.011], 0.24, 0, 0, off, [0.9, 0.5]]); }   /* 흑단: 아주 짙은 갈색 광택 */
     const cVin = !!(st.vc === 'clear' && info && !st.toon && !(st.mono && !st.mono.keepDisc));   /* 보통 기기에 올린 투명 판 (형 12/24): 플래터를 다 그린 뒤 유리처럼 겹침 */
-    if (cVin) {   /* 투명 판 밑: 검은 매트를 걷고 깎은 알루미늄 플래터 + 손가락 구멍 둘(테크닉스처럼. 여섯은 필름 릴 같아서 뺌) — 비칠 것이 있어야 투명으로 보임 (형 12/24, 검은 매트 위에선 회색 판 같았음). 판과 같이 돎 */
-      if (!m.cvP) { const mk = (d) => G.mesh(gl, d), Z0 = -0.0012, dsk = (f) => { const v = []; for (let k = 0; k < 2; k++) { const a = k * Math.PI + 0.26, cx = 0.0930 * Math.cos(a), cy = 0.0930 * Math.sin(a), d = f(); for (let j = 0; j < d.length; j += 6) v.push(d[j] + cx, d[j + 1] + cy, d[j + 2], d[j + 3], d[j + 4], d[j + 5]); } return new Float32Array(v); }, zz = (d, z) => { for (let j = 2; j < d.length; j += 6) d[j] += z; return d; };
-        m.cvP = mk(G.lathe([[0.1478, -0.0028], [0.1482, -0.0024], [0.1482, Z0 - 0.0002], [0.1479, Z0], [0.1400, Z0], [0.1396, Z0 - 0.0006], [0.1376, Z0 - 0.0006], [0.1372, Z0], [0.1240, Z0], [0.1236, Z0 - 0.0005], [0.1226, Z0 - 0.0005], [0.1222, Z0], [0.0660, Z0], [0.0655, Z0 - 0.0006], [0.0632, Z0 - 0.0006], [0.0627, Z0], [0, Z0]], 160));
-        m.cvR = mk(dsk(() => G.lathe([[0.0166, Z0 + 0.00002], [0.0162, Z0 + 0.00016], [0.0152, Z0 + 0.00016], [0.0148, Z0 + 0.00004]], 64))); m.cvH = mk(dsk(() => zz(G.annulus(0.0001, 0.0150, 2, 64), Z0 + 0.00005))); }
+    if (cVin) {   /* 투명 판 밑: 검은 부직포 매트 (형 12/24 '투명하니까 구멍이 두 개 나와 있넹, 기본적으로 검은색 부직포 매트는 깔아야할 듯'). 매트를 판보다 8mm 작게 = 판 끝으로 은색 플래터 테가 비쳐 투명인 게 보임. 판과 같이 돎 */
+      const bd = st.skin && st.skin.body, lt = (c) => !!c && Math.min(c[0], c[1], c[2]) > 0.45, wM = st.mono && !st.mono.keepBody ? lt(st.mono.body) : (st.model === 'slim' ? st.slimFin === 'white' : lt(bd) && st.model !== 'dj' && st.model !== 'vintage');   /* 흰 기기엔 흰 매트, 나머지는 검은 매트 (형 12/24, 고르는 칸은 안 만듦) */
+      if (!m.cvP) { const Z0 = -0.0024; m.cvP = G.mesh(gl, G.lathe([[0.1478, -0.0034], [0.1482, -0.0030], [0.1482, Z0 - 0.0002], [0.1479, Z0], [0, Z0]], 160)); m.cvF = G.mesh(gl, G.lathe([[0.1396, Z0], [0.1402, Z0 + 0.0004], [0.1402, -0.0013], [0.1397, -0.0009], [0, -0.0009]], 160)); }
       for (let k = items.length - 1; k >= 0; k--) if (items[k][0] === m.aMat || items[k][0] === m.mat || items[k][0] === m.djMat) items.splice(k, 1);
-      items.push([m.cvP, spin, [0.56, 0.57, 0.59], 0.30, 1, 1, off], [m.cvH, spin, [0.006, 0.006, 0.007], 0.7, 0, 0, off], [m.cvR, spin, [0.72, 0.73, 0.75], 0.18, 1, 1, off]); }
+      items.push([m.cvP, spin, [0.56, 0.57, 0.59], 0.30, 1, 1, off], [m.cvF, spin, wM ? [0.60, 0.59, 0.565] : [0.0085, 0.0085, 0.009], 1, 0, 46, off, [0, wM ? 0.5 : 0.25]]); }
     if (info && !cVin) items.push([m.edge, discM, vc[0][3] > 0.5 && vc[0][3] < 8.5 /* 블랙홀은 검은 판 */ ? vc[0].slice(0, 3) : [0.008, 0.008, 0.008], 0.22, 0, 0, off]);   /* 투명 판은 검은 옆테 없음 */
     if (st.mono) { const Mo = st.mono, BODY = [m.body, m.vPlinth, m.djBody, m.cBody, m.sTop, m.sBase, m.sPost, m.sMot], PLATE = [m.plate, m.tMot, m.vPlate, m.djPlate], CPB_ON = Mo.keepBody ? [] : [m.cSpk, m.cKnob, m.cKnobRing, ...(m.cBtn || [])];   /* 한 색 모드 (형 2026-12-07): 바닥·본체·플래터·톤암·버튼·볼륨까지 고른 한 색의 명도 단계로 — 원목·다른 색 없음. 원래 밝기 순서는 지킴 */
       for (let k = 0; k < items.length; k++) { const it = items[k]; if (it[5] === 9) continue; /* 바닥 재킷은 앨범 그대로 */ if (Mo.keepBody && (BODY.includes(it[0]) || PLATE.includes(it[0]))) continue; /* SET 뒤 본체 색을 바꾸면 본체는 그 색 */
@@ -1600,7 +1599,7 @@ void main() { ivec2 p = ivec2(gl_FragCoord.xy), sz = textureSize(uE, 0); if (tex
       gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(u[name], i);
     });
     gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, this.tex.pd); gl.uniform1i(u.uPd, 8); gl.activeTexture(gl.TEXTURE0);   /* 내 사진 판: 8번 칸 (3번은 그림자) */
-    if (clrDisc) { gl.uniform1f(u.uClear, 4); gl.uniform4fv(u.uVc, [0, 0, 0, 0]); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(m.disc.vao); gl.drawArrays(gl.TRIANGLES, 0, m.disc.count); gl.disable(gl.BLEND); gl.uniform1f(u.uClear, 0); } else
+    if (clrDisc) { gl.uniform1f(u.uClear, cVin && !this._clr ? 5 : 4); gl.uniform4fv(u.uVc, [0, 0, 0, 0]); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(m.disc.vao); gl.drawArrays(gl.TRIANGLES, 0, m.disc.count); gl.disable(gl.BLEND); gl.uniform1f(u.uClear, 0); } else
     { const clr = false && !!(this._clr && !st.toon);   /* 형 2026-12-10 'LP판이랑 라벨은 원래 재질 살리자 투명하지 말고': 투명 기기여도 판·라벨은 보통 그대로 (되살리려면 false && 지우기) */ gl.uniform1f(u.uClear, clr ? 1 : 0); if (clr) { gl.uniform4fv(u.uVc, [0.05, 0.055, 0.065, 1]); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); if (XRAY) gl.depthMask(false); }   /* 투명 기기면 판도 맑은 투명 바이닐 */
       gl.bindVertexArray(m.disc.vao); if (clr && GLASSL) { gl.uniform1f(u.uClear, 2); gl.blendFunc(gl.ZERO, gl.SRC_COLOR); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, m.disc.count); gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform1f(u.uClear, 3); }   /* 크롬+유리: 판은 곱하기로 한 번, 라벨은 보통으로 한 번 */
       gl.drawArrays(gl.TRIANGLES, 0, m.disc.count); if (clr) { gl.disable(gl.BLEND); gl.depthMask(true); } }

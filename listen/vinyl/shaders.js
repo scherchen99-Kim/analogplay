@@ -486,6 +486,10 @@ void main() {
   if (uMode == 9) {   /* 앨범 재킷: 윗면 = 표지 그림 원본 색, 옆면 = 판지 */
     if (vO.z > 0.0028) { gPic = 1.0; alb = pow(texture(uJk, vO.xy / 0.314 + 0.5).rgb, vec3(2.2)) * 0.75; rough = 0.6; } else { alb = vec3(0.30, 0.29, 0.27); rough = 0.8; }
   }
+  if (uMode == 46) {   /* 부직포 매트 (형 12/24 사진 '검은색 부직포 매트는 깔아야'): 짧은 섬유가 사방으로 엉킨 결. 멀리서는 뭉뚱그려져 반짝이지 않게 */
+    vec2 q = vO.xy; float k1 = 1.0 - smoothstep(2.5e-4, 1.1e-3, px), k2 = 1.0 - smoothstep(9e-4, 4e-3, px), f = 0.0;
+    for (int i = 0; i < 4; i++) { float a = float(i) * 0.83 + 0.4 + 1.1 * vnoise(q * 160.0 + float(i) * 9.0), c = cos(a), s = sin(a); vec2 w = vec2(c * q.x + s * q.y, c * q.y - s * q.x); f = max(f, smoothstep(0.70, 0.98, vnoise(vec2(w.x * 420.0, w.y * 3400.0) + float(i) * 31.0))); }
+    float m = vnoise(q * 700.0) * 0.6 + vnoise(q * 230.0 + 7.0) * 0.4; float w = step(0.2, alb.g); alb *= 1.0 + mix(1.0, 0.16, w) * (k1 * (1.9 * f - 0.35) + k2 * 0.9 * (m - 0.5)); rough = 1.0; metal = 0.0; }
   if (uMode == 45) alb *= min(1.0, length(vN));   /* 도자기 피규어: 오목한 곳 */
   if (uMode == 44) gSpec = 0.12;   /* TAPE 3 빨강·파랑 (형 12/20): 위 조명의 흰 반사에 색이 씻겨 연해지던 것 */
   if (uMode == 5 && uReflP.z > 0.0) gSpec = 0.0;
@@ -737,7 +741,7 @@ void main() {
     c = mix(c, q, clamp(uDark / 0.9, 0.0, 1.0)); }
   c += gl6;
   if (uClear > 3.5) {   /* 투명 판 (형 12/19): 몸통은 맑게, 홈 자리는 아주 옅은 그늘로 결이 보이고 곡 사이는 더 맑음. 빛줄기는 그대로 얹음, 판 끝은 얇은 빛 테 */
-    float rim = smoothstep(0.1478, 0.1500, r), e2 = 1.0 - abs(N.z); vec3 sp = tone(c) * 0.46; float a = 0.10 + 0.13 * gcv * (0.55 + 0.45 * smoothstep(0.0, 0.3, gvi)) + 0.10 * rim;
+    float rim = smoothstep(0.1478, 0.1500, r), e2 = 1.0 - abs(N.z); vec3 sp = tone(c) * 0.46; if (uClear > 4.5) sp = max(sp - 0.045, 0.0) * 1.05;   /* 매트 위 투명 판: 뿌연 기운을 걷어 매트가 까맣게 (형 12/24) */ float a = 0.10 + 0.13 * gcv * (0.55 + 0.45 * smoothstep(0.0, 0.3, gvi)) + 0.10 * rim;
     o = vec4(sp + vec3(0.16) * rim + vec3(0.30) * e2 * rim, clamp(a + 0.5 * max(sp.r, max(sp.g, sp.b)), 0.0, 0.85));
     if (lbE) { o = mix(vec4(tone(pap), 1.0), o, smoothstep(0.0, 1.3, (r - 0.05) / pw)); } return; }
   if (lbE && uClear < 0.5 && uToon < 0.5 && !bh && !(uVc.a > 4.5 && uVc.a < 5.5 && uVc.r + uVc.g < 0.005)) {   /* 라벨 끝: 어떤 색 판이든 바깥 한 화소를 라벨 색과 섞음 */

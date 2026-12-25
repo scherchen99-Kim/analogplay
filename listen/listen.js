@@ -10,9 +10,9 @@ import { setCover as setCover0, paperLP, paperKey, setVintage, setSquare, setLab
 import { TapeRenderer, TAPE, TAPE_FIN, TAPE_FS } from './cd/render-tape.js?v=cs3';
 import { Cd2Renderer, CD2 } from './cd/render-cd2.js?v=mc3';
 import { Cd3Renderer, CD3 } from './cd/render-cd3.js?v=mc3';
-import { Cd4Renderer, CD4, facePt } from './cd/render-cd4.js?v=mc4'; import { Tape2Renderer, TAPE2 } from './cd/render-tape2.js?v=cs3';
+import { Cd4Renderer, CD4, facePt } from './cd/render-cd4.js?v=mc4'; import { Tape2Renderer, TAPE2 } from './cd/render-tape2.js?v=kc1';
 import { Tape3Renderer, TAPE3 } from './cd/render-tape3.js?v=cs3';
-import { CdRenderer, CD, CD_FS } from './cd/render-cd.js?v=mc3';
+import { CdRenderer, CD, CD_FS } from './cd/render-cd.js?v=kc1';
 import { POPS } from './cd/poproom.js?v=57';
 import { INK_KEYS, drawInk } from './cd/cd-ink.js?v=8';
 import { RadioRenderer, RADIO, radioFx, RADIO_FS } from './cd/render-radio.js?v=wn2s2c21dn';
@@ -87,7 +87,7 @@ function specStep(T) { const dt = Math.min(0.1, Math.max(0, T - (specLast || T))
 /* Atlas 스킨 그림 바탕 Analog·Hall·Jazz (형 2026-12-08 '해봤던 거 써야지'): Atlas와 같은 그림(bg/*.jpg, 원본 해상도)·같은 어둡게·가장자리 그늘 */
 var motImg = {}, motTexGL = null;
 /* 비·눈 영상 바탕 (형 2026-12-21 '비 오는 거 눈 오는 거 영상으로'): 8초짜리를 끝 2초와 처음 2초를 겹쳐 이음매 없이 반복. 소리 없는 파일. 통째로 받아서 틀고(앱 안 파일은 나눠 받기가 안 됨), 못 틀면(저전력 모드 등) 첫 장면 사진으로. 화면이 쉬면(초당 4장) 영상도 멈춤 */
-const VBG = /^pt(rain|snow|spring|fall|city|star|sea|santo|venice|paris|alley|kyoto|suzhou|bukchon|dusk|london|old|prain|lrain|bsnow|psnow|nyc|amst|fuji|plum|fly|jazz|record|listen|music|piano|fire|aurora|tusc|w[a-z]+)$/, VB = window.__VB = {};
+const VBG = /^pt(rain|snow|spring|fall|city|star|sea|santo|venice|paris|alley|kyoto|suzhou|bukchon|dusk|london|old|prain|lrain|bsnow|psnow|nyc|amst|fuji|plum|fly|jazz|record|listen|music|piano|fire|aurora|tusc|w(?!ave$)[a-z]+)$/, VB = window.__VB = {};
 function vidTex(gl, k) { let o = VB[k]; const n = performance.now(); liveT(k);
   if (!o) { o = VB[k] = { v: document.createElement('video'), still: winPre(k), gl: null, tex: null, has: 0, sh: 0, last: 0, t: -1, slow: 0, w: 0, h: 0 }; const v = o.v; v.muted = v.defaultMuted = v.loop = v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.disableRemotePlayback = true; if (v.requestVideoFrameCallback) { const f = () => { o.nf = 1; v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); } else o.nf = -1; const vn = k === 'ptfall' ? 4 : 3; /* 12/22 가을 = 제미나이 새 영상 (낙엽이 공중에서 안 사라짐) */ /* 형 12/21 이음새 표시 없애기: 가을만 제미나이로 다시 받을 때까지 옛것 */ /* 형 12/21 '은하수가 흘러갔다가 다시 오는 표시, 유성이 너무 하얗다' → 은하수는 멈추고 별만 반짝, 24초 */ fetch('./bg/' + k + '.mp4?v=' + vn).then((r) => r.blob()).then((b) => { v.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); v.play().catch(() => {}); }).catch(() => {}); }
   const v = o.v, dt = n - o.last; o.last = n; o.slow = dt > 200 ? o.slow + 1 : 0; if (o.gl !== gl) { o.gl = gl; o.tex = null; o.has = 0; o.t = -1; o.sh = 0; }

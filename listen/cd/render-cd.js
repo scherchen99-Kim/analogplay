@@ -6,7 +6,7 @@ import { cdMech, swapIn } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4';
 import * as G from '../vinyl/gl-util.js?v=wn7'; import { Acryl } from '../vinyl/acryl.js?v=ac2';
 import { INK_KEYS, drawInk } from './cd-ink.js?v=8'; import { drawWalk, drawPiano, drawHorse } from './walk.js?v=10';   /* CD 인쇄 6종 — 거울 위 색 잉크 (형 2026-12-07) */
-import { PRE, STD_VS } from '../vinyl/shaders.js?v=wn8'; import { PopRoom } from './poproom.js?v=57'; import { spineTitle, trimEnd2 } from './title.js?v=1';
+import { PRE, STD_VS } from '../vinyl/shaders.js?v=wn8'; import { PopRoom } from './poproom.js?v=57'; import { spineTitle, trimEnd2 } from './title.js?v=1'; import { caseNew, cdCaseItems, cdCaseEnd, pic, CD_TITLE } from './cases.js?v=1';
 
 // 타입1 (형 2026-11-29): 위로 여는 넓적한 상자 · 윗면 둥근 구멍에 디스크와 묵직한 누름쇠(스태빌라이저) · 윗면 앞쪽 버튼 한 줄 · 앞면 화면과 손잡이
 /* 재생 기호를 글꼴 대신 도형으로 (형 2026-12-02: 아이폰 사파리에서 ◀▶❚ 글자가 뭉개져 구분 안 됨) */
@@ -43,6 +43,7 @@ export function caseItems(base, cm, st, x, floorZ, ks) {
   const off = [0, 0, 0], dig = st.cdCase === 'digipak', obi = st.cdCase === 'obi', P = caseP(x, floorZ, ks);
   if (dig) { const k = 0.125 / 0.314; return [[base.jacket, G.chain(P, SCm(k, k, 2.0)), [0.5, 0.5, 0.5], 0.5, 0, 9, off]]; }   /* 종이 디지팩 */
   if (st.cdCase === 'sleeve') return [[base.jacket, sleeveM(P), [0.5, 0.5, 0.5], 0.6, 0, 9, off]];   /* 종이 슬리브: 일단 표지로 그리고, caseClear에서 같은 자리에 슬리브 그림을 덧그림 */
+  if (caseNew(st)) { const out = cdCaseItems(base, P); if (obi) out.push([cm.obiW, P, [0.82, 0.81, 0.78], 0.7, 0, 0, off], [cm.obiR, P, [0.55, 0.03, 0.04], 0.6, 0, 0, off]); return out; }   /* 형 12/25 3D Builds 새 케이스 (cases.js) */
   /* 형 12/19 '알려준 사이트 참조하라니까' (X 영상 7~11초): 통째로 투명한 케이스, 둥근 모서리, 하얗게 빛나는 모서리 선, 등에는 제목 종이, 속은 검은 받침 + 판 + 네 귀퉁이 고리 */
   const cover = st.cdIn !== 'disc' /* 형 12/19 'CD는 CDP 안에 들어가 있잖아': 케이스엔 표지 */, out = [[cm.jTray, P, [0.012, 0.012, 0.013], 0.40, 0, 0, off, [0.35, 0.4]], [cm.jDent, P, [0.012, 0.012, 0.013], 0.40, 0, 0, off, [0.35, 0.4]], [cm.jPaper, P, [0.50, 0.49, 0.46], 0.8, 0, 0, off]];
   if (cover) out.push([base.jacket, G.chain(P, G.T(0.0070, 0, 0.0079), SCm(0.1240 / 0.314, 0.1212 / 0.314, 0.36)), [0.5, 0.5, 0.5], 0.5, 0, 9, off]);
@@ -63,11 +64,11 @@ export function caseClear(gl, base, cm, st, x, floorZ, common, sleeveTex, ks, sp
   }
   if (spineTex) {   /* 등 종이: 표지 색 + 제목 */
     gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, spineTex); gl.uniform1i(u.uJk, 7); gl.activeTexture(gl.TEXTURE0);
-    gl.uniformMatrix4fv(u.uM, false, G.chain(P, G.T(-0.0630, 0, 0.0068), SCm(0.0124 / 0.314, 0.1206 / 0.314, 0.36))); gl.uniform3fv(u.uCol, [0.5, 0.5, 0.5]); gl.uniform3fv(u.uEmis, [0, 0, 0]); gl.uniform1f(u.uRough, 0.6); gl.uniform1f(u.uMetal, 0); gl.uniform1i(u.uMode, 9); gl.uniform1f(u.uCoat, 0); gl.uniform1f(u.uAmb, 0);
+    gl.uniformMatrix4fv(u.uM, false, caseNew(st) ? pic(P, CD_TITLE, CD_TITLE[4]) : G.chain(P, G.T(-0.0630, 0, 0.0068), SCm(0.0124 / 0.314, 0.1206 / 0.314, 0.36))); gl.uniform3fv(u.uCol, [0.5, 0.5, 0.5]); gl.uniform3fv(u.uEmis, [0, 0, 0]); gl.uniform1f(u.uRough, 0.6); gl.uniform1f(u.uMetal, 0); gl.uniform1i(u.uMode, 9); gl.uniform1f(u.uCoat, 0); gl.uniform1f(u.uAmb, 0);
     gl.bindVertexArray(base.jacket.vao); gl.drawArrays(gl.TRIANGLES, 0, base.jacket.count);
     gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, base.tex.jk); gl.activeTexture(gl.TEXTURE0);
   }
-  if (st.toon) return;
+  if (st.toon) return; if (caseNew(st)) return cdCaseEnd(gl, base, u, P);
   gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false);   /* 아래에서 위로: 바닥 벽, 뚜껑 벽, 뚜껑 윗면, 빛나는 모서리 선 */
   for (const [mesh, col, amb, eg, rf] of JW) {
     gl.uniformMatrix4fv(u.uM, false, P); gl.uniform3fv(u.uCol, col); gl.uniform3fv(u.uEmis, [0, 0, 0]);
@@ -293,8 +294,8 @@ export class CdRenderer {
           jLine2: m(G.merge(ringStrip(...O, 0.0022, [[0.0005, 0.0104, 0.0015, 0.0104]]), G.box(-0.0566, -0.0612, 0.0070, -0.0550, 0.0612, 0.0104))),
           jLine: m(G.merge(ringStrip(...O, 0.0022, [[0, 0.0099, 0.0005, 0.0104], [0.0015, 0.01045, 0.0018, 0.01045], [0, 0.0030, 0, 0.0034]]), G.box(-0.0568, -0.0612, 0.0103, -0.0565, 0.0612, 0.01045), G.box(-0.0552, -0.0612, 0.0103, -0.0549, 0.0612, 0.01045))),
         }; })(),
-      obiW: m(G.box(-0.0712, -0.0630, 0.0104, -0.0470, 0.0630, 0.0110)),   /* 일본반 띠(오비): 흰 종이 */
-      obiR: m(G.box(-0.0712, 0.0230, 0.0110, -0.0470, 0.0480, 0.0112)),   /* 띠 위 빨간 칸 */
+      obiW: m(G.merge(G.box(-0.0713, -0.0626, 0.0104, -0.0470, 0.0626, 0.0106), G.box(-0.0713, -0.0626, 0, -0.0711, 0.0626, 0.0104))),   /* 일본반 띠(오비): 흰 종이 */
+      obiR: m(G.box(-0.0713, 0.0230, 0.0106, -0.0470, 0.0480, 0.01065)),   /* 띠 위 빨간 칸 */
       puckS: m(L([[0, 0], [0.0205, 0], [0.021, 0.0005], [0.021, 0.0078], [0.0200, 0.0090], [0.0185, 0.0094], [0, 0.0094]], 96)),   /* 작은 자석 누름쇠 (형 2026-12-06: 스테빌라이저 교체) */
       btnN: CD.BTN_X.map((x) => m(G.merge(at(btn, x, y)))),
       btnHole: m(G.merge(...CD.BTN_X.map((x) => at(holeWall, x, y)))), btnCap: m(G.merge(...CD.BTN_X.map((x) => at(holeCap, x, y)))), /* 유리의 버튼 구멍: 벽 + (유리 반사를 막는) 깊이 마개 */

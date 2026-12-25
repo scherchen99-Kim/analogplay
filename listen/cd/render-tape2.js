@@ -5,7 +5,7 @@
 import { cassette, cassetteEnd } from './cassette.js?v=3'; import { tapeMech, FRONT } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4';
 import * as G from '../vinyl/gl-util.js';
-import { bindPost } from '../vinyl/post.js?v=2'; import { DayRoom } from './dayroom.js?v=50'; import { spineTitle, cutTo } from './title.js?v=1';
+import { bindPost } from '../vinyl/post.js?v=2'; import { DayRoom } from './dayroom.js?v=50'; import { spineTitle, cutTo } from './title.js?v=1'; import { caseNew, tapeCaseItems, tapeCaseEnd, pic, spineP, TP_CARD } from './cases.js?v=1';
 import { TAPE, TAPE_SHELL, stereoBand } from './render-tape.js?v=an62tmn';
 
 export const TAPE2 = {
@@ -121,7 +121,7 @@ export class Tape2Renderer {
         hinge: m(G.merge(G.box(-L, -W - 0.0012, H - 0.0030, -L + 0.0080, -W, H - 0.0002), G.box(L - 0.0080, -W - 0.0012, H - 0.0030, L, -W, H - 0.0002))),   /* 경첩 귀 둘 */
         shade: m(G.box(-L + 0.001, -W + 0.001, 0.00005, L - 0.001, W - 0.001, 0.0002)),   /* 케이스 밑 바닥 그늘 */
       }; }
-    this.tex = { print: gl.createTexture(), keyPrint: gl.createTexture(), rear: gl.createTexture(), cnt: gl.createTexture(), vu: [gl.createTexture(), gl.createTexture()], vuL: [gl.createTexture(), gl.createTexture()], jcard: gl.createTexture() };
+    this.tex = { print: gl.createTexture(), keyPrint: gl.createTexture(), rear: gl.createTexture(), cnt: gl.createTexture(), vu: [gl.createTexture(), gl.createTexture()], vuL: [gl.createTexture(), gl.createTexture()], jcard: gl.createTexture(), jspine: gl.createTexture() };
     const font = (x, mm, w, PPM) => { x.font = w + ' ' + Math.round(mm * 0.001 * PPM) + 'px "Helvetica Neue", Helvetica, Pretendard, sans-serif'; };
     { // 앞판 인쇄 (상표 없음): 왼쪽 이름 · POWER · PHONES · 미터 LEFT/RIGHT · TAPE · NR · INPUT · VOLUME 눈금 0~10 · MIC
       const PPM = 6000, c = document.createElement('canvas'); c.width = Math.round((PX1 - PX0) * PPM); c.height = Math.round((PZ1 - PZ0) * PPM); const x = c.getContext('2d');
@@ -196,16 +196,21 @@ export class Tape2Renderer {
     x.fillStyle = 'rgba(255,255,255,.7)'; y += 14; for (const ln of wrapCut(t1.artist, '400 30px "Helvetica Neue", Helvetica, Arial, sans-serif', 3, true)) { x.fillText(ln, tx, y); y += 38; }
     x.fillStyle = 'rgba(255,255,255,.45)'; x.font = '600 24px "Helvetica Neue", Helvetica, Arial, sans-serif'; x.fillText('STEREO  ·  C-60', tx, H - 64);
     const sq = document.createElement('canvas'); sq.width = sq.height = 1024; sq.getContext('2d').drawImage(c, 0, 0, 1024, 1024);   /* 셰이더는 윗면 전체에 그림을 펴므로 정사각으로 올려도 비율은 상자 모양대로 */
+    { const q = document.createElement('canvas'), H2 = 256; q.width = 2032; q.height = H2; const y2 = q.getContext('2d'); y2.fillStyle = 'hsl(' + h.toFixed(0) + ',' + (sat * 100).toFixed(0) + '%,18%)'; y2.fillRect(0, 0, 2032, H2); y2.textBaseline = 'middle';   /* 속지 등: 제목 · 연주자 (넘치면 곡·이름 단위로 끊음) */
+      const F1 = '700 104px Georgia, "Times New Roman", serif', F2 = '400 68px "Helvetica Neue", Helvetica, Arial, sans-serif'; y2.font = F2; const ar = cutTo(String(t1.artist || ''), (z) => y2.measureText(z).width <= 620, true), aw = ar && y2.measureText(ar).width <= 620 ? y2.measureText(ar).width : 0; y2.font = F1; const mw2 = 2032 - 160 - (aw ? aw + 70 : 0), t2 = cutTo(spineTitle(t1.title), (z) => y2.measureText(z).width <= mw2);
+      y2.fillStyle = 'rgba(255,255,255,.95)'; y2.fillText(t2, 80, H2 / 2 + 6, mw2); if (aw) { y2.font = F2; y2.textAlign = 'right'; y2.fillStyle = 'rgba(255,255,255,.75)'; y2.fillText(ar, 1952, H2 / 2 + 6); }
+      const s2 = document.createElement('canvas'); s2.width = 2048; s2.height = 256; s2.getContext('2d').drawImage(q, 0, 0, 2048, 256); this.cd1._upload(this.tex.jspine, s2); }
     this.cd1._upload(this.tex.jcard, sq); this._jcOk = true; return true; }
   _caseP(st) { return G.chain(G.T(st.caseAt ? st.caseAt[0] : -0.303, st.caseAt ? st.caseAt[1] : -0.045, TAPE2.FLOOR + 0.0002), G.Rz(0.30), (() => { const q = G.ident(); q[0] = q[5] = q[10] = 1.1; return q; })()); }   /* 실제 크기에서 10% 크게 (형 2026-12-07) */
   _caseItems(st, off) { const base = this.base; if (!st.jacket || !base.jkOn) return []; const P = this._caseP(st), tc = this.tc, sh = TAPE_SHELL[this.t1.shell || 'black'];
     const cc = sh && sh[0] === 'clear' ? [0.30, 0.31, 0.33] /* 투명 껍데기 = 옅은 회색빛 */ : sh ? sh[0].match(/\w\w/g).map((v) => Math.pow(parseInt(v, 16) / 255, 2.2) * 0.8) : [0.03, 0.03, 0.032];   /* 안의 카세트 = 데크에 든 카세트와 같은 껍데기 색 */
+    if (caseNew(st)) return [...tapeCaseItems(this.gl, base, P, cc, !!(sh && sh[0] === 'clear'), (this._jcard() && this._jcBg) || [0.03, 0.03, 0.03]), 'jcard'];   /* 형 12/25 3D Builds 새 케이스 (cases.js) */
     return [[tc.shade, P, [0.010, 0.010, 0.011], 0.6, 0, 0, off], [tc.flap, P, [0.05, 0.05, 0.05], 0.7, 0, 0, off], [tc.cas, P, cc, 0.45, 0, 0, off, [0.3, 0.5]], [tc.spine, P, (this._jcard() && this._jcBg) || [0.03, 0.03, 0.03], 0.7, 0, 0, off], [tc.win, P, [0.006, 0.006, 0.007], 0.3, 0, 0, off],
       'jcard']; }
   _drawJcard(st, u) { const base = this.base, gl = this.gl, ok = this._jcard(); /* 속지 앞면: 뚜껑 바로 아래 */ gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, ok ? this.tex.jcard : base.tex.jk); gl.uniform1i(u.uJk, 7);
-        gl.uniformMatrix4fv(u.uM, false, G.chain(this._caseP(st), G.T(0.0015, 0.0010, 0.0150), (() => { const q = G.ident(); q[0] = 0.1030 / 0.314; q[5] = 0.0660 / 0.314; q[10] = 0.25; return q; })())); gl.uniform3fv(u.uCol, [0.5, 0.5, 0.5]); gl.uniform3fv(u.uEmis, [0, 0, 0]); gl.uniform1f(u.uRough, 0.6); gl.uniform1f(u.uMetal, 0); gl.uniform1i(u.uMode, 9); gl.uniform1f(u.uCoat, 0); gl.uniform1f(u.uAmb, 0);
-        gl.bindVertexArray(base.jacket.vao); gl.drawArrays(gl.TRIANGLES, 0, base.jacket.count); gl.bindTexture(gl.TEXTURE_2D, base.tex.jk); gl.activeTexture(gl.TEXTURE3); }   /* TAPE 1 무드도 같이 씀 (형 12/12) */
-  _caseClear(st, common) { const base = this.base, gl = this.gl; if (!st.jacket || !base.jkOn || st.toon) return; const P = this._caseP(st), u = base.std.u; gl.useProgram(base.std.p); common(u);
+        const NW = caseNew(st); gl.uniformMatrix4fv(u.uM, false, NW ? pic(this._caseP(st), TP_CARD, TP_CARD[4]) : G.chain(this._caseP(st), G.T(0.0015, 0.0010, 0.0150), (() => { const q = G.ident(); q[0] = 0.1030 / 0.314; q[5] = 0.0660 / 0.314; q[10] = 0.25; return q; })())); gl.uniform3fv(u.uCol, [0.5, 0.5, 0.5]); gl.uniform3fv(u.uEmis, [0, 0, 0]); gl.uniform1f(u.uRough, 0.6); gl.uniform1f(u.uMetal, 0); gl.uniform1i(u.uMode, 9); gl.uniform1f(u.uCoat, 0); gl.uniform1f(u.uAmb, 0);
+        gl.bindVertexArray(base.jacket.vao); gl.drawArrays(gl.TRIANGLES, 0, base.jacket.count); if (NW && ok) { gl.bindTexture(gl.TEXTURE_2D, this.tex.jspine); gl.uniformMatrix4fv(u.uM, false, spineP(this._caseP(st))); gl.drawArrays(gl.TRIANGLES, 0, base.jacket.count); } gl.bindTexture(gl.TEXTURE_2D, base.tex.jk); gl.activeTexture(gl.TEXTURE3); }   /* TAPE 1 무드도 같이 씀 (형 12/12) */
+  _caseClear(st, common) { const base = this.base, gl = this.gl; if (!st.jacket || !base.jkOn || st.toon) return; const P = this._caseP(st), u = base.std.u; gl.useProgram(base.std.p); common(u); if (caseNew(st)) { const k = TAPE_SHELL[this.t1.shell || 'black']; return tapeCaseEnd(gl, base, u, P, !!(k && k[0] === 'clear')); }
     const put = (mesh, col, ro, coat) => { gl.uniformMatrix4fv(u.uM, false, P); gl.uniform3fv(u.uCol, col); gl.uniform3fv(u.uEmis, [0, 0, 0]); gl.uniform1f(u.uRough, ro); gl.uniform1f(u.uMetal, 0); gl.uniform1i(u.uMode, 0); gl.uniform1f(u.uCoat, coat); gl.uniform1f(u.uAmb, 0.2); gl.bindVertexArray(mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, mesh.count); }, K = window.__tcK || [0.07, 0.34, 0.12];
     gl.enable(gl.BLEND); gl.depthMask(false); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);   /* 벽·모서리·경첩 귀: 뒤가 비치는 반투명 (밝은 방에서도 하얗게 안 뜸) */
     for (const [mesh, k] of [[this.tc.wall, K[0]], [this.tc.hinge, K[1] * 0.7], [this.tc.rim, K[1]]]) { gl.blendColor(0, 0, 0, k); put(mesh, [0.55, 0.56, 0.58], 0.25, 0); }

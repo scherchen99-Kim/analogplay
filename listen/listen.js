@@ -10,7 +10,7 @@ import { setCover as setCover0, paperLP, paperKey, setVintage, setSquare, setLab
 import { TapeRenderer, TAPE, TAPE_FIN, TAPE_FS } from './cd/render-tape.js?v=cs3';
 import { Cd2Renderer, CD2 } from './cd/render-cd2.js?v=mc3';
 import { Cd3Renderer, CD3 } from './cd/render-cd3.js?v=mc3';
-import { Cd4Renderer, CD4, facePt } from './cd/render-cd4.js?v=mc3'; import { Tape2Renderer, TAPE2 } from './cd/render-tape2.js?v=cs3';
+import { Cd4Renderer, CD4, facePt } from './cd/render-cd4.js?v=mc4'; import { Tape2Renderer, TAPE2 } from './cd/render-tape2.js?v=cs3';
 import { Tape3Renderer, TAPE3 } from './cd/render-tape3.js?v=cs3';
 import { CdRenderer, CD, CD_FS } from './cd/render-cd.js?v=mc3';
 import { POPS } from './cd/poproom.js?v=57';

@@ -1,5 +1,5 @@
 // 여러 장짜리 앨범 (형 12/25 '오페라·교향곡 전집을 낱장으로 하면 말이 안 되잖아 … 3장부터 적용하자 · 2장은 두께로 표현'): 2장 = 두꺼운 펼침 재킷, 3장부터 = 덮는 뚜껑이 있는 하드케이스, 옆면에 제목·연주자. 끄기 window.__bset = 0
-import * as G from './gl-util.js?v=wn7'; import { cdCase, cdCaseEnd, cdTop, pic } from '../cd/cases.js?v=4';
+import * as G from './gl-util.js?v=wn7'; import { cdCase, cdCaseEnd, cdTop, pic } from '../cd/cases.js?v=5';
 const O = [0, 0, 0], N = 8, SIDE = 2700;   /* LP 한 장 = 45분 */
 export const lpCount = (T, SD = SIDE) => { T = T || []; const k = T.filter((t) => t.d > 0); if (T.length < 2 || k.length * 2 < T.length) return 1; const tot = k.reduce((s, t) => s + t.d, 0) * T.length / k.length; return Math.max(1, Math.ceil(tot / SD - 0.02)); };
 /* 겉비닐은 한 장짜리만: 두 장짜리는 입구에 비닐 선이 겹쳐 구조가 안 읽힘 (형 12/25 '비닐 때문에 불확실하게 보여서') */
@@ -59,7 +59,7 @@ export function boxEnd(gl, base, u, P, b = on(base), m0) { if (!b) return; const
   gl.uniformMatrix4fv(u.uM, false, P); gl.uniform1i(u.uMode, 31); gl.uniform3fv(u.uCol, [w, w, w]); gl.uniform3fv(u.uEmis, O); gl.uniform1f(u.uRough, 0.6); gl.uniform1f(u.uMetal, 0); gl.uniform1f(u.uCoat, 0.95); gl.uniform1f(u.uAmb, 0.5);
   gl.activeTexture(gl.TEXTURE12); gl.bindTexture(gl.TEXTURE_2D, K.tex); gl.uniform1i(u.uJk, 12); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.depthMask(false);
   gl.bindVertexArray(K.vao); gl.drawArrays(gl.TRIANGLES, 0, K.n); gl.depthMask(true); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.uniform1i(u.uJk, 7); gl.uniform1f(u.uCoat, 0); gl.uniform1f(u.uAmb, 0); gl.uniform1i(u.uMode, 0); gl.activeTexture(gl.TEXTURE0); }
-/* 여러 장 CD (형 12/25 'cd는 2-4장은 기본두께 혹은 두장두께고 그 이상은 종이 싸바리 하드케이스 또 씌우는 형태'): 1·2장 = 기본 케이스, 3·4장 = 두 겹 케이스, 5장부터 = 케이스 여러 개(5·6장 셋, 7장부터 넷에서 멈춤)에 두꺼운 종이로 싼 상자를 옆에서 씌움. 형 'cd 열리는 방향 반대야' → 오른쪽이 열림, 막힌 왼쪽 옆면에 제목. 글자는 왼쪽 옆면에만 */
+/* 여러 장 CD (형 12/25 'cd는 2-4장은 기본두께 혹은 두장두께고 그 이상은 종이 싸바리 하드케이스 또 씌우는 형태'): 1장 = 기본 케이스, 2~4장 = 두 겹 케이스, 5장부터 = 케이스 여러 개(5·6장 셋, 7장부터 넷에서 멈춤)에 두꺼운 종이로 싼 상자를 옆에서 씌움. 형 'cd 열리는 방향 반대야' → 오른쪽이 열림, 막힌 왼쪽 옆면에 제목. 글자는 왼쪽 옆면에만 */
 export const cdN = (base) => window.__bset !== 0 && base.jkBox && base.jkBox.cd || 1;
 export const cdK = (base) => { const n = cdN(base); return n < 5 ? 0 : n < 7 ? 3 : 4; };
 export const mcN = (base) => window.__bset !== 0 && base.jkBox && base.jkBox.mc || 1;
@@ -82,6 +82,11 @@ export function slipItems(base, P) { const A = cdCase(base); if (!A) return []; 
   for (let i = 0; i < K; i++) { const Q = slipP(P, i); o.push([A.inlay, Q, [0.50, 0.49, 0.46], 0.8, 0, 0, O], [A.tray, Q, [0.012, 0.012, 0.013], 0.40, 0, 0, O, [0.35, 0.4]]); if (i === K - 1) o.push([A.booklet, Q, [0.62, 0.61, 0.58], 0.8, 0, 0, O]); } return o; }
 export function slipEnd(gl, base, u, P) { if (!cdCase(base)) return; const m = slipM(base), S = G.ident(); S[0] = S[5] = S[10] = CK; boxEnd(gl, base, u, G.chain(P, S), { ...base.jkBox, n: 100 }, { half: SX1 / CK, H: m.H / CK, z0: 0.0015 / CK, sl: '_bsetS' }); for (let i = 0; i < cdK(base); i++) cdCaseEnd(gl, base, u, slipP(P, i)); }
 /* 형 12/25 '모든 앨범은 왼쪽 면이 옆면 글자 들어가는 곳': CD 케이스·디지팩·종이 슬리브도 왼쪽 옆면에 제목 · 연주자 (케이스는 투명 벽 안쪽 종이 위) */
-export function cdSpine(gl, base, u, P, kind) { if (!base.jkBox) return; const n = cdN(base), S = G.ident(); S[0] = S[5] = S[10] = CK; const d2 = n > 2, put = (Q, half, z0, z1) => boxEnd(gl, base, u, G.chain(Q, S), { ...base.jkBox, n: 100 + (kind ? kind.length : 0) + (d2 ? 50 : 0) }, { half: half / CK, H: z1 / CK + 0.001, z0: z0 / CK, sl: '_bsetC', blk: 1 });
+export function cdSpine(gl, base, u, P, kind) { if (!base.jkBox) return; const n = cdN(base), S = G.ident(); S[0] = S[5] = S[10] = CK; const d2 = n > 1, put = (Q, half, z0, z1) => boxEnd(gl, base, u, G.chain(Q, S), { ...base.jkBox, n: 100 + (kind ? kind.length : 0) + (d2 ? 50 : 0) }, { half: half / CK, H: z1 / CK + 0.001, z0: z0 / CK, sl: '_bsetC', blk: 1 });
   if (kind === 'digipak') return put(P, 0.0625, 0.0008, 0.003 * (d2 ? 3.6 : 2) - 0.0008); if (kind === 'sleeve') return put(P, 0.0710, 0.0008, 0.003 * (d2 ? 5.4 : 3.3) - 0.0008);
   if (d2) put(P, 0.0700, 0.0009, 0.0076); put(cdTop(P, n), 0.0700, 0.0009, 0.0076); }
+/* 상자 밑에 비닐에 든 LP 두 장 (형 12/25 'lp는 장수가 많으면 케이스 아래 비닐에 들어 있는 lp판 몇 장 깔아줄까'): 형 '두 장짜리도 한 장은 깔자, 세 장짜리 이상은 두 장으로 제한'. 왼쪽 앞으로 조금씩 어긋남. 끄기 window.__loose = 0 */
+const LZ = 0.0026, LSP = (ph) => window.__looseP || (ph ? [[-0.078, -0.030, 0.10], [-0.040, -0.040, -0.06]] : [[0.012, -0.094, 0.09], [-0.004, -0.046, -0.05]]);   /* 아이폰 가로·풍경방은 왼쪽, 데스크탑은 앞쪽 빈자리로 */
+export const looseH = (base) => { const b = on(base); return b && window.__loose !== 0 ? LZ * looseN(b) + 0.0002 : 0; }, looseN = (b) => (b.n === 2 ? 1 : 2);
+export function looseEnd(gl, base, u, P, disc, bag, back, edge) { if (!looseH(base)) return; LSP(base._lsN).slice(0, looseN(on(base))).forEach(([x, y, r], i) => { const Q = G.chain(P, G.T(x, y, LZ * i), G.Rz(r)); disc(G.chain(Q, G.T(0, 0, DZ0), G.Rz(i * 2.1 - 0.5))); back(); if (edge) { gl.uniformMatrix4fv(u.uM, false, G.chain(Q, G.T(0, 0, DZ0))); gl.uniform3fv(u.uCol, [0.015, 0.015, 0.016]); gl.uniform3fv(u.uEmis, O); gl.uniform1f(u.uRough, 0.4); gl.uniform1f(u.uMetal, 0); gl.uniform1i(u.uMode, 0); gl.uniform1f(u.uCoat, 0); gl.uniform1f(u.uAmb, 0); gl.bindVertexArray(edge.vao); gl.drawArrays(gl.TRIANGLES, 0, edge.count); } bag(gl, base, u, Q); }); }
+const DZ0 = 0.0019;

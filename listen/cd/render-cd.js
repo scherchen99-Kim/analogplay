@@ -6,7 +6,7 @@ import { cdMech, swapIn } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4';
 import * as G from '../vinyl/gl-util.js?v=wn7'; import { Acryl } from '../vinyl/acryl.js?v=ac2';
 import { INK_KEYS, drawInk } from './cd-ink.js?v=8'; import { drawWalk, drawPiano, drawHorse } from './walk.js?v=10';   /* CD 인쇄 6종 — 거울 위 색 잉크 (형 2026-12-07) */
-import { PRE, STD_VS } from '../vinyl/shaders.js?v=wn8'; import { PopRoom } from './poproom.js?v=57b'; import { spineTitle, trimEnd2 } from './title.js?v=1'; import { caseNew, cdCaseItems, cdCaseEnd, pic, CD_TITLE, CD2Z, cdTop } from './cases.js?v=4'; import { cdN, slipItems, slipEnd, cdSpine } from '../vinyl/boxset.js?v=11';
+import { PRE, STD_VS } from '../vinyl/shaders.js?v=wn8'; import { PopRoom } from './poproom.js?v=57b'; import { spineTitle, trimEnd2 } from './title.js?v=1'; import { caseNew, cdCaseItems, cdCaseEnd, pic, CD_TITLE, CD2Z, cdTop } from './cases.js?v=5'; import { cdN, slipItems, slipEnd, cdSpine } from '../vinyl/boxset.js?v=14';
 
 // 타입1 (형 2026-11-29): 위로 여는 넓적한 상자 · 윗면 둥근 구멍에 디스크와 묵직한 누름쇠(스태빌라이저) · 윗면 앞쪽 버튼 한 줄 · 앞면 화면과 손잡이
 /* 재생 기호를 글꼴 대신 도형으로 (형 2026-12-02: 아이폰 사파리에서 ◀▶❚ 글자가 뭉개져 구분 안 됨) */
@@ -37,14 +37,14 @@ const RX90 = (() => { const m = G.ident(); m[5] = 0; m[6] = 1; m[9] = -1; m[10] 
 const caseOn = (base, st) => st.jacket && base.jkOn && base.jacket;
 const SCm = (sx, sy, sz) => { const q = G.ident(); q[0] = sx; q[5] = sy; q[10] = sz; return q; };
 const caseP = (x, floorZ, ks = CD.R * CD.DS / 0.060) => G.chain(G.T(x.length ? x[0] : x, x.length ? x[1] : -0.03, floorZ + 0.0002), G.Rz(x.length > 2 ? x[2] : 0.30), SCm(ks, ks, ks));   /* ks: 판 크기에 맞춘 배율 — CD 1은 1.6배, CD 2는 실제 크기 (형 2026-12-07) */   /* 스케일 (형 2026-12-06): 3D 속 CD는 지름 19cm(실제 12cm의 1.6배) — 케이스도 같은 배율 */
-const sleeveM = (P, n) => G.chain(P, SCm(0.142 / 0.314, 0.125 / 0.314, n > 2 ? 5.4 : 3.3));   /* 쥬얼케이스 크기 종이 슬리브 (142×125mm, 두께 약 10mm) */
+const sleeveM = (P, n) => G.chain(P, SCm(0.142 / 0.314, 0.125 / 0.314, n > 1 ? 5.4 : 3.3));   /* 쥬얼케이스 크기 종이 슬리브 (142×125mm, 두께 약 10mm) */
 export function caseItems(base, cm, st, x, floorZ, ks) {
   if (!caseOn(base, st)) return [];
   const off = [0, 0, 0], dig = st.cdCase === 'digipak', obi = st.cdCase === 'obi', P = caseP(x, floorZ, ks), n = st.toon ? 1 : cdN(base);
   if (n > 4) return slipItems(base, P);   /* 5장부터 씌우는 하드케이스 (형 12/25) */
-  if (dig) { const k = 0.125 / 0.314; return [[base.jacket, G.chain(P, SCm(k, k, n > 2 ? 3.6 : 2.0)), [0.5, 0.5, 0.5], 0.5, 0, 9, off]]; }   /* 종이 디지팩 */
+  if (dig) { const k = 0.125 / 0.314; return [[base.jacket, G.chain(P, SCm(k, k, n > 1 ? 3.6 : 2.0)), [0.5, 0.5, 0.5], 0.5, 0, 9, off]]; }   /* 종이 디지팩 */
   if (st.cdCase === 'sleeve') return [[base.jacket, sleeveM(P, n), [0.5, 0.5, 0.5], 0.6, 0, 9, off]];   /* 종이 슬리브: 일단 표지로 그리고, caseClear에서 같은 자리에 슬리브 그림을 덧그림 */
-  if (caseNew(st)) { const out = cdCaseItems(base, P, n), OP = n > 2 ? G.chain(P, SCm(1, 1, 1 + CD2Z / 0.0104)) : P; if (obi) out.push([cm.obiW, OP, [0.82, 0.81, 0.78], 0.7, 0, 0, off], [cm.obiR, OP, [0.55, 0.03, 0.04], 0.6, 0, 0, off]); return out; }   /* 형 12/25 3D Builds 새 케이스 (cases.js) */
+  if (caseNew(st)) { const out = cdCaseItems(base, P, n), OP = n > 1 ? G.chain(P, SCm(1, 1, 1 + CD2Z / 0.0104)) : P; if (obi) out.push([cm.obiW, OP, [0.82, 0.81, 0.78], 0.7, 0, 0, off], [cm.obiR, OP, [0.55, 0.03, 0.04], 0.6, 0, 0, off]); return out; }   /* 형 12/25 3D Builds 새 케이스 (cases.js) */
   /* 형 12/19 '알려준 사이트 참조하라니까' (X 영상 7~11초): 통째로 투명한 케이스, 둥근 모서리, 하얗게 빛나는 모서리 선, 등에는 제목 종이, 속은 검은 받침 + 판 + 네 귀퉁이 고리 */
   const cover = st.cdIn !== 'disc' /* 형 12/19 'CD는 CDP 안에 들어가 있잖아': 케이스엔 표지 */, out = [[cm.jTray, P, [0.012, 0.012, 0.013], 0.40, 0, 0, off, [0.35, 0.4]], [cm.jDent, P, [0.012, 0.012, 0.013], 0.40, 0, 0, off, [0.35, 0.4]], [cm.jPaper, P, [0.50, 0.49, 0.46], 0.8, 0, 0, off]];
   if (cover) out.push([base.jacket, G.chain(P, G.T(0.0070, 0, 0.0079), SCm(0.1240 / 0.314, 0.1212 / 0.314, 0.36)), [0.5, 0.5, 0.5], 0.5, 0, 9, off]);

@@ -27,13 +27,13 @@ export const pic = (P, r, z) => G.chain(P, G.T((r[0] + r[2]) / 2000, (r[1] + r[3
 const CDN = ['base', 'booklet', 'inlay', 'lid', 'strip', 'tray'];
 export const cdCase = (base) => base._armN('case-cd.bin?v=1', CDN);
 export const CD_COVER = [-53.28, -60, 66.5, 60, 9.1], CD_TITLE = [-69.3, -58.75, -57.3, 58.75, 8.1];
-/* 3·4장 CD = 두 겹 케이스: 받침 두 개를 포개고 뚜껑은 위에 하나 (형 12/25) */
-export const CD2Z = 0.0098, cdTop = (P, n) => n > 2 ? G.chain(P, G.T(0, 0, CD2Z)) : P;
+/* 2~4장 CD = 두 겹 케이스 (형 12/25 '같은 음반인데 LP는 여러 장, CD는 한 장짜리' → 두 장도 두껍게): 받침 두 개를 포개고 뚜껑은 위에 하나 (형 12/25) */
+export const CD2Z = 0.0098, cdTop = (P, n) => n > 1 ? G.chain(P, G.T(0, 0, CD2Z)) : P;
 export function cdCaseItems(base, P0, n = 1) { const A = cdCase(base); if (!A) return []; const P = cdTop(P0, n);
   const T = window.__caseT || [0.012, 0.012, 0.013];
-  return [...(n > 2 ? [[A.inlay, P0, [0.50, 0.49, 0.46], 0.8, 0, 0, O], [A.tray, P0, T, 0.40, 0, 0, O, [0.35, 0.4]]] : []), [A.inlay, P, [0.50, 0.49, 0.46], 0.8, 0, 0, O], [A.tray, P, T, 0.40, 0, 0, O, [0.35, 0.4]], [A.booklet, P, [0.62, 0.61, 0.58], 0.8, 0, 0, O], [base.jacket, pic(P, CD_COVER, CD_COVER[4]), [0.5, 0.5, 0.5], 0.5, 0, 9, O]]; }
+  return [...(n > 1 ? [[A.inlay, P0, [0.50, 0.49, 0.46], 0.8, 0, 0, O], [A.tray, P0, T, 0.40, 0, 0, O, [0.35, 0.4]]] : []), [A.inlay, P, [0.50, 0.49, 0.46], 0.8, 0, 0, O], [A.tray, P, T, 0.40, 0, 0, O, [0.35, 0.4]], [A.booklet, P, [0.62, 0.61, 0.58], 0.8, 0, 0, O], [base.jacket, pic(P, CD_COVER, CD_COVER[4]), [0.5, 0.5, 0.5], 0.5, 0, 9, O]]; }
 export function cdCaseEnd(gl, base, u, P0, n = 1) { const A = cdCase(base); if (!A) return; const P = cdTop(P0, n); const K = window.__caseK || { b: [0.05, 0.30, 0.62], s: [0, 0.02, 0.045], l: [0, 0.26, 0.80] };
-  if (n > 2) drawClear(gl, u, P0, [[A.base, ...K.b, 0.00028, 0.4]]); drawClear(gl, u, P, [[A.base, ...K.b, 0.00028, 0.4], [A.strip, ...K.s, 0.00012, 0.25], [A.lid, ...K.l, 0.00030, 0.55]]); }
+  if (n > 1) drawClear(gl, u, P0, [[A.base, ...K.b, 0.00028, 0.4]]); drawClear(gl, u, P, [[A.base, ...K.b, 0.00028, 0.4], [A.strip, ...K.s, 0.00012, 0.25], [A.lid, ...K.l, 0.00030, 0.55]]); }
 /* ---- 카세트 케이스: 앞판(속지 주머니)·뒤판(기둥 둘)·접힌 속지·등 제목 + 새 카세트 모형 ---- */
 const TPN = ['back', 'card', 'front', 'spine'], CSN = ['hubL', 'hubR', 'label', 'labelB', 'liner', 'pad', 'pins', 'rollers', 'screws', 'shellB', 'shellF', 'spring', 'window'];
 const tpA = (base) => base._armN('case-tape.bin?v=1', TPN), csA = (base) => base._armN('cassette.bin?v=1', CSN), inC = (P) => G.chain(P, G.T(0, -0.0008, 0.0023));

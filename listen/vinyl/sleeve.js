@@ -1,6 +1,6 @@
 // 바닥 LP 재킷의 투명 겉비닐 (형 12/25 '싸구려 얇은 비닐은 번쩍임만 있어, 고급 두께 있는 비닐 씌우면 고급스럽거든'): 도톰한 비닐 두 장을 세 변에서 눌러 붙이고 오른쪽은 입구. 표지 위는 색을 안 바꾸고 옅은 반사만. 끄기 window.__slv = 0
 import * as G from './gl-util.js?v=wn7';
-import { drawClear } from '../cd/cases.js?v=4';
+import { drawClear } from '../cd/cases.js?v=5';
 const H = 0.157, N = 10;
 /* 단면: [재킷 가장자리에서 밖으로, 높이] — 붙인 변 / 입구 변 */
 const SEAL = [[-0.0010, 0.00345], [0.0006, 0.00330], [0.0011, 0.00270], [0.0026, 0.00100], [0.0030, 0.00085], [0.0080, 0.00085], [0.0083, 0.00060], [0.0083, 0.00005]];
@@ -41,3 +41,5 @@ function lampRefl(gl, base, common, m, P, items, dz) { const Lp = base._lampP, c
   const q = T.p.u; gl.useProgram(T.p.p); gl.uniformMatrix4fv(q.uVP, false, cam.vp); gl.uniformMatrix4fv(q.uM, false, P); gl.uniform3fv(q.uEye, cam.eye); gl.uniform2f(q.uRes, vp[2], vp[3]); gl.uniform1f(q.uK, window.__slvR == null ? 0.55 : window.__slvR); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.uniform1i(q.uT, 0);
   gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_COLOR, gl.ZERO, gl.ONE); gl.depthMask(false); gl.bindVertexArray(m._cp.flat.vao); gl.drawArrays(gl.TRIANGLES, 0, m._cp.flat.count); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindTexture(gl.TEXTURE_2D, null); gl.useProgram(base.std.p); }
 export function sleeve(gl, base, u, P, common, items, dz = 0) { const C = base._slvMs || (base._slvMs = {}), dk = dz.toFixed(4), m = C[dk] || (DZ = dz, C[dk] = build(gl)), K = window.__slv || (window.__lpDay || !base._lampP ? [0.03, 0.34, 1.0, 0.0004, 0.6] : [0.02, 0.10, 0.30, 0.0004, 0.6]) /* 밤엔 가장자리가 네온처럼 떠서 낮춤 */; drawClear(gl, u, P, [[m, ...K]]); if (common) lampRefl(gl, base, common, m, P, items, dz); }
+/* 상자 밑에 깐 LP의 속비닐: 같은 비닐 모형을 판 크기로 */
+export function polyBag(gl, base, u, P) { const C = base._slvMs || (base._slvMs = {}), k = (0).toFixed(4), m = C[k] || (DZ = 0, C[k] = build(gl)), K = window.__bagK || (window.__lpDay || !base._lampP ? [0.16, 0.5, 1.9, 0.0005, 0.9] : [0.04, 0.12, 0.38, 0.0004, 0.8]), S = G.ident(); S[0] = S[5] = 0.965; S[10] = 0.75; drawClear(gl, u, G.chain(P, S), [[m, ...K]]); }

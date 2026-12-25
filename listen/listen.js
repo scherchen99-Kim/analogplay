@@ -5,7 +5,7 @@ import './conn.js?v=4'; /* Analog Play Connect 찾기 (형 2026-12-05) */
 import { ViewClock } from './viewclock.js?v=8'; import { ViewRoom, KEYD } from './viewroom.js?v=v11'; import { Cup3D } from './cup3d.js?v=5';
 import './am-shim.js?v=np31'; /* Apple Music (형 2026-12-07): ?am=1 이면 MusicKit으로 재생 — 데모보다 먼저: 마지막이 Apple Music이면 주소를 그 앨범으로 바꿔 둠 */ import './demo-shim.js?v=og2'; import './myalbums.js?v=bm2'; /* 내 앨범 (형 2026-12-11) */ /* ?demo=1: 서버 없이 무료 음원으로 재생 (형 2026-11-29) — 다른 import보다 먼저 */
 const LDG = '<span class="ldg" role="status"><i></i>Loading</span>';   /* 불러오는 중 = 도는 아이콘 + 작은 영어 글자 (형 12/13 '로딩 아이콘이랑 로딩중 글자 적게 영어로') */
-import { Renderer, glOf, shOf, DJF, CPF, SLIM } from './vinyl/render.js?v=rb84'; import { slowGL, warm, need } from './vinyl/gl-util.js?v=wn7'; import { dispText } from './cd/dots.js?v=2';
+import { Renderer, glOf, shOf, DJF, CPF, SLIM } from './vinyl/render.js?v=rb85'; import { slowGL, warm, need } from './vinyl/gl-util.js?v=wn7'; import { dispText } from './cd/dots.js?v=2';
 import { setCover as setCover0, paperLP, paperKey, setVintage, setSquare, setLabelInfo, setSide, setNoSide, shortWork } from './vinyl/label.js?v=vl38' /* render.js와 같은 v 필수: 다르면 모듈이 둘로 갈려 라벨이 빔 */;
 import { TapeRenderer, TAPE, TAPE_FIN, TAPE_FS } from './cd/render-tape.js?v=cs3';
 import { Cd2Renderer, CD2 } from './cd/render-cd2.js?v=mc3';
@@ -2061,7 +2061,7 @@ canvas.addEventListener('dblclick', () => { if (!view) { if (deck !== 'tv') camT
 canvas.addEventListener('contextmenu', (e) => e.preventDefault()); if (PHONE) { let dtT = 0, dtX = 0, dtY = 0; canvas.addEventListener('touchstart', (e) => { if (e.touches.length === 1) { const t = e.touches[0], n = Date.now(); if (n - dtT < 300 && Math.hypot(t.clientX - dtX, t.clientY - dtY) < 30) { dtT = 0; const bk = document.getElementById('pp-back'); if (!view && deck !== 'tv' && bk && drag && /^(orbit|pan)$/.test(drag.type)) { drag = null; bk.click(); } }   /* 빈 곳 두 번 톡 = 처음 각도 (전: 크기만 튀었음). 단추·판은 빠르게 두 번 눌러도 그대로 */ else { dtT = n; dtX = t.clientX; dtY = t.clientY; } } e.preventDefault(); }, { passive: false }); }   /* 형 12/17 '확대 창이 가끔 보여(돋보기)': 꾸욱 누를 때 아이폰 글자 돋보기가 뜨던 것 → 캔버스 터치의 기본 동작을 막음(누르기·끌기는 pointer 로 그대로), 두 번 톡 = 원래대로는 직접 처리 */
  // 두 번 누르면 원래 크기·자리
 addEventListener('keydown', (e) => {
-  if (e.code === 'Space') { e.preventDefault(); return; } // 이 방은 바늘로만 제어 (형 2026-11-28)
+  if (e.code === 'Space') { const t = e.target; if (!(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '')))) e.preventDefault(); return; } /* 형 12/25 '띄어쓰기 안 돼서 곡 서치가 힘들어': 글자 치는 칸에선 안 막음 */ // 이 방은 바늘로만 제어 (형 2026-11-28)
   else if (e.key === 'Escape' && !document.documentElement.classList.contains('lbopen') /* 앨범 창이 열려 있으면 Esc 는 창만 닫음 (12/19) */) close();
 });
 // 이 방은 아날로그처럼 (형 2026-11-28): 닫으면 무조건 멈춤 · 다른 음반을 올리면 나오던 소리 멈추고 바늘은 거치대에서 대기

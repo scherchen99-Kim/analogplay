@@ -1,7 +1,7 @@
 // CD 케이스 · 카세트 케이스 (형 12/25 '우선 cd케이스랑 테이프케이스등 수정', 3D Builds): 뚜껑·바닥·경첩·속지·받침이 따로인 진짜 구조. 설계 design_versions/cd-case-1225 · tape-case-1225 · 옛 그림으로 보기 window.__cadCase = 0
 import * as G from '../vinyl/gl-util.js';
 const O = [0, 0, 0], SC = (x, y, z) => { const m = G.ident(); m[0] = x; m[5] = y; m[10] = z; return m; };
-export const caseNew = (st) => window.__cadCase === 1 && !st.toon;
+export const caseNew = (st) => window.__cadCase !== 0 && !st.toon;
 /* 모형의 점을 다시 읽어 와 (1) 윗·아랫면 / 옆면으로 나누고 (2) 실제로 꺾이는 모서리마다 양쪽 면을 따라 가는 띠를 냄 → 두꺼운 투명 플라스틱의 빛나는 모서리 */
 export function clearParts(gl, m, w) {
   if (m._cp) return m._cp; gl.bindVertexArray(m.vao); const b = gl.getVertexAttrib(0, gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING), D = new Float32Array(m.count * 6); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.getBufferSubData(gl.ARRAY_BUFFER, 0, D); gl.bindBuffer(gl.ARRAY_BUFFER, null);

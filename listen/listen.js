@@ -10,9 +10,9 @@ import { setCover as setCover0, paperLP, paperKey, setVintage, setSquare, setLab
 import { TapeRenderer, TAPE, TAPE_FIN, TAPE_FS } from './cd/render-tape.js?v=cs3';
 import { Cd2Renderer, CD2 } from './cd/render-cd2.js?v=mc3';
 import { Cd3Renderer, CD3 } from './cd/render-cd3.js?v=mc3';
-import { Cd4Renderer, CD4, facePt } from './cd/render-cd4.js?v=mc4'; import { Tape2Renderer, TAPE2 } from './cd/render-tape2.js?v=kc1';
+import { Cd4Renderer, CD4, facePt } from './cd/render-cd4.js?v=mc4'; import { Tape2Renderer, TAPE2 } from './cd/render-tape2.js?v=kc2';
 import { Tape3Renderer, TAPE3 } from './cd/render-tape3.js?v=cs3';
-import { CdRenderer, CD, CD_FS } from './cd/render-cd.js?v=kc1';
+import { CdRenderer, CD, CD_FS } from './cd/render-cd.js?v=kc2';
 import { POPS } from './cd/poproom.js?v=57';
 import { INK_KEYS, drawInk } from './cd/cd-ink.js?v=8';
 import { RadioRenderer, RADIO, radioFx, RADIO_FS } from './cd/render-radio.js?v=wn2s2c21dn';
@@ -4171,7 +4171,7 @@ window.__dbgTuner = () => tuner && ({ on: tuner.on, ac: tuner.ac && tuner.ac.sta
 const clrLd = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, clrSv = (k, v) => { try { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch (e) {} };
 let clrM = clrLd('apClrAll'), clrT = clrLd('apClrTape'); const rawVc = setLpVc, rawLb = setLpLabel, rawTl = setTpLabel;
 function clrSync(force) { if (MINI) return;
-  if (deck === 'lp') { const on = clearOf(model) && !MONOF(); if (on && (!clrM || force)) { if (!clrM) clrSv('apClrAll', clrM = { lb: lpLabel === 'clear' ? 'square' : lpLabel, vc: lpVc === 'clear' ? 'black' : lpVc }); setLpVc('black'); setLpLabel('clear'); }
+  if (deck === 'lp') { const on = clearOf(model) /* 형 12/25 '왔다갔다하다 보니 라벨이 붙은 채로 보이네': 바탕 색이 바뀌어도(앨범 색·흰색·그라데이션) 기기는 투명 그대로 그려지니 라벨·판도 그대로 투명 (전: && !MONOF()) */; if (on && (!clrM || force)) { if (!clrM) clrSv('apClrAll', clrM = { lb: lpLabel === 'clear' ? 'square' : lpLabel, vc: lpVc === 'clear' ? 'black' : lpVc }); setLpVc('black'); setLpLabel('clear'); }
     else if (!on && (clrM || lpLabel === 'clear' || lpVc === 'clear')) { const p = clrM || { lb: 'square', vc: 'black' }, lb0 = lpLabel; clrSv('apClrAll', clrM = null); if (lpVc === 'black' || lpVc === 'clear') rawVc(isPh(p.vc) && !PHU[p.vc] ? 'black' : p.vc); { const w = lb0 === 'clear' ? p.lb : lb0; if (lpLabel !== w) rawLb(w); } } }
   if (deck === 'tape') { const on = tpShell === 'clear'; if (on && (!clrT || force)) { if (!clrT) clrSv('apClrTape', clrT = { lb: tpLabel === 'clear' ? 'cover' : tpLabel }); setTpLabel('clear'); } else if (!on && (clrT || tpLabel === 'clear')) { const p = clrT || { lb: 'cover' }; clrSv('apClrTape', clrT = null); if (tpLabel === 'clear') rawTl(isTph(p.lb) && !PHT[p.lb] ? 'cover' : p.lb, 1); } } }
 $('skins').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && deck === 'lp' && (b.dataset.s === 'clear' || b.dataset.w === 'clear')) clrSync(1); });

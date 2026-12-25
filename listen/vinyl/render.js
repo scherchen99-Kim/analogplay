@@ -3,7 +3,7 @@
 import { softSlot } from '../cd/mono.js?v=6'; import { drawLed, touchIcons } from '../cd/dots.js?v=2';
 import * as G from './gl-util.js?v=wn7'; import { Acryl } from './acryl.js?v=ac2'; import { DustLid } from './dustlid.js?v=10'; import { sleeve, polyBag } from './sleeve.js?v=20'; import { boxItems, boxEnd, boxTop, isBox, slvOn, edgeCol, looseH, looseEnd } from './boxset.js?v=24'; import { DiscRefl } from './discrefl.js?v=dr9'; import { armKit } from '../armkit.js?v=ak10c'; /* LP 3 옛 톤암 (형 12/23) */ import { djKit } from '../djkit.js?v=dj3b'; /* LP 2 톤암 (형 12/23) */
 const LUX = new URLSearchParams(location.search).get('lux') !== '0';   /* 형 12/19 새 낮 방: 몬스테라 그림자 + 호두나무 책상 ('LP 낮방에서 돌은 없애고, 돌은 테이프 책상 전체로'). 옛 낮 방은 ?lux=0 */
-import { STD_VS, STD_FS, REC_VS, REC_FS, DEPTH_FS, KEY } from './shaders.js?v=tb20';
+import { STD_VS, STD_FS, REC_VS, REC_FS, DEPTH_FS, KEY } from './shaders.js?v=tb22';
 import { SolidAmp } from './amp-solid.js?v=7k'; import { ModernAmp } from './amp-modern.js?v=6';
 import { Lamps } from './lamps.js?v=57';
 import { TAU } from './dsp.js';
@@ -480,10 +480,10 @@ export class Renderer {
           for (let i = 0; i <= N2; i++) { const a = b0 - al + 2 * al * i / N2; C.push([Q.MX + r * Math.cos(a), Q.MY + r * Math.sin(a), Math.cos(a), Math.sin(a)]); }
           const v = [], za = Q.BZ - hw, zb = Q.BZ + hw, pt = (c, o, z, n) => v.push(c[0] + c[2] * o, c[1] + c[3] * o, z, ...n), qd = (a, b, oa, za_, ob, zb_, na, nb) => { pt(a, oa, za_, na); pt(b, oa, za_, nb); pt(b, ob, zb_, nb); pt(a, oa, za_, na); pt(b, ob, zb_, nb); pt(a, ob, zb_, na); };
           for (let i = 0; i < C.length; i++) { const a = C[i], b = C[(i + 1) % C.length], no = (c, s) => [c[2] * s, c[3] * s, 0]; qd(a, b, th, za, th, zb, no(a, 1), no(b, 1)); qd(b, a, 0, za, 0, zb, no(b, -1), no(a, -1)); qd(a, b, th, zb, 0, zb, [0, 0, 1], [0, 0, 1]); qd(b, a, th, za, 0, za, [0, 0, -1], [0, 0, -1]); }
-          this.m.sBelt = m(new Float32Array(v)); }
+          this._hzS = zb; this.m.sBelt = m(new Float32Array(v)); }
         { /* LP 1 윗판 모터 (형 12/23 'LP1 모터 상단으로 올리면? 공간 되나?' · '모양 디테일 위 사진 잘 참고해' · '넣어'): 윗판 왼쪽 뒤에 둥근 통 + 검정 풀리 + 판받침 둘레 벨트. 사진 = design_versions/lp1-motor-ref-1223.jpg */
           const P = [-0.1455, 0.1505] /* 형 12/23 '선이 안 보이는데 조금 띄울까? 거리도': 구석으로 — 플래터와 27mm (전 3mm) */, z0 = DECK_Z + MD, UP = 0.0040 /* 통·풀리·벨트를 같이 4mm 올림 */, zm = -0.0199 + UP, R = 0.1488 /* 플래터 홈 바닥 — 띠 바깥면이 테두리보다 1mm 안쪽 */, r = 0.0100, D = Math.hypot(P[0], P[1]), b0 = Math.atan2(P[1], P[0]), al = Math.acos((R - r) / D), C = [], th = 0.0007, hw = 0.0018 /* 납작한 띠 폭 3.6mm */, at3 = (d) => at2(d, P[0], P[1]);
-          this.lp1P = P; this.lp1K = R / r;
+          this.lp1P = P; this.lp1K = R / r; this._hz1 = zm + hw;
           { const h = z0 + 0.0060 + UP, f = 0.0011, rd = [0, 1, 2, 3, 4, 5, 6].map((k) => { const a = k / 6 * Math.PI / 2; return [0.0320 - f + f * Math.cos(a), h - f + f * Math.sin(a)]; }); this.m.tMot = m(at3(L([[0.0320, z0 - 0.0005], ...rd, [0, h]], 160))); this.m.tGap = m(at3(L([[0.0326, z0 - 0.0002], [0.0326, z0 + 0.0002], [0.0318, z0 + 0.0002]], 128))); }   /* 지름 6.4cm · 높이 1cm 둥근 통: 윗모서리 둥글게(빛 한 줄), 몸체와 만나는 가는 틈 */
           const E = (a, b, u, v2, c = 0.0004) => [[a, b], [u - c, b], [u, b + c], [u, v2 - c], [u - c, v2]];   /* 모서리를 0.4mm 깎은 단 */
           const d = -0.0020 + UP;   /* 형 12/23 '아래가 붕 뜬 느낌': 아랫판을 통 윗면에 거의 닿게 (틈 0.4mm, 속은 굵은 축으로 막음) */
@@ -1678,7 +1678,7 @@ void main() { ivec2 p = ivec2(gl_FragCoord.xy), sz = textureSize(uE, 0); if (tex
     const common = (u) => {
       if (u.uDark) gl.uniform1f(u.uDark, Math.max(0, Math.min(0.95, st.dark || 0)));   /* 무드: 방 불 끄기 */
       if (u.uJkB) { const J = !st.toon && this._jkB; gl.uniform4fv(u.uJkA, J ? J[0] : [0, 0, 1, 0]); gl.uniform4fv(u.uJkB, J ? J[1] : [0, 0, 0, 0]); }
-      if (u.uLift) gl.uniform1f(u.uLift, st.toon ? 0 : st.lift || 0); if (u.uHalo) gl.uniform1f(u.uHalo, st.toon ? 0 : st.halo || 0); if (u.uHaloC) gl.uniform3fv(u.uHaloC, st.haloC || [26, 13, 5.6]); if (u.uHaloW) gl.uniform1f(u.uHaloW, window.__hw != null ? window.__hw : st.model === 'slim' && st.slimFin === 'white' ? 0.06 : 9); /* 흰 LP 4는 빛이 하얗게 날아가 색이 안 보여 낮춤 */ if (u.uDayLP) gl.uniform1f(u.uDayLP, this._day ? (LUX ? 2 : 1) : 0); if (u.uDay) { if (this._day) { const W = window.__lpDayO || {}; gl.uniform4f(u.uDay, this._sd[0], this._sd[1], this._sd[2], 1); if (u.uSunC) gl.uniform3fv(u.uSunC, W.c || (LUX ? [4.5, 3.75, 2.75] : [3.4, 3.12, 2.6])); if (u.uGobo) gl.uniform4f(u.uGobo, (this._gob = W.g == null ? (window.__gob || 10) : W.g) /* 창문 햇살만 (형 12/20 '나뭇잎을 빼자' — 전: 몬스테라 9, 나뭇잎 3) */, W.w == null ? 0.4 : W.w, W.o == null ? 0.6 : W.o, window.__gT != null ? window.__gT : performance.now() / 1000); if (u.uDark) gl.uniform1f(u.uDark, W.dk == null ? 0 : W.dk); } else gl.uniform4f(u.uDay, 0, 0, 0, 0); }   /* 낮 시험: 해 · 창 그림자 · 방 불 조금 */
+      if (u.uLift) gl.uniform1f(u.uLift, st.toon ? 0 : st.lift || 0); if (u.uHalo) gl.uniform1f(u.uHalo, st.toon ? 0 : st.halo || 0); if (u.uHaloC) gl.uniform3fv(u.uHaloC, st.haloC || [26, 13, 5.6]); if (u.uHaloZ) gl.uniform1f(u.uHaloZ, st.model === 'slim' ? this._hzS || -1 : this._hz1 || -1); /* 형 12/25 '후광을 벨트 위로만? 2중으로 있으니 어지러워서': 플래터 옆면 빛은 벨트 윗선에서 끝, 벨트는 원래 검은 고무 */ if (u.uHaloW) gl.uniform1f(u.uHaloW, window.__hw != null ? window.__hw : st.model === 'slim' && st.slimFin === 'white' ? 0.06 : 9); /* 흰 LP 4는 빛이 하얗게 날아가 색이 안 보여 낮춤 */ if (u.uDayLP) gl.uniform1f(u.uDayLP, this._day ? (LUX ? 2 : 1) : 0); if (u.uDay) { if (this._day) { const W = window.__lpDayO || {}; gl.uniform4f(u.uDay, this._sd[0], this._sd[1], this._sd[2], 1); if (u.uSunC) gl.uniform3fv(u.uSunC, W.c || (LUX ? [4.5, 3.75, 2.75] : [3.4, 3.12, 2.6])); if (u.uGobo) gl.uniform4f(u.uGobo, (this._gob = W.g == null ? (window.__gob || 10) : W.g) /* 창문 햇살만 (형 12/20 '나뭇잎을 빼자' — 전: 몬스테라 9, 나뭇잎 3) */, W.w == null ? 0.4 : W.w, W.o == null ? 0.6 : W.o, window.__gT != null ? window.__gT : performance.now() / 1000); if (u.uDark) gl.uniform1f(u.uDark, W.dk == null ? 0 : W.dk); } else gl.uniform4f(u.uDay, 0, 0, 0, 0); }   /* 낮 시험: 해 · 창 그림자 · 방 불 조금 */
       if (u.uAmpO && this._ampO) { gl.uniform3fv(u.uAmpO, this._ampO); gl.uniform3f(u.uDeckB0, this._deckB[0], this._deckB[1], this._deckB[2]); gl.uniform3f(u.uDeckB1, this._deckB[3], this._deckB[4], this._deckB[5]); }
       if (u.uLedL) { const L = this._ledL; gl.uniform4f(u.uLedL, L ? L[0] : 0, L ? L[1] : 0, L ? L[2] : 0, L ? L[3] * 0.0004 : 0); }
       if (u.uSpk0) { const S = this._spkL || [0, 0, -9, 0, 0, -9]; gl.uniform3f(u.uSpk0, S[0], S[1], S[2]); gl.uniform3f(u.uSpk1, S[3], S[4], S[5]); } if (u.uSpkR0) { const S = (this._occ && this._occ[1]) || [0, 0, -9, 0, 0, -9]; gl.uniform3f(u.uSpkR0, S[0], S[1], S[2]); gl.uniform3f(u.uSpkR1, S[3], S[4], S[5]); } if (u.uSpkRad) gl.uniform1f(u.uSpkRad, this._occ ? this._spkRad || 0 : 0);   /* 형 12/12 '스피커 앞 바닥에 뒤 진공관 불빛': 오른쪽 스피커도 관 불빛을 가림 */
@@ -1718,18 +1718,14 @@ void main() { ivec2 p = ivec2(gl_FragCoord.xy), sz = textureSize(uE, 0); if (tex
     const DIM = (q, c, md) => (md !== 7 && ARM.has(q) && Math.max(c[0], c[1], c[2]) < 0.06 ? [AK[0], AK[1]] : ARM1.has(q) ? [AK[2], AK[3]] : [0, 0]);
     gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, this.tex.jk); gl.uniform1i(u.uJk, 7); gl.activeTexture(gl.TEXTURE0);
     for (const [mesh, M, col, rough, metal, mode, emis, ex] of st.bare || window.__shotBare ? items.slice(1) : items) {      // bare: no table under the deck
-      if ((mesh === m.tBelt || mesh === m.sBelt) && st.halo > 0 && !st.toon) continue;   /* 후광을 켜면 아래에서 투명 벨트로 */
       gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3fv(u.uCol, col); gl.uniform3fv(u.uEmis, emis);
       gl.uniform1f(u.uRough, rough); gl.uniform1f(u.uMetal, metal); gl.uniform1i(u.uMode, mode);
       gl.uniform1f(u.uCoat, ex ? ex[0] : 0); gl.uniform1f(u.uAmb, ex ? ex[1] : 0); gl.uniform1f(u.uChrome, ex && ex[2] ? 1 : 0);
       if (u.uDim) { const d = DIM(mesh, col, mode); gl.uniform2f(u.uDim, d[0], d[1]); }
-      gl.bindVertexArray(mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+      const blt = u.uHalo && st.halo > 0 && (mesh === m.tBelt || mesh === m.sBelt); if (blt) gl.uniform1f(u.uHalo, 0);   /* 벨트는 검은 고무 그대로 (후광을 받으면 밝은 막대로 보임) */
+      gl.bindVertexArray(mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, mesh.count); if (blt) gl.uniform1f(u.uHalo, st.toon ? 0 : st.halo);
     }
     gl.uniform1f(u.uChrome, 0); if (u.uDim) gl.uniform2f(u.uDim, 0, 0);
-    const hBelt = lp1 ? m.tBelt : st.model === 'slim' ? m.sBelt : null; if (hBelt && st.halo > 0 && !st.toon && !st.bare) {   /* 형 12/25 '후광 때문에 검은색 벨트는 투명으로 해야 말이 될 듯': 후광이 켜지는 만큼 검은 고무 → 투명 벨트 (빛이 끊기지 않고 지나감) */
-      const h = Math.min(1, st.halo); gl.uniformMatrix4fv(u.uM, false, I); gl.uniform3fv(u.uEmis, [0, 0, 0]); gl.uniform1f(u.uMetal, 0); gl.uniform1i(u.uMode, 0); gl.enable(gl.BLEND); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); gl.depthMask(false); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.bindVertexArray(hBelt.vao);
-      for (const [c, rg, ct, a] of [[0.030, 0.38, 0.35, 1 - h], [0.42, 0.10, 0.9, (window.__beltA || 0.30) * h]]) { if (a < 0.01) continue; gl.uniform3fv(u.uCol, [c, c, c * 1.03]); gl.uniform1f(u.uRough, rg); gl.uniform1f(u.uCoat, ct); gl.uniform1f(u.uAmb, 1); gl.blendColor(0, 0, 0, a); gl.drawArrays(gl.TRIANGLES, 0, hBelt.count); }
-      gl.uniform1f(u.uCoat, 0); gl.uniform1f(u.uAmb, 0); gl.disable(gl.CULL_FACE); gl.depthMask(true); gl.disable(gl.BLEND); }
     if (this._jkM && !st.toon && !this._mir) { if (this._lsM && info) { looseEnd(gl, this, u, this._lsM, drawDisc, polyBag, () => { gl.useProgram(this.std.p); common(u); }, clrDisc ? null : m.edge); } boxEnd(gl, this, u, this._jkM); if (window.__slv !== 0 && slvOn(this)) sleeve(gl, this, u, this._jkM, common, items, boxTop(this) - 0.003); }   /* 재킷 겉비닐 (형 12/25) */
     if (st.model === 'vintage') { // 상판 인쇄 글자 (해머톤 판 위 검정)
       const tu = this.txt.u; gl.useProgram(this.txt.p); gl.uniform1f(tu.uLine, st.toon === 2 ? 1 : 0); gl.uniformMatrix4fv(tu.uVP, false, cam.vp); gl.uniformMatrix4fv(tu.uM, false, G.T(0, VR, 0));

@@ -383,7 +383,7 @@ void main() {
   if (uClip.x > 1.5 ? vP.y > uClip.y : uClip.x > 0.5 && vP.z < uClip.y) discard;   /* 2 = 세로 거울(트랜스 덮개 앞면) 뒤쪽은 안 그림 */
   if (uFlat.a > 0.0) { o = uFlat; return; }
   if (uMode == 15) { vec3 e = transpose(mat3(uM)) * vN / dot(uM[0].xyz, uM[0].xyz); float f = 1.0 - e.x * e.x; f = max(f, 0.0); o = vec4(vec3(e.y * uEmis.x * f * f * cordFade() + (hash(gl_FragCoord.xy) - 0.5) / 255.0), 1.0); return; }   /* 형 12/12 선 그림자: 법선 자리에 (가로 위치 -1~1, 진하기)를 담아 가장자리가 저절로 흐려짐. tone()을 거치지 않아 적은 값 = 화면에 보이는 진하기 */
-  gSN = normalize(vN); float gE = 1.0; vec3 N = gSN, alb = uCol; float rough = uRough, metal = uMetal, ao = 1.0; gCoat = uCoat; gAmb = uAmb;
+  gSN = normalize(vN); float gE = 1.0; vec3 N = gSN, alb = uMode == 5 && uCol.g < 0.0 ? abs(uCol) : uCol; float rough = uRough, metal = uMetal, ao = 1.0; gCoat = uCoat; gAmb = uAmb;
   if (uMode == 41) {   /* 투명 플라스틱 (형 12/18 CD 케이스 구조 다시): 속은 비치고, 비스듬히 볼수록 빛을 되비침. uMetal = 잘린 두꺼운 단면이 모으는 빛, uAmb = 두께만큼 흐려지는 정도. 미리 곱한 알파 (ONE, ONE_MINUS_SRC_ALPHA) */
     vec3 V = normalize(uEye - vP), n = dot(N, V) < 0.0 ? -N : N; float nv = max(dot(n, V), 0.0), F = (0.04 + 0.96 * pow(1.0 - nv, 5.0)) * uRough /* 이 모드에선 반사 세기 */, sh = 0.45 + 0.55 * shadow(vP, n);
     vec3 R = reflect(-V, n), T2 = refract(-V, n, 0.67) * vec3(1.0, 1.0, -1.0); float a = uAmb * (0.75 + 0.25 * sh);   /* 세기는 화면 밝기에서 섞음 (선형에서 더하면 4% 반사도 뿌옇게 뜸) */
@@ -622,6 +622,7 @@ void main() {
   float und = 1.0; if (uDark > 0.01 && uEye.z < uDeckB0.z - 0.004) {   /* 바닥 반사를 그릴 때만 (눈이 바닥 아래로 뒤집힘). 형 12/12 'LP 4 아래 빨간 후광이?': 몸통에 바닥판이 없어 속의 윗판 안쪽이 비쳤음 → 뒤에서 본 면은 검게, 바닥에 붙은 밑면도 빛이 안 닿게 */
     und = smoothstep(-0.02, 0.02, dot(normalize(vN), normalize(uEye - vP))) * mix(1.0, 0.03, smoothstep(0.5, 0.9, -normalize(vN).z) * (1.0 - smoothstep(0.022, 0.050, vP.z - uDeckB0.z))); }
   if (uMode == 49) { o = vec4(pow(min(tpBody(vP, px), vec3(1.0)), vec3(1.0 / 2.2)) + (hash(gl_FragCoord.xy) - 0.5) / 200.0, 1.0); return; }
+  if (uMode == 5 && uCol.g < 0.0) und *= smoothstep(-0.10, 0.30, vP.y);   /* 형 12/26: 바늘 가까이 방바닥 — 기기 앞쪽은 완전 검정, 뒤쪽 스탠드 빛은 그대로 */
   o = vec4(tone(shade(vP, N, alb, clamp(rough, 0.06, 1.0), metal, ao) * und * (uTpA.w > 0.5 && uTpU.w > 0.5 ? vec3(0.44, 0.465, 0.50) : vec3(1.0)) + uEmis * gE * (uToon > 1.5 ? 0.0 : 1.0)), 1.0); /* 선만: 불빛 끔 */
   if (uMode == 5 && uReflP.z > 0.0) { vec3 t = texture(uRefl, gl_FragCoord.xy / uReflP.xy).rgb, r = pow(t, vec3(2.8)); const vec3 W = vec3(0.3, 0.6, 0.1); r *= min(dot(pow(t, vec3(2.2)), W) / max(dot(r, W), 1e-5), 4.0);   /* 색은 진하게(2.8), 밝기는 제대로(2.2): 스탠드 받침처럼 어두운 것도 비침 */ float c = max(normalize(uEye - vP).z, 0.0), F = mix(1.0, 0.26, c);   /* 낮게 볼수록 더 비침 */
     o.rgb = pow(pow(o.rgb, vec3(2.2)) + r * F * uReflP.z * (1.0 - 0.75 * min(gPool, 1.0)), vec3(1.0 / 2.2)) + (hash(gl_FragCoord.xy) - 0.5) / 255.0; }
@@ -697,7 +698,7 @@ void main() {
     float sharp = clamp((uW - dist) / max(px, 1e-7) + 0.5, 0.0, 1.0);
     float cover = inside * mix(sharp, min(1.0, 2.0 * uW / pitch), smoothstep(0.25, 0.9, px / pitch));
     float vis = texture(uVis, vec2(fract(ph), (n + floor(ph) + 0.5) / uRows)).r;   // modulation of this revolution
-    if (uLow > 0.5) {   /* 한 화소 안에 든 홈 다섯 군데를 재서 평균 — 줄이 점선으로 끊기지 않음 */
+    if (uLow > 0.5 || (uLow > 0.2 && pw > 1.4e-4)) {   /* 바늘 가까이: 낮은 각도에서 홈이 점선으로 끊기던 것 (형 12/26 판 흐림을 빼고 드러남) */   /* 한 화소 안에 든 홈 다섯 군데를 재서 평균 — 줄이 점선으로 끊기지 않음 */
       float sv = 0.0, sc = 0.0, si = 0.0;
       for (int k = 0; k < 5; k++) { float rk = r + (float(k) - 2.0) * 0.32 * pw, Rk = lut(rk), pk = 2e-4 / max(1e-5, abs(lut(rk - 1e-4) - lut(rk + 1e-4))), gk = Rk - ph, nk = floor(gk + 0.5), ik = step(0.01, Rk) * step(Rk, uRevEnd - 0.01) * step(rk, 0.1492), wk = 1.0 - 0.22 * abs(float(k) - 2.0);
         float dk = abs(fract(gk + 0.5) - 0.5) * pk, hk = clamp((uW - dk) / max(px, 1e-7) + 0.5, 0.0, 1.0);
@@ -725,7 +726,7 @@ void main() {
       vec4 s = uScr[i];
       if (r > s.x && r < s.y) {
         float d = abs(mod(phi - mix(s.z, s.w, (r - s.x) / (s.y - s.x)) + 3.14159265, 6.28318531) - 3.14159265) * r;
-        c += 0.03 * (0.3 + key) * (1.0 - 0.5 * uLow) * (1.0 - smoothstep(0.0, 40e-6 + px, d));
+        c += 0.03 * (0.3 + key) * (1.0 - 0.5 * step(0.5, uLow)) * (1.0 - smoothstep(0.0, 40e-6 + px, d));
       }
     }
     if (uVc.a > 0.5 && !bh) {   /* 컬러 바이닐: 색 몸통 위에 홈 반짝임만 얹음 */
@@ -793,7 +794,7 @@ void main() {
       c = auTone(w, uVc.rgb) * (0.62 + 0.38 * sh) + c * 0.10;
     }
     vec2 cell = floor(vQ / 4e-4);                              // dust specks
-    if (hash(cell) < uDust * 0.0016) c += 0.05 * (0.3 + key) * (1.0 - 0.7 * uLow) * (1.0 - smoothstep(0.0, 6e-5 + px, length(vQ / 4e-4 - cell - 0.5) * 4e-4));
+    if (hash(cell) < uDust * 0.0016) c += 0.05 * (0.3 + key) * (uLow > 0.2 ? 0.3 : 1.0) * (1.0 - smoothstep(0.0, 6e-5 + px, length(vQ / 4e-4 - cell - 0.5) * 4e-4));
     if (uToon > 1.5) { float w = px * 1.2; c = vec3(0.03); if (inside > 0.5 && vis < 0.025) c = vec3(0.35); /* 곡 사이 홈만 (처음 들어가는 홈·끝나고 도는 홈은 빼고) */ if (abs(r - 0.0505) < w || abs(r - 0.1492) < w) c = vec3(3.0); if (vQ.x > 0.0 && r < 0.1492 && abs(vQ.y) < fwidth(vQ.y) * 1.1) c = vec3(3.0); /* 라벨 끝 → 바늘 시작점 한 줄: 판이 도는 게 보이게 (형 2026-12-04) */ } /* 선만: 라벨 경계·판 끝(바늘 놓는 끝선)은 흰 원, 곡 사이 빈 홈은 옅은 원 — 어디에 바늘을 놓을지 보이게 (형 2026-12-01) */
   }
   if (uToon > 0.5 && uToon < 1.5) c = toonShade(vP, N, uVc.a > 0.5 && !bh ? va : vec3(0.012), 1.0); /* 일러스트: 판은 홈 반짝임 없이 고른 면. 그림·무늬 판은 그 그림 그대로 (형 12/12 '이미지 추가한 건 안 먹네') */

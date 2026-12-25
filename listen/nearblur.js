@@ -6,7 +6,7 @@ const HD = `#version 300 es
 precision highp float; in vec2 v; out vec4 o; uniform sampler2D uC;
 `;
 const CO = HD + `uniform highp sampler2D uD; uniform mat4 uIV; uniform vec3 uE, uF; uniform vec4 uK; /* 초점 거리 · 뒤 시작 · 뒤 끝 · 세기 */ uniform float uH;
-void main(){ float d = textureLod(uD, v, 0.0).r, a = 1.0; if (d < 0.99999) { vec4 p = uIV * vec4(vec3(v, d) * 2.0 - 1.0, 1); vec3 q = p.xyz / p.w; float z = dot(q - uE, uF) - uK.x - max(0.0, q.z) * uH; /* 위로 솟은 것은 그만큼 앞에 있는 셈: 더 또렷 */ a = smoothstep(uK.y, uK.z, z); } o = vec4(textureLod(uC, v, 0.0).rgb, a * uK.w); }`;
+void main(){ float d = textureLod(uD, v, 0.0).r, a = 1.0; if (d < 0.99999) { vec4 p = uIV * vec4(vec3(v, d) * 2.0 - 1.0, 1); vec3 q = p.xyz / p.w; float z = dot(q - uE, uF) - uK.x - max(0.0, q.z) * uH; /* 위로 솟은 것은 그만큼 앞에 있는 셈: 더 또렷 */ a = smoothstep(uK.y, uK.z, z); if (q.z > -0.03 && q.z < 0.03) a *= smoothstep(0.166, 0.172, length(q.xy)); /* 형 12/26 '블러를 LP에는 주지 말아야': 판과 플래터는 늘 또렷 */ } o = vec4(textureLod(uC, v, 0.0).rgb, a * uK.w); }`;
 /* 또렷한 물체의 색은 흐린 배경으로 번지지 않게 빼고 섞음 */
 const DN = HD + `uniform vec2 uP; void main(){ vec4 s = vec4(0); for (int y = 0; y < 2; y++) for (int x = 0; x < 2; x++) { vec4 c = textureLod(uC, v + (vec2(x, y) - 0.5) * uP * 2.0, 0.0); float w = 0.03 + 0.97 * c.a; s += vec4(c.rgb * w, w); } o = s * 0.25; }`;
 const BL = HD + `uniform vec2 uP; void main(){ vec4 c = textureLod(uC, v, 0.0) * 0.1964; c += (textureLod(uC, v + uP * 1.4117, 0.0) + textureLod(uC, v - uP * 1.4117, 0.0)) * 0.2969; c += (textureLod(uC, v + uP * 3.2941, 0.0) + textureLod(uC, v - uP * 3.2941, 0.0)) * 0.0945; c += (textureLod(uC, v + uP * 5.1765, 0.0) + textureLod(uC, v - uP * 5.1765, 0.0)) * 0.0104; o = c; }`;

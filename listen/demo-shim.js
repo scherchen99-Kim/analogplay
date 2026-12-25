@@ -108,6 +108,9 @@ const Q = new URLSearchParams(location.search);
   /* 앨범이 끝나면 다음 데모 앨범 (형 2026-12-08 '앨범 끝나면 이어서') — 설정 '앨범이 끝나면: 멈춤'이면 예전처럼 멈춤 */
   const nextAlbum = () => { PICK = ALBUMS[(ALBUMS.indexOf(PICK) + 1) % ALBUMS.length]; try { localStorage.setItem('apDemoAlbum', PICK.id); } catch (e) {} window.__demoCur = PICK.id; window.__demoArtist = PICK.artist; hdr();
     A = { id: 'demo', title: PICK.title, artist: PICK.artist, year: PICK.year || '', format: PICK.file ? PICK.fmt : 'MP3 · ' + PICK.lic, tracks: PICK.tracks.map((t) => ({ ...t, cover: t.cover || PICK.cover })) }; A.cover = A.tracks[0].cover; shown = A.cover; load(0); play(); };
+  /* 형 12/25 '앨범 부분만': 화면을 새로 열지 않고 다른 데모 앨범으로 (소리는 바늘·버튼을 누를 때). 내 파일 앨범·Connect로 트는 중엔 예전처럼 새로 엶 */
+  window.apDemoPut = (id) => { const P = ALBUMS.find((x) => x.id === id); if (!P || P.file || PICK.file || ext) return false; want = false; pending = false; showTip(false); au.pause(); stopped = true; PICK = P; window.__demoCur = P.id; window.__demoArtist = P.artist; hdr();
+    A = { id: 'demo', title: P.title, artist: P.artist, year: P.year || '', format: 'MP3 · ' + P.lic, tracks: P.tracks.map((t) => ({ ...t, cover: t.cover || P.cover })) }; A.cover = A.tracks[0].cover; shown = A.cover; load(0); return true; };
   const state = () => (stopped ? 'stopped' : au.paused ? 'paused' : 'playing');
   const SR = {}; /* 곡 표본율 → 포맷 표시 '16/44.1 MP3' (형 2026-12-06: 비트/해상도 형식) — 파일 앞부분만 읽어 MP3 머리에서 꺼냄 */
   const kz = (hz) => String(+(hz / 1000).toFixed(1));

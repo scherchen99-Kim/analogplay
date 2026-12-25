@@ -162,10 +162,10 @@ if (Q.get('am') === '1') {
   const PK = 'apAmPos', posGet = () => { try { const p = JSON.parse(localStorage.getItem(PK) || 'null'), pk = +sessionStorage.getItem('apPick') || 0; return p && p.id === AID && Date.now() - p.at < 432e5 && Date.now() - pk > 20000 && (p.i > 0 || p.t > 3) ? p : null; } catch (e) { return null; } };
   const posPut = () => { try { if (!mk || !mk.__native || cont || stOn || !queued || !mk.nowPlayingItem || mk.nowPlayingItemIndex < 0) return; localStorage.setItem(PK, JSON.stringify({ id: AID, i: mk.nowPlayingItemIndex, t: Math.round((mk.currentPlaybackTime || 0) * 10) / 10, at: Date.now() })); } catch (e) {} };
   setInterval(() => { if (mk && mk.isPlaying) posPut(); }, 5000); document.addEventListener('visibilitychange', () => { if (document.hidden) posPut(); }); addEventListener('pagehide', posPut);
-  const prep = () => { if (qP) return qP; const n0 = pSeq; return (qP = albumP.then(() => loadMK()).then((m) => { watchEnd(m); return chain(() => { if (n0 !== pSeq) throw new Error('replaced'); /* 그 사이 방송을 틀었으면 앨범 줄로 덮지 않음 */ stOn = '';
+  const prep = () => { if (qP) return qP; const n0 = pSeq, id0 = AID; return (qP = albumP.then(() => loadMK()).then((m) => { watchEnd(m); return chain(() => { if (n0 !== pSeq) throw new Error('replaced'); /* 그 사이 방송을 틀었으면 앨범 줄로 덮지 않음 */ stOn = '';
     /* 형 12/23 'B면 3번쯤 듣다가 다른 앱 쓰고 들어오니 멈추고 처음으로': 아이폰이 뒤에서 화면만 껐다 다시 띄우면, 앨범을 새로 넣으면서 나오던 음악을 끊었음 → 같은 앨범이 이미 걸려 있으면 그대로 이어받고, 앱이 통째로 꺼졌던 거면 듣던 곡·시간 자리에 세워 둠 */
     if (!m.__native || !m.__adopt) return m.setQueue(qOf(0));
-    return m.__adopt(AID).catch(() => false).then((ok) => { if (ok) { if (m.isPlaying) want = true; return; } const p = posGet(); if (!p) return m.setQueue(qOf(0)); return Promise.resolve(m.setQueue(qOf(p.i))).then(() => (p.t > 3 ? m.seekToTime(p.t) : 0)).catch(() => m.setQueue(qOf(0))); }); }); }).then(() => { queued = true; }).catch(() => { qP = null; })); };
+    return m.__adopt(AID).catch(() => false).then((ok) => { if (ok) { if (m.isPlaying) want = true; return; } const p = posGet(); if (!p) return m.setQueue(qOf(0)); return Promise.resolve(m.setQueue(qOf(p.i))).then(() => (p.t > 3 ? m.seekToTime(p.t) : 0)).catch(() => m.setQueue(qOf(0))); }); }); }).then(() => { if (AID === id0) queued = true; }).catch(() => { if (AID === id0) qP = null; })); };
   /* 곡이 끝나면 다음 곡 (형 2026-12-07 '다음 트랙 안 넘어감'): MusicKit이 곡 끝에서 '정지'로 서 버림 → 틀던 중(want)이면 직접 다음 곡.
      사용자가 멈춘 건 want=false라 그대로 둠. 마지막 곡이면 멈춤.
      아이폰 화면 꺼짐 (형 '화면 다시 켜면 재생'): 소리가 멈추면 아이폰이 페이지를 재움 → 소리 나는 동안(끝 1초 전) 미리 넘김.
@@ -185,12 +185,12 @@ if (Q.get('am') === '1') {
     try { localStorage.setItem('apContSeen', JSON.stringify([pick.id].concat(cur ? [cur] : [], seen).slice(0, 30))); } catch (e) {}
     return pick.id; };
   const goCont = (m, it0) => { const it = it0 || m.nowPlayingItem, pp = (it && it.attributes && it.attributes.playParams) || {}, sid = pp.catalogId || (it && /^\d+$/.test(String(it.id)) ? it.id : ''); if (!sid || !m.isAuthorized) { want = false; return; }
-    stOn = ''; nextAlbum(m, sid).then((rid) => { if (!rid) throw new Error('none'); AID = rid; albumP = getA(rid); albumP.then((a) => kpPut(rid, a)).catch(() => {}); return albumP.then(() => m.setQueue({ album: rid, startWith: 0 })); })
+    stOn = ''; const id0 = AID; nextAlbum(m, sid).then((rid) => { if (!rid) throw new Error('none'); if (AID !== id0) throw new Error('picked'); AID = rid; albumP = getA(rid); albumP.then((a) => kpPut(rid, a)).catch(() => {}); return albumP.then(() => m.setQueue({ album: rid, startWith: 0 })); })
       .then(() => { queued = true; qP = Promise.resolve(); try { localStorage.setItem('apAmAlbum', AID); const u = new URL(location.href); u.searchParams.set('id', 'am-' + AID); history.replaceState(history.state, '', u); } catch (e) {} return m.play(); })
-      .catch(() => { want = false; }); };
+      .catch((e) => { if (!/picked/.test(String((e && e.message) || ''))) want = false; }); };
   let endWatch = false;
   const watchEnd = (m) => { if (endWatch) return; endWatch = true; const P = (window.MusicKit && window.MusicKit.PlaybackStates) || {};
-    const done = new Set(); let busyTill = 0, lastT = 0, lastD = 0, lastId = null;
+    const done = new Set(); watchEnd.clr = () => done.clear(); let busyTill = 0, lastT = 0, lastD = 0, lastId = null;
     const curId = () => { const it = m.nowPlayingItem; return it ? String(it.id || '') + '#' + m.nowPlayingItemIndex : null; };
     const adv = (i, id) => { const n = (m.queue && m.queue.length) || 0; if (Date.now() < busyTill || done.has(id)) return; done.add(id);
       if (cont) { busyTill = Date.now() + 5000; Promise.resolve(m.skipToNextItem()).then(() => { if (!m.isPlaying && want) return m.play(); }).catch(() => {}); return; } /* 이어 듣기 중: 방송 다음 곡 */
@@ -227,6 +227,12 @@ if (Q.get('am') === '1') {
       if (stTry === 2 && dt > 15000) { stTry = 3; Promise.resolve(m.changeToMediaAtIndex(m.nowPlayingItemIndex)).then(() => m.seekToTime(t)).then(() => m.play()).catch(() => {}); return; }
       if (stTry === 3 && dt > 24000) { stTry = 4; if (d && d - t < 30) adv(m.nowPlayingItemIndex, curId()); } }, 1000); };   /* 그래도 안 되고 곡 끝 무렵이면 다음 곡 */
   prep();
+  /* 형 12/25 '앨범 부분만': 화면을 새로 열지 않고 다른 앨범으로 (listen.js swapAlbum). 앱 전용 재생기·방송 중엔 예전처럼 새로 엶 */
+  let fresh = false; /* 새 앨범을 건 뒤 첫 재생은 곡을 콕 집어서 — 앞 앨범의 곡이 이어지지 않게 */
+  if (window.apAM) window.apAM.put = (id) => { id = String(id || ''); if (!id || (mk && mk.__native) || stOn || qGone) return false;
+    want = false; pending = null; cont = false; window.__amStuck = false; seekF.n = (seekF.n || 0) + 1; ++pSeq; try { if (mk && mk.nowPlayingItem) mk.stop(); } catch (e) {}
+    AID = id; A = null; queued = false; qP = null; fresh = true; chAr = ''; window.__demoArtist = ''; try { localStorage.setItem('apAmAlbum', AID); } catch (e) {} if (watchEnd.clr) watchEnd.clr();
+    const k = kpGet(id); if (k) A = k; albumP = k ? Promise.resolve(k) : getAR(id); if (!k) albumP.then((a) => kpPut(id, a)).catch(() => {}); albumP.catch(() => {}); prep(); return true; };
   /* 아이폰: 바늘을 끌어 놓는 건 '누름'으로 안 쳐서 소리가 막힘 → 데모처럼 한 줄 안내, 다음 톡에 바로 재생 */
   const TOUCH = Q.get('phone') === '1' || matchMedia('(pointer: coarse)').matches;
   let pending = null, tip = null;
@@ -235,7 +241,7 @@ if (Q.get('am') === '1') {
     const tick = () => { if (my !== seekF.n || !mk || Date.now() - t0 > 8000) return; if (mk.nowPlayingItemIndex !== i) return void setTimeout(tick, 250); const d = mk.currentPlaybackDuration || 0, cur = mk.currentPlaybackTime || 0; if (!d || !mk.isPlaying) return void setTimeout(tick, 250); const t = d * f; if (Math.abs(cur - t) < 2.5) return; if (Date.now() - lastTry > 1200) { lastTry = Date.now(); mk.seekToTime(t).catch(() => {}); } setTimeout(tick, 250); }; setTimeout(tick, 150); };
   /* 앱 전용 재생기는 '누름'이 필요 없음 → 안내 대신 조용히 다시 틂 (형 12/23: 늦게 시작한 것뿐인데 안내가 뜨고, 다음에 누른 볼륨이 곡을 다시 틀었음) */
   let reTry = 0; const blocked = (i, f) => { if (mk && mk.__native) { pending = null; if (Date.now() - reTry < 4000) return; reTry = Date.now(); setTimeout(() => { if (want && mk && mk.__native && !mk.isPlaying) Promise.resolve(mk.play()).catch(() => {}); }, 700); return; } pending = { i, f }; showTip(true); };
-  const go = (i, f) => { /* 누른 순간 그대로 (await 없이) */ const p = mk.nowPlayingItemIndex === i && mk.nowPlayingItem ? mk.play() : mk.changeToMediaAtIndex(i); Promise.resolve(p).then(() => { pending = null; seekF(f, i); if (want && !mk.isPlaying) return mk.play(); }).catch((e) => { if (TOUCH && want) blocked(i, f); });
+  const go = (i, f) => { /* 누른 순간 그대로 (await 없이) */ const p = !fresh && mk.nowPlayingItemIndex === i && mk.nowPlayingItem ? mk.play() : mk.changeToMediaAtIndex(i); fresh = false; Promise.resolve(p).then(() => { pending = null; seekF(f, i); if (want && !mk.isPlaying) return mk.play(); }).catch((e) => { if (TOUCH && want) blocked(i, f); });
     if (!TOUCH) setTimeout(() => { if (want && !pending && mk && !mk.isPlaying && state() === 'stopped') mk.play().catch(() => {}); }, 3000); /* 형 2026-12-09 '애플 재생 안 됨': 곡을 바꿨는데 0:00 '정지'로 서 있으면 한 번 더 재생 */ };
   const onTap = () => { if (!pending || !mk || !queued) return; const x = pending; pending = null; showTip(false); go(x.i, x.f); };
   if (TOUCH) for (const t of ['touchend', 'click']) addEventListener(t, onTap, true);
@@ -255,7 +261,7 @@ if (Q.get('am') === '1') {
   const now = () => { const t = A && A.tracks[idx()], it = mk && mk.nowPlayingItem; { const x = !cont && isPl(AID) && t ? t.ar : ''; if (x || chAr) { chAr = x; window.__demoArtist = x; } } /* 차트: 가수 줄은 곡마다 (데모 묶음과 같은 자리) */
     if (cont && it) { const a = it.attributes || {}; return { ok: true, zone: 'apple', selected: 'apple', state: state(), line1: a.name || it.title || '', line2: a.artistName || '', line3: a.albumName || '', cover: art(a.artwork, 600), format: amFmt(), seek: mk.currentPlaybackTime || 0, length: mk.currentPlaybackDuration || 0,
       volume: { type: 'number', value: Math.round(mkVol() * 100), min: 0, max: 100, muted: false }, can: { prev: false, next: true, pause: true, play: true } }; } /* 이어 듣기: 지금 곡 그대로 */
-    return { ok: true, zone: 'apple', selected: 'apple', state: state(), aidx: mk && mk.nowPlayingItem ? idx() : undefined, composer: (t && t.comp) || '', /* 형 2026-12-10: 작곡가 */ /* 형 2026-12-09 '같은 이름 곡(City of Stars 둘)': 곡 번호를 바로 */ line1: (t && t.title) || (it && it.title) || '', line2: (t && t.ar) || (A ? A.artist : ''), line3: A ? A.title : '', format: mk && !mk.isAuthorized ? 'Apple Music · Preview' : amFmt(),
+    return { ok: true, zone: 'apple', selected: 'apple', state: fresh && !want ? 'stopped' : state(), aidx: !fresh && mk && mk.nowPlayingItem ? idx() : undefined, composer: (t && t.comp) || '', /* 형 2026-12-10: 작곡가 */ /* 형 2026-12-09 '같은 이름 곡(City of Stars 둘)': 곡 번호를 바로 */ line1: (t && t.title) || (it && it.title) || '', line2: (t && t.ar) || (A ? A.artist : ''), line3: A ? A.title : '', format: mk && !mk.isAuthorized ? 'Apple Music · Preview' : amFmt(),
       seek: (mk && mk.currentPlaybackTime) || 0, length: (mk && mk.currentPlaybackDuration) || (t && t.secs) || 0,
       volume: { type: 'number', value: Math.round(mkVol() * 100), min: 0, max: 100, muted: false }, can: { prev: true, next: true, pause: true, play: true } }; };
   window.fetch = (u, opt = {}) => {
@@ -267,8 +273,8 @@ if (Q.get('am') === '1') {
     if (p === '/rl/tracks') return albumP.then((a) => J({ ok: true, album: a.title, artist: a.artist, tracks: a.tracks.map((t) => ({ title: t.title })) })).catch(() => J({ ok: false }));
     if (p === '/rl/control') { const a = b.action; if (!mk) return J({ ok: false }); if (a !== 'play') seekF.n = (seekF.n || 0) + 1;
       if (a === 'pause') { want = false; pending = null; mk.pause(); }
-      else if (a === 'play') { want = true; hushRoon(); qChk(); /* 첫 곡에 바늘을 놓으면 여기로 옴 — Roon도 멈춰야 두 군데서 안 남 (형 2026-12-07) */ if (queued) mk.play().catch(() => { if (TOUCH) blocked(idx(), 0); }); else return start(0, 0).then(() => J({ ok: true })); }
-      else if (a === 'playpause') { if (mk.isPlaying) { want = false; mk.pause(); } else { want = true; hushRoon(); mk.play().catch(() => { if (TOUCH) blocked(idx(), 0); }); } }
+      else if (a === 'play') { want = true; hushRoon(); qChk(); /* 첫 곡에 바늘을 놓으면 여기로 옴 — Roon도 멈춰야 두 군데서 안 남 (형 2026-12-07) */ if (queued && !fresh) mk.play().catch(() => { if (TOUCH) blocked(idx(), 0); }); else return start(0, 0).then(() => J({ ok: true })); }
+      else if (a === 'playpause') { if (mk.isPlaying) { want = false; mk.pause(); } else if (fresh) return start(0, 0).then(() => J({ ok: true })); else { want = true; hushRoon(); mk.play().catch(() => { if (TOUCH) blocked(idx(), 0); }); } }
       else if (a === 'stop') { want = false; pending = null; mk.stop(); }
       else if (a === 'next') mk.skipToNextItem().catch(() => {});
       else if (a === 'previous') mk.skipToPreviousItem().catch(() => {});

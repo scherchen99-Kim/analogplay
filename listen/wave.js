@@ -149,4 +149,4 @@ $('mix').onclick=()=>{run++;if(foc)foc.el.classList.remove('f');foc=cur=ST=null;
 addEventListener('resize',()=>{size();for(const c of cells.values())place(c);if(foc)moveTo(foc,1);else draw()},{signal:off1.signal});
 window.__wv={ST:()=>ST,yr,DIR,try:async(id)=>{const x=mk((await get('albums/'+id)).data[0]),c=at(px,py);put(c,x,0,0);cur=null;pick(c)},pick:(i,j)=>pick(cells.get(key(i,j))),cells,cur:()=>cur,foc:()=>foc,mid:()=>{const c=foc,r=c.el.getBoundingClientRect();return[Math.round(r.x+r.width/2-innerWidth/2),Math.round(r.y+r.height/2-innerHeight/2-off())]}};
 const ro=new ResizeObserver(()=>R.style.setProperty('--bh',$('b').offsetHeight+'px'));ro.observe($('b'));size();say();seeds().then(()=>{if(R.isConnected)draw()});
-return close}
+addEventListener('apswap',close,{signal:off1.signal}); /* 앨범을 제자리에서 바꾸면 닫음 (형 12/25) */return close}

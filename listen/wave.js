@@ -1,5 +1,5 @@
 /* 추천 물결 (형 12/25): 취향 음반을 기울어진 격자로 펼치고, 하나 고르면 그 둘레 = 같은 사람 → 비슷한 → 이어지는 음악. 누를 때마다 물결처럼 퍼짐.
-   여는 곳 = 앨범 창 Apple Music 칸의 단추(listen.js data-wave). 추천도 재생도 Apple Music만. 애플 요청은 음반 하나에 3~6번 — 늘리지 말 것(앨범 창 검색과 같은 열쇠를 씀) */
+   여는 곳 = 앨범 창 Apple Music·Roon 칸의 단추(listen.js data-wave). 추천 자료는 애플, 재생은 들어온 칸(opt.from, 왼쪽 위에 늘 표시). 애플 요청은 음반 하나에 3~6번 — 늘리지 말 것(앨범 창 검색과 같은 열쇠를 씀) */
 
 const U=(f)=>new URL(f,import.meta.url).href,F=(...a)=>(window.apRealFetch||fetch)(...a),t9=(s)=>(window.__i18n&&window.__i18n.t?window.__i18n.t(s):s);
 const TH=-14.5*Math.PI/180,CS=Math.cos(TH),SN=Math.sin(TH),W=(ms)=>new Promise(r=>setTimeout(r,ms));
@@ -53,6 +53,7 @@ const far2=(S,c)=>{const g=gid(c.x);return g===S.g?0:(KIN[S.g]||[]).includes(g)?
 
 const css=()=>{if(document.getElementById('wv-css'))return;const s=document.createElement('style');s.id='wv-css';s.textContent=`#wv{position:fixed;inset:0;z-index:50;background:#fff;color:#000;font-family:inherit;outline:0;overflow:hidden;overscroll-behavior:none;animation:wvin .28s ease-out}@keyframes wvin{from{opacity:0}}#wv *{box-sizing:border-box}#wv .wv-n *{margin:0;font-style:normal}#wv .wv-v,#wv .wv-w{direction:ltr}#wv [hidden]{display:none}
 #wv .wv-x{all:unset;box-sizing:border-box;position:absolute;z-index:6;top:calc(12px + max(var(--sat,0px),env(safe-area-inset-top)));right:max(14px,env(safe-area-inset-right));width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.28);display:grid;place-items:center;cursor:pointer}#wv .wv-x svg{width:20px;height:20px;fill:none;stroke:#000;stroke-width:1.8;stroke-linecap:round}#wv .wv-x:focus-visible,#wv .wv-b button:focus-visible{outline:2px solid #000;outline-offset:2px}
+#wv .wv-s{position:absolute;z-index:6;top:calc(16px + max(var(--sat,0px),env(safe-area-inset-top)));left:max(14px,env(safe-area-inset-left));padding:9px 13px;border-radius:5px;background:#fff;color:#000;font-size:15px;font-weight:650;line-height:1.1;box-shadow:0 2px 10px rgba(0,0,0,.28);pointer-events:none}
 #wv .wv-v{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#wv .wv-v.dg{cursor:grabbing}
 #wv .wv-w{position:absolute;left:50%;top:50%;width:0;height:0;will-change:transform}
 #wv .wv-t{position:absolute;padding:0;border:0;background:#ededed;overflow:hidden;cursor:pointer;border-radius:2px;transition:transform .55s cubic-bezier(.2,.7,.2,1),box-shadow .55s}
@@ -63,7 +64,7 @@ const css=()=>{if(document.getElementById('wv-css'))return;const s=document.crea
 
 
 #wv .wv-dl{position:absolute;z-index:5;padding:6px 10px;border-radius:4px;background:#fff;color:#000;font-size:13px;font-weight:600;line-height:1.2;box-shadow:0 2px 10px rgba(0,0,0,.28);opacity:0;transition:opacity .22s;pointer-events:none}#wv .wv-dl.on{opacity:1}
-#wv .wv-dl.n,#wv .wv-dl.s{top:calc(14px + max(var(--sat,0px),env(safe-area-inset-top)))}#wv .wv-dl.n,#wv .wv-dl.x{right:14px}#wv .wv-dl.n{right:68px}#wv .wv-dl.s,#wv .wv-dl.o{left:14px}#wv .wv-dl.o,#wv .wv-dl.x{bottom:calc(var(--bh,92px) + 14px)}
+#wv .wv-dl.n,#wv .wv-dl.s{top:calc(14px + max(var(--sat,0px),env(safe-area-inset-top)))}#wv .wv-dl.n,#wv .wv-dl.x{right:14px}#wv .wv-dl.n{right:68px}#wv .wv-dl.s{top:calc(62px + max(var(--sat,0px),env(safe-area-inset-top)))}#wv .wv-dl.s,#wv .wv-dl.o{left:14px}#wv .wv-dl.o,#wv .wv-dl.x{bottom:calc(var(--bh,92px) + 14px)}
 #wv .wv-b{position:absolute;left:0;right:0;bottom:0;padding:16px max(22px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));background:#fff;display:flex;gap:16px;align-items:center;min-height:78px}
 #wv .wv-n{flex:1;min-width:0}#wv .wv-n b{display:block;font-size:17px;font-weight:650;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wv .wv-n span{display:block;font-size:13px;line-height:1.45;opacity:.62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wv .wv-b button{font:600 13px/1 Pretendard,sans-serif;color:#000;background:none;border:1px solid rgba(0,0,0,.28);border-radius:5px;padding:9px 13px;cursor:pointer;white-space:nowrap}#wv .wv-b .k{background:#000!important;color:#fff!important;border-color:#000!important}#wv .wv-b button:disabled{opacity:.3;cursor:default}
@@ -73,8 +74,8 @@ const css=()=>{if(document.getElementById('wv-css'))return;const s=document.crea
 /* ---------- 화면 (앱 위에 덮임. 듣던 음악은 그대로, 뒤의 기기 그리기만 쉼) ---------- */
 export function openWave(opt){
 if(document.getElementById('wv'))return;SF=sf();css();const R=document.createElement('div'),off1=new AbortController();R.id='wv';R.setAttribute('role','dialog');R.setAttribute('aria-modal','true');R.setAttribute('aria-label','Recommendation wave');R.tabIndex=-1;
-R.innerHTML='<div class="wv-v" data-i="v"><div class="wv-w" data-i="w"></div></div><button type="button" class="wv-x" data-i="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="wv-b" data-i="b"><div class="wv-n" data-i="n"><b></b><span></span></div><button type="button" class="k" data-i="play" disabled>Play</button><button type="button" data-i="back" disabled>Previous</button><button type="button" data-i="mix">Shuffle</button></div>';
-const $=(i)=>R.querySelector('[data-i="'+i+'"]'),V=$('v'),Wd=$('w'),was=document.activeElement;document.body.append(R);window.__wvOpen=1;R.focus({preventScroll:true});
+R.innerHTML='<div class="wv-v" data-i="v"><div class="wv-w" data-i="w"></div></div><div class="wv-s" data-i="from"></div><button type="button" class="wv-x" data-i="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="wv-b" data-i="b"><div class="wv-n" data-i="n"><b></b><span></span></div><button type="button" class="k" data-i="play" disabled>Play</button><button type="button" data-i="back" disabled>Previous</button><button type="button" data-i="mix">Shuffle</button></div>';
+const $=(i)=>R.querySelector('[data-i="'+i+'"]'),V=$('v'),Wd=$('w'),was=document.activeElement;$('from').textContent=opt.from||'Apple Music';document.body.append(R);window.__wvOpen=1;R.focus({preventScroll:true});
 const close=()=>{run++;pan++;off1.abort();ro.disconnect();clearTimeout(lt);R.remove();window.__wvOpen=0;delete window.__wv;try{was&&was.focus({preventScroll:true})}catch(e){}};
 function take(S,d,far){let best=null,bc=1e9;for(const c of S.all){const k=sig(c.x);if(c.no||(c.only&&c.only!==d)||S.nm.has(k)||S.nm.has(art(c.x)))continue;const y=yr(c.x);let q=(S.used[nk(c.x.a)]||0)*7+(d==='n'||d==='o'?(S.used['y'+y]||0)*1.1:0)+Math.random()*3;
     if(d==='n'){if(y<S.y+2||y>NOW||(!c.x.py&&REI.test(c.x.t))||(!isCl(c.x.g)&&c.era<S.y-8))continue;const f2=far2(S,c);if(f2===null)continue;q+=Math.abs(y-goal(S,d,far))+f2}
@@ -119,7 +120,7 @@ function put(c,al,wait,r=9){c.al=al;c.r=r;if(c===foc)tell();c.el.title=al.t+' �
   Promise.all([im.decode().then(()=>1,()=>im.naturalWidth>0),W(wait)]).then(([ok])=>{if(c.tok!==my)return;if(ok)go();else{const x=nextPool();if(x)put(c,x,1,9)}})}
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,bob=(el,s,ms,delay=0)=>still||el.animate([{transform:'scale(1)'},{transform:`scale(${s})`,offset:.38},{transform:'scale(1)'}],{duration:ms,delay,easing:'cubic-bezier(.35,0,.25,1)'});
 const dist=(c,o)=>Math.max(Math.abs(c.i-o.i),Math.abs(c.j-o.j)),say=(al,s)=>{$('n').firstChild.textContent=al?al.t:t9('Pick an album');$('n').lastChild.textContent=al?[al.a,yr(al)<9999?yr(al):'',s].filter(Boolean).join(' · '):t9('Drag to look around, tap to spread')};
-const tell=()=>say(foc&&foc.al,foc&&foc!==cur&&cur&&NAME[foc.r]&&t9(NAME[foc.r])||''),focus=(c)=>{if(!c||!c.al||c===foc)return;if(foc)foc.el.classList.remove('f');foc=c;c.el.classList.add('f');$('play').disabled=false;tell()};
+const tell=()=>say(foc&&foc.al,foc&&foc!==cur&&cur&&NAME[foc.r]&&t9(NAME[foc.r])||''),focus=(c)=>{if(!c||!c.al||c===foc)return;if(foc)foc.el.classList.remove('f');foc=c;c.el.classList.add('f');if(!pb)$('play').disabled=false;tell()};
 const at=(x,y)=>{const u=-(x*CS+y*SN)/P,v=-(-x*SN+y*CS)/P,k=(i,j)=>cells.get(key(i,j));return k(Math.round(u),Math.round(v))||add(Math.round(u),Math.round(v))};
 const snap=(vx=0,vy=0)=>{const sp=Math.hypot(vx,vy),far=Math.min(sp*230,P*4.5),x=px+(sp?vx/sp*far:0),y=py+(sp?vy/sp*far:0),c=at(x,y),x1=-(c.i*CS-c.j*SN)*P,y1=-(c.i*SN+c.j*CS)*P,d=Math.hypot(x1-px,y1-py);focus(c);way();clearTimeout(lt);lt=setTimeout(()=>show(''),1100);moveTo(c,Math.max(240,Math.min(900,sp>.05?3*d/sp:320)))};   /* 손 뗄 때 빠르기 그대로 이어서 가장 가까운 음반에 멈춤 */
 let pan=0;function moveTo(c,ms=620){const x0=px,y0=py,x1=-(c.i*CS-c.j*SN)*P,y1=-(c.i*SN+c.j*CS)*P,t0=performance.now(),my=++pan;const f=(t)=>{if(my!==pan)return;const u=Math.min(1,(t-t0)/ms),e=1-(1-u)**3;px=x0+(x1-x0)*e;py=y0+(y1-y0)*e;draw();if(u<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
@@ -141,7 +142,8 @@ const up=(e)=>{if(!dn)return;const d=dn;dn=null;V.classList.remove('dg');if(!d.m
 V.addEventListener('wheel',(e)=>{e.preventDefault();pan++;px-=e.deltaX;py-=e.deltaY;draw();focus(at(px,py));way();clearTimeout(V.__w);V.__w=setTimeout(()=>{if(!dn)snap()},170)},{passive:false});
 /* 열려 있는 동안 자판은 이 화면만 받음(뒤의 기기가 스페이스·화살표에 움직이지 않게). Esc = 이 화면만 닫기 */
 addEventListener('keydown',(e)=>{if(document.querySelector('#pkbox.on'))return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();close();return}const c=e.target&&e.target.__c;if((e.key==='Enter'||e.key===' ')&&c){e.preventDefault();tap(c)}},{capture:true,signal:off1.signal});
-const play=()=>{const c=foc||cur;if(c&&c.al)opt.play(c.al.id,$('play'))};$('play').onclick=play;$('x').onclick=close;
+/* Roon은 찾는 데 1초쯤 걸려 단추에 표시. en = 영어 이름(애플에 1번, Roon에서 못 찾은 한글·일본어 이름일 때만) */
+let pb=0;const play=async()=>{const c=foc||cur,b=$('play');if(!c||!c.al||pb)return;pb=1;const al=c.al;b.disabled=true;const tm=setTimeout(()=>{b.textContent=t9('Loading…')},250);try{await opt.play({id:al.id,t:al.t,a:al.a,cover:url(al,600)},()=>tk().then(H=>F(API()+'albums/'+al.id+'?l=en-US',H)).then(r=>r.json()).then(j=>mk(j.data[0])).catch(()=>null))}finally{clearTimeout(tm);pb=0;b.textContent=t9('Play');b.disabled=!foc}};$('play').onclick=play;$('x').onclick=close;
 $('back').onclick=()=>{const al=trail.pop();if(!al)return;const c=cur;put(c,al,1,0);pick(c,true)};
 $('mix').onclick=()=>{run++;if(foc)foc.el.classList.remove('f');foc=cur=ST=null;show('');trail=[];$('back').disabled=true;$('play').disabled=true;pool=shuf(pool);pi=0;say();const o={i:Math.round(-(px*CS+py*SN)/P),j:Math.round(-(-px*SN+py*CS)/P)};for(const c of cells.values())c.al=null;for(const c of cells.values())put(c,nextPool(),dist(c,o)*90)};
 addEventListener('resize',()=>{size();for(const c of cells.values())place(c);if(foc)moveTo(foc,1);else draw()},{signal:off1.signal});

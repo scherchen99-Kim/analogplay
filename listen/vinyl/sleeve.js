@@ -1,23 +1,29 @@
 // 바닥 LP 재킷의 투명 겉비닐 (형 12/25 '싸구려 얇은 비닐은 번쩍임만 있어, 고급 두께 있는 비닐 씌우면 고급스럽거든'): 도톰한 비닐 두 장을 세 변에서 눌러 붙이고 오른쪽은 입구. 표지 위는 색을 안 바꾸고 옅은 반사만. 끄기 window.__slv = 0
 import * as G from './gl-util.js?v=wn7';
-import { drawClear } from '../cd/cases.js?v=5';
+import { drawClear } from '../cd/cases.js?v=8';
 const H = 0.157, N = 10;
-/* 단면: [재킷 가장자리에서 밖으로, 높이] — 붙인 변 / 입구 변 */
+/* 단면: [재킷 가장자리에서 밖으로, 높이] — 위·아래·왼쪽 세 변만 눌러 붙임 */
 const SEAL = [[-0.0010, 0.00345], [0.0006, 0.00330], [0.0011, 0.00270], [0.0026, 0.00100], [0.0030, 0.00085], [0.0080, 0.00085], [0.0083, 0.00060], [0.0083, 0.00005]];
-const OPEN = [[-0.0010, 0.00345], [0.0008, 0.00345], [0.0020, 0.00342], [0.0040, 0.00330], [0.0050, 0.00322], [0.0092, 0.00290], [0.0095, 0.00275], [0.0095, 0.00225]];
-let DZ = 0;   /* 두꺼운 재킷이면 윗면이 그만큼 올라감 */
-function loop(i) { const s = SEAL[i], q = OPEN[i], r = 0.0012 + Math.max(0, s[0]) * 0.55, o = [];   /* 네 모서리를 둥글게 도는 고리 */
-  const x0 = -(H + s[0]), x1 = H + q[0], y0 = -(H + s[0]), y1 = H + s[0];
-  for (const [cx, cy, a0] of [[x1 - r, y1 - r, 0], [x0 + r, y1 - r, 1], [x0 + r, y0 + r, 2], [x1 - r, y0 + r, 3]]) for (let k = 0; k <= N; k++) { const a = (a0 + k / N) * Math.PI / 2, c = Math.cos(a), w = Math.max(0, c); o.push([cx + r * c, cy + r * Math.sin(a), s[1] + (s[1] > 0.0015 ? DZ : 0) + (q[1] + DZ * (i < 3 ? 1 : 0.5) - s[1] - (s[1] > 0.0015 ? DZ : 0)) * w * w * (3 - 2 * w)]); }
-  return o; }
+/* 오른쪽 = 입구 (형 12/25 '비닐 사방이 다 막힌 거 같은데 어디로 꺼내지? 오른쪽은 열려 있는 느낌'): 비닐이 재킷 끝보다 6mm 안쪽에서 반듯하게 끝나 재킷 옆이 그대로 드러나고, 가운데가 살짝 들려 벌어짐. 붙인 선도 거기서 끝남 */
+const XT = H - 0.006, TH = 0.0006;
+let DZ = 0, BOW = 0.0022;   /* DZ: 두꺼운 재킷이면 윗면이 그만큼 올라감, BOW: 입구가 벌어진 높이 */
+const lift = (x, y) => { const t = Math.max(0, Math.min(1, (x - (H - 0.075)) / (XT - H + 0.075))), v = Math.max(0, 1 - (y / H) ** 2); return BOW * t * t * (3 - 2 * t) * v; };
+function path(i) { const s = SEAL[i], r = 0.0012 + Math.max(0, s[0]) * 0.55, a = H + s[0], xe = XT, z = s[1] + (s[1] > 0.0015 ? DZ : 0), o = [[xe, a, z]];   /* 오른쪽 위에서 왼쪽으로 돌아 오른쪽 아래까지 — 닫히지 않음 */
+  for (const [cx, cy, a0] of [[-a + r, a - r, 1], [-a + r, -a + r, 2]]) for (let k = 0; k <= N; k++) { const t = (a0 + k / N) * Math.PI / 2; o.push([cx + r * Math.cos(t), cy + r * Math.sin(t), z]); }
+  o.push([xe, -a, z]); return o; }
 const nrm = (a, b, c) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1; return n.map((x) => x / l); };
-function build(gl) { const L = SEAL.map((_, i) => loop(i)), top = [], side = [], line = [], n = L[0].length;
+function build(gl) { const L = SEAL.map((_, i) => path(i)), top = [], side = [], line = [], n = L[0].length, zt = SEAL[0][1] + DZ, a = H + SEAL[0][0];
   const tri = (o, a, b, c) => { const m = nrm(a, b, c); for (const p of [a, b, c]) o.push(...p, ...m); }, quad = (o, a, b, c, d) => { tri(o, a, b, c); tri(o, a, c, d); };
-  for (let k = 1; k < n - 1; k++) tri(top, L[0][0], L[0][k], L[0][k + 1]);
-  for (let i = 0; i < L.length - 1; i++) for (let k = 0; k < n; k++) { const j = (k + 1) % n; quad(i === 4 ? top : side, L[i][k], L[i + 1][k], L[i + 1][j], L[i][j]); }
+  /* 윗장: 입구 쪽이 들린 부드러운 면 */
+  const NX = 18, NY = 20, xs = (i) => i < 2 ? -a + (H - 0.075 + a) * i : H - 0.075 + (XT - H + 0.075) * (i - 1) / (NX - 1), ys = (j) => -a + 2 * a * j / NY, V = (i, j) => { const x = xs(i), y = ys(j), e = 1e-4, dx = (lift(x + e, y) - lift(x - e, y)) / (2 * e), dy = (lift(x, y + e) - lift(x, y - e)) / (2 * e), l = Math.hypot(dx, dy, 1); return [x, y, zt + lift(x, y), -dx / l, -dy / l, 1 / l]; };
+  for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) { const A = V(i, j), B = V(i + 1, j), C = V(i + 1, j + 1), D = V(i, j + 1); top.push(...A, ...B, ...C, ...A, ...C, ...D); }
+  for (let i = 0; i < L.length - 1; i++) for (let k = 0; k < n - 1; k++) quad(i === 4 ? top : side, L[i][k], L[i + 1][k], L[i + 1][k + 1], L[i][k + 1]);
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t + 3e-5];
-  const band = (i, t0, t1) => { for (let k = 0; k < n; k++) { const j = (k + 1) % n; quad(line, mix(L[i][k], L[i + 1][k], t0), mix(L[i][k], L[i + 1][k], t1), mix(L[i][j], L[i + 1][j], t1), mix(L[i][j], L[i + 1][j], t0)); } };
+  const band = (i, t0, t1) => { for (let k = 0; k < n - 1; k++) quad(line, mix(L[i][k], L[i + 1][k], t0), mix(L[i][k], L[i + 1][k], t1), mix(L[i][k + 1], L[i + 1][k + 1], t1), mix(L[i][k + 1], L[i + 1][k + 1], t0)); };
   band(1, 0, 1); band(4, 0, 0.14); band(4, 0.88, 1); band(6, 0, 1);   /* 재킷 어깨 · 눌러 붙인 선 · 바깥 끝(두께) */
+  /* 윗장의 끝: 도톰한 두께가 보이는 활 모양 한 줄, 양 끝은 어깨를 타고 내려가 붙은 자리에서 끝남 */
+  const rim = []; for (let i = 4; i > 0; i--) rim.push([-(H + SEAL[i][0]), L[i][n - 1][2]]); for (let j = 0; j <= NY; j++) rim.push([ys(j), zt + lift(XT, ys(j))]); for (let i = 1; i < 5; i++) rim.push([H + SEAL[i][0], L[i][0][2]]);
+  for (let k = 0; k < rim.length - 1; k++) { const [y0, z0] = rim[k], [y1, z1] = rim[k + 1]; quad(line, [XT - 0.0007, y0, z0 + 4e-5], [XT, y0, z0 + 4e-5], [XT, y1, z1 + 4e-5], [XT - 0.0007, y1, z1 + 4e-5]); quad(side, [XT, y0, z0 - TH], [XT, y1, z1 - TH], [XT, y1, z1], [XT, y0, z0]); }
   const M = (v) => G.mesh(gl, new Float32Array(v)); return { count: 0, _cp: { flat: M(top), side: M(side), line: M(line) } }; }
 /* 비닐 윗면에 옆 스탠드가 실제 자리대로 비침: 윗면을 거울 삼아 스탠드만 작은 그림에 그려 두고(눈이 멈추면 다시 안 그림) 비스듬히 볼수록 진하게 얹음 */
 const VS = `#version 300 es
@@ -40,6 +46,6 @@ function lampRefl(gl, base, common, m, P, items, dz) { const Lp = base._lampP, c
     gl.uniform1f(u.uChrome, 0); gl.uniform2f(u.uClip, 0, 0); common(u); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(vp[0], vp[1], vp[2], vp[3]); gl.clearColor(cc[0], cc[1], cc[2], cc[3]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.generateMipmap(gl.TEXTURE_2D); }
   const q = T.p.u; gl.useProgram(T.p.p); gl.uniformMatrix4fv(q.uVP, false, cam.vp); gl.uniformMatrix4fv(q.uM, false, P); gl.uniform3fv(q.uEye, cam.eye); gl.uniform2f(q.uRes, vp[2], vp[3]); gl.uniform1f(q.uK, window.__slvR == null ? 0.55 : window.__slvR); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.uniform1i(q.uT, 0);
   gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_COLOR, gl.ZERO, gl.ONE); gl.depthMask(false); gl.bindVertexArray(m._cp.flat.vao); gl.drawArrays(gl.TRIANGLES, 0, m._cp.flat.count); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindTexture(gl.TEXTURE_2D, null); gl.useProgram(base.std.p); }
-export function sleeve(gl, base, u, P, common, items, dz = 0) { const C = base._slvMs || (base._slvMs = {}), dk = dz.toFixed(4), m = C[dk] || (DZ = dz, C[dk] = build(gl)), K = window.__slv || (window.__lpDay || !base._lampP ? [0.03, 0.34, 1.0, 0.0004, 0.6] : [0.02, 0.10, 0.30, 0.0004, 0.6]) /* 밤엔 가장자리가 네온처럼 떠서 낮춤 */; drawClear(gl, u, P, [[m, ...K]]); if (common) lampRefl(gl, base, common, m, P, items, dz); }
+export function sleeve(gl, base, u, P, common, items, dz = 0) { const C = base._slvMs || (base._slvMs = {}), dk = dz.toFixed(4), m = C[dk] || (DZ = dz, BOW = 0.0022, C[dk] = build(gl)), K = window.__slv || (window.__lpDay || !base._lampP ? [0.03, 0.34, 1.0, 0.0004, 0.6] : [0.02, 0.10, 0.30, 0.0004, 0]) /* 밤엔 가장자리가 네온처럼 떠서 낮춤. 방 비침(마지막 값)도 0: 어두운 표지 왼쪽 위에 세모 그늘이 생김 — 스탠드는 lampRefl이 따로 비춤 */; drawClear(gl, u, P, [[m, ...K]]); if (common) lampRefl(gl, base, common, m, P, items, dz); }
 /* 상자 밑에 깐 LP의 속비닐: 같은 비닐 모형을 판 크기로 */
-export function polyBag(gl, base, u, P) { const C = base._slvMs || (base._slvMs = {}), k = (0).toFixed(4), m = C[k] || (DZ = 0, C[k] = build(gl)), K = window.__bagK || (window.__lpDay || !base._lampP ? [0.16, 0.5, 1.9, 0.0005, 0.9] : [0.04, 0.12, 0.38, 0.0004, 0.8]), S = G.ident(); S[0] = S[5] = 0.965; S[10] = 0.75; drawClear(gl, u, G.chain(P, S), [[m, ...K]]); }
+export function polyBag(gl, base, u, P) { const C = base._slvMs || (base._slvMs = {}), k = 'bag', m = C[k] || (DZ = 0, BOW = 0.0004, C[k] = build(gl)), K = window.__bagK || (window.__lpDay || !base._lampP ? [0.16, 0.5, 1.9, 0.0005, 0.9] : [0.04, 0.12, 0.38, 0.0004, 0.8]), S = G.ident(); S[0] = S[5] = 0.965; S[10] = 0.75; drawClear(gl, u, G.chain(P, S), [[m, ...K]]); }

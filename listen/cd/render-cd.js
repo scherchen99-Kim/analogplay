@@ -6,7 +6,7 @@ import { cdMech, swapIn } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4';
 import * as G from '../vinyl/gl-util.js?v=wn7'; import { Acryl } from '../vinyl/acryl.js?v=ac2';
 import { INK_KEYS, drawInk } from './cd-ink.js?v=8'; import { drawWalk, drawPiano, drawHorse } from './walk.js?v=10';   /* CD 인쇄 6종 — 거울 위 색 잉크 (형 2026-12-07) */
-import { PRE, STD_VS } from '../vinyl/shaders.js?v=wn8'; import { PopRoom } from './poproom.js?v=57b'; import { spineTitle, trimEnd2 } from './title.js?v=1'; import { caseNew, cdCaseItems, cdCaseEnd, pic, CD_TITLE, CD2Z, cdTop } from './cases.js?v=5'; import { cdN, slipItems, slipEnd, cdSpine } from '../vinyl/boxset.js?v=16';
+import { PRE, STD_VS } from '../vinyl/shaders.js?v=wn8'; import { PopRoom } from './poproom.js?v=57b'; import { spineTitle, trimEnd2 } from './title.js?v=1'; import { caseNew, cdCaseItems, cdCaseEnd, pic, CD_TITLE, cdFat } from './cases.js?v=8'; import { cdN, cdBox, slipItems, slipEnd, cdSpine } from '../vinyl/boxset.js?v=20';
 
 // 타입1 (형 2026-11-29): 위로 여는 넓적한 상자 · 윗면 둥근 구멍에 디스크와 묵직한 누름쇠(스태빌라이저) · 윗면 앞쪽 버튼 한 줄 · 앞면 화면과 손잡이
 /* 재생 기호를 글꼴 대신 도형으로 (형 2026-12-02: 아이폰 사파리에서 ◀▶❚ 글자가 뭉개져 구분 안 됨) */
@@ -41,10 +41,10 @@ const sleeveM = (P, n) => G.chain(P, SCm(0.142 / 0.314, 0.125 / 0.314, n > 1 ? 5
 export function caseItems(base, cm, st, x, floorZ, ks) {
   if (!caseOn(base, st)) return [];
   const off = [0, 0, 0], dig = st.cdCase === 'digipak', obi = st.cdCase === 'obi', P = caseP(x, floorZ, ks), n = st.toon ? 1 : cdN(base);
-  if (n > 4) return slipItems(base, P);   /* 5장부터 씌우는 하드케이스 (형 12/25) */
+  if (!st.toon && cdBox(base)) return slipItems(base, P);   /* 5장부터 씌우는 하드케이스 (형 12/25) */
   if (dig) { const k = 0.125 / 0.314; return [[base.jacket, G.chain(P, SCm(k, k, n > 1 ? 3.6 : 2.0)), [0.5, 0.5, 0.5], 0.5, 0, 9, off]]; }   /* 종이 디지팩 */
   if (st.cdCase === 'sleeve') return [[base.jacket, sleeveM(P, n), [0.5, 0.5, 0.5], 0.6, 0, 9, off]];   /* 종이 슬리브: 일단 표지로 그리고, caseClear에서 같은 자리에 슬리브 그림을 덧그림 */
-  if (caseNew(st)) { const out = cdCaseItems(base, P, n), OP = n > 1 ? G.chain(P, SCm(1, 1, 1 + CD2Z / 0.0104)) : P; if (obi) out.push([cm.obiW, OP, [0.82, 0.81, 0.78], 0.7, 0, 0, off], [cm.obiR, OP, [0.55, 0.03, 0.04], 0.6, 0, 0, off]); return out; }   /* 형 12/25 3D Builds 새 케이스 (cases.js) */
+  if (caseNew(st)) { const out = cdCaseItems(base, P, n), OP = cdFat(n) ? G.chain(P, SCm(1, 1, 24 / 10.4)) : P; if (obi) out.push([cm.obiW, OP, [0.82, 0.81, 0.78], 0.7, 0, 0, off], [cm.obiR, OP, [0.55, 0.03, 0.04], 0.6, 0, 0, off]); return out; }   /* 형 12/25 3D Builds 새 케이스 (cases.js) */
   /* 형 12/19 '알려준 사이트 참조하라니까' (X 영상 7~11초): 통째로 투명한 케이스, 둥근 모서리, 하얗게 빛나는 모서리 선, 등에는 제목 종이, 속은 검은 받침 + 판 + 네 귀퉁이 고리 */
   const cover = st.cdIn !== 'disc' /* 형 12/19 'CD는 CDP 안에 들어가 있잖아': 케이스엔 표지 */, out = [[cm.jTray, P, [0.012, 0.012, 0.013], 0.40, 0, 0, off, [0.35, 0.4]], [cm.jDent, P, [0.012, 0.012, 0.013], 0.40, 0, 0, off, [0.35, 0.4]], [cm.jPaper, P, [0.50, 0.49, 0.46], 0.8, 0, 0, off]];
   if (cover) out.push([base.jacket, G.chain(P, G.T(0.0070, 0, 0.0079), SCm(0.1240 / 0.314, 0.1212 / 0.314, 0.36)), [0.5, 0.5, 0.5], 0.5, 0, 9, off]);
@@ -55,7 +55,7 @@ export function caseItems(base, cm, st, x, floorZ, ks) {
 /* 투명 플라스틱: 색 없이 반사만 더함 (CD 윗판 유리와 같은 방식) — 불투명 그림 다 그린 뒤 부름 */
 export function caseClear(gl, base, cm, st, x, floorZ, common, sleeveTex, ks, spineTex) {
   const n = st.toon ? 1 : cdN(base); if (!caseOn(base, st)) return;
-  const P = caseP(x, floorZ, ks), u = base.std.u; gl.useProgram(base.std.p); common(u); if (n > 4) { slipEnd(gl, base, u, P); return; } if (st.cdCase === 'digipak') { if (!st.toon) cdSpine(gl, base, u, P, 'digipak'); return; }
+  const P = caseP(x, floorZ, ks), u = base.std.u; gl.useProgram(base.std.p); common(u); if (!st.toon && cdBox(base)) { slipEnd(gl, base, u, P); return; } if (st.cdCase === 'digipak') { if (!st.toon) cdSpine(gl, base, u, P, 'digipak'); return; }
   if (st.cdCase === 'sleeve') {   /* 종이 슬리브 (형 2026-12-07 Esoteric 사진): 같은 상자에 슬리브 그림을 다시 그림 (깊이 같음 → LEQUAL) */
     if (!sleeveTex) return;
     gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, sleeveTex); gl.uniform1i(u.uJk, 7); gl.activeTexture(gl.TEXTURE0);
@@ -63,9 +63,9 @@ export function caseClear(gl, base, cm, st, x, floorZ, common, sleeveTex, ks, sp
     gl.depthFunc(gl.LEQUAL); gl.bindVertexArray(base.jacket.vao); gl.drawArrays(gl.TRIANGLES, 0, base.jacket.count); gl.depthFunc(gl.LESS);
     gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, base.tex.jk); gl.activeTexture(gl.TEXTURE0); if (!st.toon) cdSpine(gl, base, u, P, 'sleeve'); return;
   }
-  if (spineTex) {   /* 등 종이: 표지 색 + 제목 */
+  if (spineTex && n < 2) {   /* 2장은 검은 띠, 3~4장은 표지색이 이어져서 제목은 왼쪽 옆면에만 · 등 종이: 표지 색 + 제목 */
     gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, spineTex); gl.uniform1i(u.uJk, 7); gl.activeTexture(gl.TEXTURE0);
-    gl.uniformMatrix4fv(u.uM, false, caseNew(st) ? pic(cdTop(P, n), CD_TITLE, CD_TITLE[4]) : G.chain(P, G.T(-0.0630, 0, 0.0068), SCm(0.0124 / 0.314, 0.1206 / 0.314, 0.36))); gl.uniform3fv(u.uCol, [0.5, 0.5, 0.5]); gl.uniform3fv(u.uEmis, [0, 0, 0]); gl.uniform1f(u.uRough, 0.6); gl.uniform1f(u.uMetal, 0); gl.uniform1i(u.uMode, 9); gl.uniform1f(u.uCoat, 0); gl.uniform1f(u.uAmb, 0);
+    gl.uniformMatrix4fv(u.uM, false, caseNew(st) ? pic(P, CD_TITLE, CD_TITLE[4]) : G.chain(P, G.T(-0.0630, 0, 0.0068), SCm(0.0124 / 0.314, 0.1206 / 0.314, 0.36))); gl.uniform3fv(u.uCol, [0.5, 0.5, 0.5]); gl.uniform3fv(u.uEmis, [0, 0, 0]); gl.uniform1f(u.uRough, 0.6); gl.uniform1f(u.uMetal, 0); gl.uniform1i(u.uMode, 9); gl.uniform1f(u.uCoat, 0); gl.uniform1f(u.uAmb, 0);
     gl.bindVertexArray(base.jacket.vao); gl.drawArrays(gl.TRIANGLES, 0, base.jacket.count);
     gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, base.tex.jk); gl.activeTexture(gl.TEXTURE0);
   }
@@ -546,7 +546,7 @@ export class CdRenderer {
       gl.bindVertexArray(mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
     }
     gl.uniform1f(u.uTopS, 0);
-    if (POP) (this.popR.dev = { c: bodyCol, r: rough, m: metal, cap: F === CD_FIN.steel ? [[0.69, 0.675, 0.645], 0.30, 0.52, [0.6, 1.4], F.mode, [0.030, 0.029, 0.027], 1] /* 은색: 모래시계는 CD 그늘 안이라 햇빛 받는 CD와 같은 색으로 보이게 잰 값 (윗면 215/212/208) */ : [bodyCol, rough, metal * 0.7, [1.0, 1.4], F.mode, bodyCol.map((v) => v * 0.04), 1] /* 몸체·윗판과 같은 재질(유리 윗판 반사는 코팅으로) — 모래시계 위아래 (형 12/18 'CD 기기 색이랑 맞춰') */ }, this.popR.cs = caseOn(this.base, st) && (st.cdCase !== 'digipak' || cdN(this.base) > 4) ? (() => { const x = st.jph || (st.amp ? CX : -0.35); return { x: x.length ? x[0] : x, y: x.length ? x[1] : -0.03, rz: x[2], k: CD.R * CD.DS / 0.060 }; })() : null, this.popR.cam = cam, this.popR.draw(u, off));   /* 컬러 방: 벽·바닥·받침대·펜던트 */
+    if (POP) (this.popR.dev = { c: bodyCol, r: rough, m: metal, cap: F === CD_FIN.steel ? [[0.69, 0.675, 0.645], 0.30, 0.52, [0.6, 1.4], F.mode, [0.030, 0.029, 0.027], 1] /* 은색: 모래시계는 CD 그늘 안이라 햇빛 받는 CD와 같은 색으로 보이게 잰 값 (윗면 215/212/208) */ : [bodyCol, rough, metal * 0.7, [1.0, 1.4], F.mode, bodyCol.map((v) => v * 0.04), 1] /* 몸체·윗판과 같은 재질(유리 윗판 반사는 코팅으로) — 모래시계 위아래 (형 12/18 'CD 기기 색이랑 맞춰') */ }, this.popR.cs = caseOn(this.base, st) && (st.cdCase !== 'digipak' || cdBox(this.base)) ? (() => { const x = st.jph || (st.amp ? CX : -0.35); return { x: x.length ? x[0] : x, y: x.length ? x[1] : -0.03, rz: x[2], k: CD.R * CD.DS / 0.060 }; })() : null, this.popR.cam = cam, this.popR.draw(u, off));   /* 컬러 방: 벽·바닥·받침대·펜던트 */
     u = this.prog.u;
     gl.useProgram(this.prog.p); common(u);
     gl.activeTexture(gl.TEXTURE0); gl.uniform1i(u.uTex, 0);

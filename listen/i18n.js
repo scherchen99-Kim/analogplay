@@ -8,6 +8,8 @@ const D = {
   'Swipe for the previous or next album': ['좌우로 밀면 이전·다음 앨범', '左右にスワイプで前後のアルバム', '左右滑动切换专辑', 'Desliza para ver el álbum anterior o siguiente', 'مرّر للألبوم السابق أو التالي'],
   /* 추천 물결 (형 12/25) */
   'Wave': ['추천 물결', 'おすすめの波', '推荐涟漪', 'Ola', 'موجة'],
+  'Not the exact album, but Roon has these.': ['똑같은 음반은 없고, Roon에 이런 음반이 있습니다.', '同じアルバムはありませんが、Roon にはこちらがあります。', '没有完全相同的专辑，Roon 中有这些。', 'No está ese álbum exacto, pero Roon tiene estos.', 'لا يوجد الألبوم نفسه، لكن في Roon هذه الألبومات.'],
+  'This album was not found in Roon.': ['Roon에서 이 음반을 찾지 못했습니다.', 'Roon でこのアルバムが見つかりませんでした。', '在 Roon 中找不到这张专辑。', 'No se encontró este álbum en Roon.', 'لم يُعثر على هذا الألبوم في Roon.'],
   'Recommendation wave': ['추천 물결', 'おすすめの波', '推荐涟漪', 'Ola de recomendaciones', 'موجة التوصيات'],
   'Album recommendations that spread out like a wave': ['고른 음반에서 물결처럼 퍼지는 추천', '選んだアルバムから波のように広がるおすすめ', '从所选专辑像涟漪般扩散的推荐', 'Recomendaciones que se extienden como una ola', 'توصيات تنتشر كالموجة من الألبوم الذي تختاره'],
   'Same artist': ['같은 연주자', '同じアーティスト', '同一艺人', 'Mismo artista', 'الفنان نفسه'],
@@ -608,7 +610,7 @@ const P = [
   [/^Color: (.+)$/, ['색상: $1', 'カラー: $1', '颜色: $1', 'Color: $1', 'اللون: $1']]
 ];
 /* 음반 내용 칸은 건드리지 않음 */
-const SKIP = '#h-al,#h-tt,#i-nt,#list,.lb-al,.al-row,.al-tx,#pp-t,#pp-al,script,style,svg,#st,.src-en,.wv-n,.wv-t';   /* .src-en: 재생 출처는 영어로만 (형 2026-12-08) */
+const SKIP = '#h-al,#h-tt,#i-nt,#list,.lb-al,.al-row,.al-tx,#pp-t,#pp-al,script,style,svg,#st,.src-en,.wv-n,.wv-t,.wv-s,.rw-l';   /* .src-en: 재생 출처는 영어로만 (형 2026-12-08) */
 
 const ORIG = new WeakMap(); /* 바꾸기 전 영어 원문 — 다시 English로 돌릴 때 씀 */
 const lang = () => (window.__apLang ? window.__apLang() : 'en');

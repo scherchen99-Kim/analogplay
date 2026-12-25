@@ -517,7 +517,7 @@ void main() {
   }
   const float WK = 0.5;   /* 세월 세기 (형 12/25 '녹슬고 오래된 건 절반으로, 골동품 같아'). 1.0 = 12/22~24 때 */
   if (uWb0.w > 0.5 && metal > 0.5 && all(greaterThan(vO, uWb0.xyz - 0.01)) && all(lessThan(vO, uWb1 + vec3(0.01, 0.01, 0.20)))) {   /* 형 12/22 'LP3 크롬 무광 황동빛' (참고 사진: 오래된 금속은 거울 아닌 새틴, 살짝 누런 황동빛) */
-    float bl = dot(alb, vec3(0.30, 0.59, 0.11)), kb = smoothstep(0.25, 0.45, bl) * smoothstep(0.03, 0.045, vO.y - (uWpl.y - uWpl.w));   /* 앞쪽 단추 줄은 그대로 */   /* 검은 금속(단추·추)은 그대로 */ alb = mix(alb, bl * vec3(1.18, 0.98, 0.66), 0.85 * WK * kb); rough = mix(rough, max(rough, 0.34) + 0.08 * WK * (uMode == 3 ? 0.5 : vnoise(vO.xy * 300.0 + vO.z * 200.0)) /* 형 12/26 '도는 금속판 검은 얼룩이 계속 오니까 더러운 느낌': 도는 판은 얼룩 없이 고른 새틴 */, kb); 
+    float bl = dot(alb, vec3(0.30, 0.59, 0.11)), kb = smoothstep(0.25, 0.45, bl) * smoothstep(0.03, 0.045, vO.y - (uWpl.y - uWpl.w));   /* 앞쪽 단추 줄은 그대로 */   /* 검은 금속(단추·추)은 그대로 */ alb = mix(alb, bl * vec3(1.18, 0.98, 0.66), 0.85 * WK * kb); rough = mix(rough, max(rough, 0.34) + 0.08 * WK * (uMode == 3 || uMode == 97 ? 0.5 : vnoise(vO.xy * 300.0 + vO.z * 200.0)) /* 형 12/26 '도는 금속판 검은 얼룩이 계속 오니까 더러운 느낌': 도는 판은 얼룩 없이 고른 새틴 */, kb); 
     /* 형 12/24 'LP3는 지난번처럼 오래된 느낌으로': 부품마다 붙어 다니는 변색 얼룩 + 아주 작은 녹 점 (가까이서만) */
     if (uWb0.w > 1.5 && uMode == 0) { vec2 pq = vec2(vO.x + vO.z * 0.7, vO.y - vO.z * 0.8); float pt = smoothstep(0.42, 0.78, vnoise(pq * 150.0 + 5.0) * 0.62 + vnoise(pq * 520.0) * 0.38) * kb, pd = smoothstep(0.80, 0.90, vnoise(pq * 1500.0 + 9.0)) * (0.25 + 0.75 * pt) * (1.0 - smoothstep(1.5e-4, 7e-4, px)) * kb;
     alb *= mix(vec3(1.0), vec3(0.60, 0.50, 0.36), pt * 0.62 * WK); alb = mix(alb, vec3(0.085, 0.050, 0.024), pd * 0.6 * WK); rough = min(rough + (pt * 0.16 + pd * 0.3) * WK, 0.9); } }

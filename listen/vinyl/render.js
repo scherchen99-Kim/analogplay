@@ -3,10 +3,10 @@
 import { softSlot } from '../cd/mono.js?v=6'; import { drawLed, touchIcons } from '../cd/dots.js?v=2';
 import * as G from './gl-util.js?v=wn7'; import { Acryl } from './acryl.js?v=ac2'; import { DustLid } from './dustlid.js?v=10'; import { sleeve, polyBag } from './sleeve.js?v=20'; import { boxItems, boxEnd, boxTop, isBox, slvOn, edgeCol, looseH, looseEnd } from './boxset.js?v=24'; import { DiscRefl } from './discrefl.js?v=dr9'; import { armKit } from '../armkit.js?v=ak10c'; /* LP 3 옛 톤암 (형 12/23) */ import { djKit } from '../djkit.js?v=dj3b'; /* LP 2 톤암 (형 12/23) */
 const LUX = new URLSearchParams(location.search).get('lux') !== '0';   /* 형 12/19 새 낮 방: 몬스테라 그림자 + 호두나무 책상 ('LP 낮방에서 돌은 없애고, 돌은 테이프 책상 전체로'). 옛 낮 방은 ?lux=0 */
-import { STD_VS, STD_FS, REC_VS, REC_FS, DEPTH_FS, KEY } from './shaders.js?v=nf4';
+import { STD_VS, STD_FS, REC_VS, REC_FS, DEPTH_FS, KEY } from './shaders.js?v=nf5';
 import { SolidAmp } from './amp-solid.js?v=7k'; import { ModernAmp } from './amp-modern.js?v=6';
 import { Lamps } from './lamps.js?v=57';
-import { TAU } from './dsp.js';
+import { TAU } from './dsp.js'; import { KEYK } from './keykit.js?v=1';   /* LP 3 낡은 금속 누름쇠 (형 12/26 '이 기기 디자인에 이 버튼이 맞나 … 감성코드로') */
 import { POST_END, PLUG_LEN, bindPost, bananaPlug, rcaPlug, RCA_LEN, SPK_R, RCA_R, braided } from './post.js?v=2';
 import { drawLabel } from './label.js?v=vl41';
 import {
@@ -290,6 +290,10 @@ export class Renderer {
       vPlate: m(G.rbox(-0.182, VF + 0.012, 0.150, 0.188, -0.028, DECK_Z, /* 상판이 나무에 묻혀 3mm만 보이게 (형 2026-11-29: 회색 띠) */ 0.030, 0.0018)),
       vArmBoard: m(G.rbox(0.150, -0.020, 0.257, 0.158, -0.028, DECK_Z - 0.001, 0.010, 0.002)),
       vKnob: m(G.merge(at(L([[0.0125, DECK_Z], [0.0125, DECK_Z + 0.010], [0.0110, DECK_Z + 0.0125], [0, DECK_Z + 0.0125]], 32), -0.118, -0.171))),
+      vKey: [0, 1, 2, 3].map((k) => { const c = -0.159 + 0.028 * k, [P, nf] = KEYK.prof(-0.1676, -0.1548, DECK_Z - 0.001, DECK_Z + 0.0046, DECK_Z + 0.0062, 0.0021); return [m(KEYK.loft(c - 0.0133, c + 0.0133, P, DECK_Z - 0.001, 0.0005, (i) => i < 2 || (i >= nf && i < P.length - 7))), m(KEYK.loft(c - 0.0133, c + 0.0133, P, DECK_Z - 0.001, 0.0005, (i) => i >= 2 && i < nf)), m(KEYK.loft(c - 0.0133, c + 0.0133, P, DECK_Z - 0.001, 0.0005, (i) => i >= P.length - 7))]; }),
+      vWell: m(G.rbox(-0.1732, -0.1685, -0.0608, -0.1539, DECK_Z, DECK_Z + 0.0008, 0.0010, 0.0002)), vEsc: m(G.rbox(-0.1748, -0.1701, -0.0592, -0.1523, DECK_Z, DECK_Z + 0.0006, 0.0018, 0.0003)),
+      vFad: (() => { const [P, nf] = KEYK.prof(-0.1755, -0.1605, DECK_Z, DECK_Z + 0.0078, DECK_Z + 0.0088, 0.0020); return [m(KEYK.loft(0.1262, 0.1338, P, DECK_Z, 0.0006, (i) => i < 0 || i < 2 || i >= nf)), m(KEYK.loft(0.1262, 0.1338, P, DECK_Z, 0.0006, (i) => i >= 2 && i < nf)), m(G.box(0.12975, -0.1744, DECK_Z + 0.0068, 0.13025, -0.1612, DECK_Z + 0.00865))]; })(),
+      vSlE: m(G.rbox(0.0835, -0.1742, 0.1765, -0.1618, DECK_Z, DECK_Z + 0.0004, 0.0022, 0.0002)),
       vBtn: [m(G.rbox(-0.167, -0.169, -0.151, -0.153, DECK_Z, DECK_Z + 0.0045, 0.002, 0.0008)), m(G.rbox(-0.139, -0.169, -0.123, -0.153, DECK_Z, DECK_Z + 0.0045, 0.002, 0.0008)), m(G.rbox(-0.111, -0.169, -0.095, -0.153, DECK_Z, DECK_Z + 0.0045, 0.002, 0.0008)), m(G.rbox(-0.083, -0.169, -0.067, -0.153, DECK_Z, DECK_Z + 0.0045, 0.002, 0.0008))], /* 글자 자리 때문에 7mm 뒤로 (형 2026-11-29) */ vLbl: m(G.box(VLBL[0], VLBL[1], DECK_Z + 0.00015, VLBL[2], VLBL[3], DECK_Z + 0.00016)), mLbl: m(G.box(MLBL[0], MLBL[1], DECK_Z + 0.00015, MLBL[2], MLBL[3], DECK_Z + 0.00016)), mLbl2: m(G.box(MLBL2[0], MLBL2[1], DECK_Z + 0.00015, MLBL2[2], MLBL2[3], DECK_Z + 0.00016)), /* 빈티지 사각 버튼 셋: 뒤쪽 버튼과 같은 x에서 시작, 순서는 스타일 1과 같음 (형 2026-11-29): 곡 시작 · 잠시 멈춤 · 멈춤 */
       vLevers: m(G.rbox(-0.158, 0.144, -0.118, 0.168, DECK_Z, DECK_Z + 0.003, 0.004, 0.001)),
       vDots: m(G.merge(...Array.from({ length: 96 }, (_, i) => { const a = i / 96 * Math.PI * 2, x = 0.1650 * Math.cos(a), y = 0.1650 * Math.sin(a); return G.box(x - 0.0011, y - 0.0011, -0.0172, x + 0.0011, y + 0.0011, -0.0118); }))), // 플래터 옆면 스트로브 점
@@ -1526,9 +1530,9 @@ void main() { ivec2 p = ivec2(gl_FragCoord.xy), sz = textureSize(uE, 0); if (tex
         [m.vPlinth, I, wood, 0.40, 0, 7, off, [st.vwood === 'black' ? 0.25 : 0.40, st.vwood === 'black' ? 0.06 : 0.15]], /* 검정 나무 받침은 더 어둡게 (형 2026-11-29) */
         [m.vPlate, I, pc, 0.72, 0.25, 8, off, [0.0, 0.45]], /* 해머톤 도장: 광택 코팅 없음 (형 2026-11-29) */ [m.vArmBoard, I, [0.014, 0.014, 0.015], 0.45, 0, 0, off, [0.4, 0.3]],
         [m.platter, spin, [0.50, 0.51, 0.53], 0.22, 1, 3, off], ...(st.toon ? [] : [[m.vDots, spin, [0.015, 0.015, 0.016], 0.5, 0, 0, off]]), /* 일러스트: 플래터 테두리 점(스트로브)은 오돌토돌해 보여 뺌 (형 2026-12-01) */ [m.mat, spin, [0.010, 0.010, 0.010], 0.9, 0, 0, off],
-        [m.spindle, I, CHROME, 0.14, 1, 1, off], /* 뒤쪽 사각 버튼은 기능이 없어 뺌 (형 2026-11-29) */ ...m.vBtn.map((mb, k) => [mb, G.T(0, VR, k === st.press ? -0.0025 : 0), SILVER, 0.18, 1, 0, off]),
-        [m.fader, G.T((st.faderY || 0) - 0.036, 0.001, 0) /* 형 12/20 '볼륨 흰색판 안으로': 나무 위 → 흰 판 안 (아이폰 세로에서 화면 밖으로 잘려 Roon 볼륨을 못 만졌음) */, [0.028, 0.028, 0.030], 0.42, 0.3, 0, off], [m.slot, (() => { const M = G.T(-0.036 + 0.175 * 0.1, 0.001, 0); M[0] = 0.9; return M; })() /* 형 12/20 '왼쪽은 10프로 줄여' */, [0.004, 0.004, 0.004], 0.25, 0, 0, off], // 흰 판 윗면
-        ...m.vLed.map((mb, k) => [mb, G.T(0, VR, st.press === k ? -0.0025 : 0), [0.62, 0.62, 0.62], 0.3, 0, 0, k === 2 ? glow(bOn[2], [1.0, 0.10, 0.07]) : glow(bOn[k])]));
+        [m.spindle, I, CHROME, 0.14, 1, 1, off], /* 뒤쪽 사각 버튼은 기능이 없어 뺌 (형 2026-11-29) */ [m.vEsc, G.T(0, VR, 0), [0.030, 0.028, 0.026], 0.5, 0.3, 0, off], [m.vWell, G.T(0, VR, 0), [0.004, 0.004, 0.004], 0.7, 0, 0, off], ...m.vKey.flatMap(([a, b, e], k) => { const M = G.T(0, VR, k === st.press ? -0.0022 : 0); return [[a, M, [0.265, 0.250, 0.222], 0.40, 0.88, 0, off], [b, M, [0.50, 0.485, 0.45], 0.30, 0.95, 0, off], [e, M, [0.05, 0.047, 0.042], 0.75, 0, 0, off, [0, 0.7]]]; }),
+        ...((M) => [[m.vFad[0], M, [0.265, 0.250, 0.222], 0.40, 0.88, 0, off], [m.vFad[1], M, [0.50, 0.485, 0.45], 0.30, 0.95, 0, off], [m.vFad[2], M, [0.012, 0.012, 0.012], 0.6, 0, 0, off]])(G.T((st.faderY || 0) - 0.036, 0.001, 0)), [m.vSlE, (() => { const M = G.T(-0.036 + 0.175 * 0.1, 0.001, 0); M[0] = 0.9; return M; })(), [0.030, 0.028, 0.026], 0.5, 0.3, 0, off], [m.slot, (() => { const M = G.T(-0.036 + 0.175 * 0.1, 0.001, 0); M[0] = 0.9; return M; })() /* 형 12/20 '왼쪽은 10프로 줄여' */, [0.004, 0.004, 0.004], 0.25, 0, 0, off], // 흰 판 윗면
+        );
       if (st.toon || window.__vArmOld) items.push(
         [m.tower, I, [0.020, 0.020, 0.022], 0.38, 0.6, 0, off], [m.postV, I, [0.020, 0.020, 0.022], 0.38, 0.6, 0, off], [m.towerCap, I, SILVER, 0.16, 1, 0, off], [m.cueLever, cueM, SILVER, 0.16, 1, 0, off],
         [m.vTube, arm, SILVER, 0.12, 1, 1, off], [m.vRear, armV, SILVER, 0.12, 1, 1, off], [m.weight, armV, [0.025, 0.025, 0.027], 0.35, 0.6, 0, off], [m.dial, armV, CHROME, 0.28, 1, 0, off],
@@ -1537,7 +1541,7 @@ void main() { ivec2 p = ivec2(gl_FragCoord.xy), sz = textureSize(uE, 0); if (tex
         const K = this._vK = this._vK || armKit(gl, { px: this._vPiv[0], py: this._vPiv[1], H: PIVOT_H, deck: DECK_Z - 0.001, rest: this._vRest, path: VTUBE }), P = (A, M) => { for (const [mm, c, ro, me] of A) items.push([mm, M, c, ro, me, 0, off]); };
         const A3 = window.__cadTry !== 0 /* 형 12/24 '세 대 다 바꿔' */ ? this._armN('arm3.bin?v=1', ['fixN', 'fixS', 'fixB', 'swN', 'swS', 'lfB', 'tube', 'lfS', 'lfN', 'head', 'cueM', 'cueB']) : null, F3 = A3 && G.T(this._vPiv[0], this._vPiv[1], PIVOT_H), W3 = A3 && G.chain(F3, G.Rz(st.al));   /* 3D Builds로 설계한 옛 정밀 톤암 */
         if (A3) { const N3 = [[0.50, 0.495, 0.48], 0.32, 0.85, 0, off], S3 = [[0.60, 0.60, 0.60], 0.17, 1, 0, off], B3 = [[0.0175, 0.0150, 0.0125], 0.56, 0, 0, off];   /* 볕에 바랜 옛 검은 수지 */
-          items.push([A3.fixN, F3, ...N3], [A3.fixS, F3, ...S3], [A3.fixB, F3, ...B3], [A3.swN, W3, ...N3], [A3.swS, W3, ...S3], [A3.lfB, arm, ...B3], [A3.tube, arm, ...S3], [A3.lfS, arm, ...S3], [A3.lfN, arm, ...N3], [A3.head, arm, ...N3], [A3.cueM, cueM, ...S3], [A3.cueB, cueM, ...B3]); }
+          items.push([A3.fixN, F3, ...N3], [A3.fixS, F3, ...S3], [A3.fixB, F3, ...B3], [A3.swN, W3, ...N3], [A3.swS, W3, ...S3], [A3.lfB, arm, ...B3], [A3.tube, arm, [0.62, 0.60, 0.555], 0.34, 0.90, 97, off] /* 형 12/26 '불에 그을린 느낌': 거울 대신 헤드셸과 같은 은은한 니켈, 얼룩 없음 */, [A3.lfS, arm, ...S3], [A3.lfN, arm, ...N3], [A3.head, arm, ...N3], [A3.cueM, cueM, ...S3], [A3.cueB, cueM, ...B3]); }
         else { P(K.W, I); P(K.L, cueM); items.push([K.tube, arm, [0.60, 0.60, 0.60], 0.16, 1, 0, off]); P(K.V, armV); }
         { const h = A3 ? [0.017969, 0.005528, -0.01735] : K.hook, HM = A3 ? W3 : armV, a = [0, 1, 2].map((k) => HM[k] * h[0] + HM[4 + k] * h[1] + HM[8 + k] * h[2] + HM[12 + k]), d = (A3 ? [this._vPiv[0] + 0.030, this._vPiv[1] - 0.019, PIVOT_H - 0.0174] : K.loop).map((v, k) => v - a[k]), l = Math.hypot(...d), x = d.map((v) => v / l), y = [-x[1], x[0], 0], yl = Math.hypot(y[0], y[1]) || 1; y[0] /= yl; y[1] /= yl; const z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]; items.push([K.thread, new Float32Array([...d, 0, ...y, 0, ...z, 0, ...a, 1]), [0.55, 0.53, 0.48], 0.6, 0, 0, off]); }
         if (A3 && cad && !vCart) items.push(...cartItems(head)); else if (vCart) { const sp = A3 && cad ? this._armN('cart-spacer.bin?v=1', ['spacer']) : null; if (sp) items.push([sp.spacer, head, [0.0130, 0.0130, 0.0133], 0.42, 0, 0, off]); else P(A3 ? K.spacer : K.shell, head); items.push(...cantItems(head), ...cartItems(head)); } else P(A3 ? K.cart0 : K.H, head); }
@@ -1609,7 +1613,7 @@ void main() { ivec2 p = ivec2(gl_FragCoord.xy), sz = textureSize(uE, 0); if (tex
         [m.dTrans, Dz, [0.28, 0.29, 0.31], 0.45, 1, 0, off], [m.dTransC, Dz, [0.62, 0.32, 0.10], 0.35, 1, 0, off], ...this.dWires.map(([mm, c]) => [mm, Dz, c, 0.45, 0, 0, off]));
       this._clr = { edge: [dj ? m.dEdgeD : m.dEdgeL, Dz], items: [[dj ? m.djBody : m.body, Dz, 0.13, 0], [dj ? m.djPlate : m.plate, Dz, 0.10, 0], [dj ? m.djPlatter : m.aPlatter, spin, 0.16, 0], ...(dj && GLASSL && !IN2 ? [[m.dChassis, Dz, 0.10, 0]] : [])] };
     } else if (st.model === 'vintage' && st.vwood === 'clear') { /* 투명 LP 2 = 림(아이들러) 구동 */
-      const GLASS = [m.vPlinth, m.vPlate, m.vArmBoard, m.platter, m.vDots, m.mat]; for (let k = items.length - 1; k >= 0; k--) if (GLASS.includes(items[k][0])) items.splice(k, 1);
+      const GLASS = [m.vWell, m.vEsc, m.vSlE /* 투명: 누름쇠만 남기고 검은 홈·테두리는 뺌 */, m.vPlinth, m.vPlate, m.vArmBoard, m.platter, m.vDots, m.mat]; for (let k = items.length - 1; k >= 0; k--) if (GLASS.includes(items[k][0])) items.splice(k, 1);
       this._xrK = 1.8;   /* 빈티지는 받침이 깊고 판이 덮어서 속을 더 밝게 */
       const V = this.vI, idl = G.chain(G.T(V.IX, V.IY, 0), G.Rz(-st.thp * V.RIM / V.RI)), stp = G.chain(G.T(V.PX, V.PY, 0), G.Rz(st.thp * V.RIM / V.PS));   /* 아이들러는 판과 같은 쪽, 풀리는 반대로 빨리 */
       this._xrN = items.length;
@@ -1736,7 +1740,7 @@ void main() { ivec2 p = ivec2(gl_FragCoord.xy), sz = textureSize(uE, 0); if (tex
     if (this._jkM && !st.toon && !this._mir) { if (this._lsM && info) { looseEnd(gl, this, u, this._lsM, drawDisc, polyBag, () => { gl.useProgram(this.std.p); common(u); }, clrDisc ? null : m.edge); } boxEnd(gl, this, u, this._jkM); if (window.__slv !== 0 && slvOn(this)) sleeve(gl, this, u, this._jkM, common, items, boxTop(this) - 0.003); }   /* 재킷 겉비닐 (형 12/25) */
     if (st.model === 'vintage') { // 상판 인쇄 글자 (해머톤 판 위 검정)
       const tu = this.txt.u; gl.useProgram(this.txt.p); gl.uniform1f(tu.uLine, st.toon === 2 ? 1 : 0); gl.uniformMatrix4fv(tu.uVP, false, cam.vp); gl.uniformMatrix4fv(tu.uM, false, G.T(0, VR, 0));
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex.vlbl); gl.uniform1i(tu.uTex, 0); gl.uniform4f(tu.uRect, VLBL[0], VLBL[1], VLBL[2], VLBL[3]); gl.uniform4f(tu.uInk, 0.02, 0.02, 0.02, 0.82);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex.vlbl); gl.uniform1i(tu.uTex, 0); gl.uniform4f(tu.uRect, VLBL[0], VLBL[1], VLBL[2], VLBL[3]); if (st.vplate === 'black') gl.uniform4f(tu.uInk, 0.62, 0.59, 0.53, 0.8); else gl.uniform4f(tu.uInk, 0.02, 0.02, 0.02, 0.82);
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
       gl.bindVertexArray(this.m.vLbl.vao); gl.drawArrays(gl.TRIANGLES, 0, this.m.vLbl.count);
       gl.depthMask(true); gl.disable(gl.BLEND);   /* 형 12/20: 나무 위 글자는 없음 (볼륨이 흰 판으로 들어옴) */

@@ -3,7 +3,7 @@
 import { softSlot } from '../cd/mono.js?v=6'; import { drawLed, touchIcons } from '../cd/dots.js?v=2';
 import * as G from './gl-util.js?v=wn7'; import { Acryl } from './acryl.js?v=ac2'; import { DustLid } from './dustlid.js?v=10'; import { sleeve, polyBag } from './sleeve.js?v=20'; import { boxItems, boxEnd, boxTop, isBox, slvOn, edgeCol, looseH, looseEnd } from './boxset.js?v=24'; import { DiscRefl } from './discrefl.js?v=dr9'; import { armKit } from '../armkit.js?v=ak10c'; /* LP 3 옛 톤암 (형 12/23) */ import { djKit } from '../djkit.js?v=dj3b'; /* LP 2 톤암 (형 12/23) */
 const LUX = new URLSearchParams(location.search).get('lux') !== '0';   /* 형 12/19 새 낮 방: 몬스테라 그림자 + 호두나무 책상 ('LP 낮방에서 돌은 없애고, 돌은 테이프 책상 전체로'). 옛 낮 방은 ?lux=0 */
-import { STD_VS, STD_FS, REC_VS, REC_FS, DEPTH_FS, KEY } from './shaders.js?v=nf5';
+import { STD_VS, STD_FS, REC_VS, REC_FS, DEPTH_FS, KEY } from './shaders.js?v=nf9';
 import { SolidAmp } from './amp-solid.js?v=7k'; import { ModernAmp } from './amp-modern.js?v=6';
 import { Lamps } from './lamps.js?v=57';
 import { TAU } from './dsp.js'; import { KEYK } from './keykit.js?v=1';   /* LP 3 낡은 금속 누름쇠 (형 12/26 '이 기기 디자인에 이 버튼이 맞나 … 감성코드로') */
@@ -1702,7 +1702,7 @@ void main() { ivec2 p = ivec2(gl_FragCoord.xy), sz = textureSize(uE, 0); if (tex
     };
     const drawDisc = (LM) => { let u;   /* LM = 상자 밑에 깐 판 자리 (형 12/25) */
     u = this.rec.u;
-    gl.useProgram(this.rec.p); common(u); if (u.uVcK) gl.uniform2fv(u.uVcK, window.__vcK || [0.50, 0.45]); if (u.uLow) gl.uniform1f(u.uLow, window.__low != null ? window.__low : !PHONE_Q && gl.canvas.width < gl.canvas.clientWidth * 1.6 ? 1 : st.near ? 0.3 /* 낮은 각도에서만 홈 평균 (셰이더) */ : 0); gl.uniformMatrix4fv(u.uM, false, LM || discM);
+    gl.useProgram(this.rec.p); common(u); if (u.uVcK) gl.uniform2fv(u.uVcK, window.__vcK || [0.50, 0.45]); if (u.uGrn) gl.uniform1f(u.uGrn, window.__grn == null ? 1.25 : window.__grn); if (u.uNdl) { const n = st.near && st.ndl && !st.toon ? st.ndl : null, k = window.__nrBlk || [0.72, 0.022]; gl.uniform4f(u.uNdl, n ? n[0] : 0, n ? n[1] : 0, n ? k[0] : 0, k[1]); } if (u.uLow) gl.uniform1f(u.uLow, window.__low != null ? window.__low : !PHONE_Q && gl.canvas.width < gl.canvas.clientWidth * 1.6 ? 1 : st.near ? 0.3 /* 낮은 각도에서만 홈 평균 (셰이더) */ : 0); gl.uniformMatrix4fv(u.uM, false, LM || discM);
     gl.uniform3fv(u.uWarp, LM ? [0, 0, 0] : info.warp); gl.uniform4fv(u.uScr, info.scr); gl.uniform1i(u.uNScr, info.nScr);
     gl.uniform1f(u.uRLo, info.rLo); gl.uniform1f(u.uRHi, info.rHi); gl.uniform1f(u.uRows, info.rows);
     gl.uniform1f(u.uRevEnd, info.revEnd); gl.uniform1f(u.uW, GROOVE_W); gl.uniform1f(u.uDust, info.dust); gl.uniform4fv(u.uVc, vc[0]); gl.uniform3fv(u.uVc2, vc2); gl.uniform4fv(u.uMonoA, st.mono && !st.mono.keepLabel ? [...st.mono.labA, 1] : [0, 0, 0, st.lbBlk ? 0.2 + 0.1 * (window.__lbK || 0.5 /* 형 12/18 "지나치게 검던데": 0.22 → 0.5, 검은 종이로 보이게 */) : 0]); gl.uniform3fv(u.uMonoB, st.mono ? st.mono.labB : [1, 1, 1]);

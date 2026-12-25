@@ -652,7 +652,7 @@ void main() {
 export const REC_FS = PRE + `
 in vec3 vP, vN; in vec2 vQ; out vec4 o;
 uniform mat4 uM; uniform sampler2D uLut, uVis, uLabel; uniform sampler2D uPd; /* 내 사진 판 (형 2026-12-06: 미미 사진) */
-uniform float uLc; /* 투명 라벨 (형 12/25 '라벨도 투명 만들어줄래? 다 비치면 멋질 것 같아서'): 투명 판에서 라벨 자리도 판과 같은 맑은 유리 */ uniform float uLow; /* 1배 화면(형 윈도우)이면 1 — 화소보다 가는 홈·라벨 끝을 여러 점 평균으로 (형 12/21 '이 부분 정말 못 봐줄 정도') */ uniform vec2 uVcK; /* 홈 반짝임 세기: 스탠드, 관 */ uniform float uRLo, uRHi, uRows, uRevEnd, uW, uDust, uClear; uniform vec4 uScr[12]; uniform int uNScr; uniform vec4 uVc; uniform vec3 uVc2; uniform vec4 uMonoA; uniform vec3 uMonoB;   /* 한 색 모드 라벨: 어두운 색(rgb)~밝은 색, a=켬 */   /* 판 색깔 (형 2026-12-06): a 0=검정 1=한 색 2=마블(rgb↔uVc2) */
+uniform float uLc; /* 투명 라벨 (형 12/25 '라벨도 투명 만들어줄래? 다 비치면 멋질 것 같아서'): 투명 판에서 라벨 자리도 판과 같은 맑은 유리 */ uniform float uLow; /* 1배 화면(형 윈도우)이면 1 — 화소보다 가는 홈·라벨 끝을 여러 점 평균으로 (형 12/21 '이 부분 정말 못 봐줄 정도') */ uniform float uGrn; uniform vec4 uNdl; /* 바늘 자리 xy · 검정 세기 · 남길 반지름 */ uniform vec2 uVcK; /* 홈 반짝임 세기: 스탠드, 관 */ uniform float uRLo, uRHi, uRows, uRevEnd, uW, uDust, uClear; uniform vec4 uScr[12]; uniform int uNScr; uniform vec4 uVc; uniform vec3 uVc2; uniform vec4 uMonoA; uniform vec3 uMonoB;   /* 한 색 모드 라벨: 어두운 색(rgb)~밝은 색, a=켬 */   /* 판 색깔 (형 2026-12-06): a 0=검정 1=한 색 2=마블(rgb↔uVc2) */
 float lut(float r) {
   float x = clamp((r - uRLo) / (uRHi - uRLo), 0.0, 1.0) * 2047.0; int i = int(floor(x));
   return mix(texelFetch(uLut, ivec2(i, 0), 0).r, texelFetch(uLut, ivec2(min(i + 1, 2047), 0), 0).r, x - float(i));
@@ -698,7 +698,7 @@ void main() {
     float sharp = clamp((uW - dist) / max(px, 1e-7) + 0.5, 0.0, 1.0);
     float cover = inside * mix(sharp, min(1.0, 2.0 * uW / pitch), smoothstep(0.25, 0.9, px / pitch));
     float vis = texture(uVis, vec2(fract(ph), (n + floor(ph) + 0.5) / uRows)).r;   // modulation of this revolution
-    if (uLow > 0.5 || (uLow > 0.2 && pw > 1.4e-4)) {   /* 바늘 가까이: 낮은 각도에서 홈이 점선으로 끊기던 것 (형 12/26 판 흐림을 빼고 드러남) */   /* 한 화소 안에 든 홈 다섯 군데를 재서 평균 — 줄이 점선으로 끊기지 않음 */
+    if (uLow > 0.5 || (uLow > 0.2 && pw > 5e-5)) {   /* 바늘 가까이: 낮은 각도에서 홈이 점선으로 끊기던 것 (형 12/26 판 흐림을 빼고 드러남) */   /* 한 화소 안에 든 홈 다섯 군데를 재서 평균 — 줄이 점선으로 끊기지 않음 */
       float sv = 0.0, sc = 0.0, si = 0.0;
       for (int k = 0; k < 5; k++) { float rk = r + (float(k) - 2.0) * 0.32 * pw, Rk = lut(rk), pk = 2e-4 / max(1e-5, abs(lut(rk - 1e-4) - lut(rk + 1e-4))), gk = Rk - ph, nk = floor(gk + 0.5), ik = step(0.01, Rk) * step(Rk, uRevEnd - 0.01) * step(rk, 0.1492), wk = 1.0 - 0.22 * abs(float(k) - 2.0);
         float dk = abs(fract(gk + 0.5) - 0.5) * pk, hk = clamp((uW - dk) / max(px, 1e-7) + 0.5, 0.0, 1.0);
@@ -829,6 +829,11 @@ void main() {
     o = vec4(sp + vec3(0.16) * rim + vec3(0.30) * e2 * rim, clamp(a + 0.5 * max(sp.r, max(sp.g, sp.b)), 0.0, 0.85));
     if (uHalo > 0.0) { float hi = max(0.1500 - r, 0.0); vec3 hc = tone(uHaloC * 0.055) * uHalo; o.rgb += hc * (0.95 * rim + 0.30 * exp(-hi / 0.010) + 0.20 * gcv * exp(-hi / 0.040)); o.a = clamp(o.a + 0.55 * rim * uHalo, 0.0, 0.92); }   /* 판 끝이 가장 밝고, 바깥 홈들이 빛을 조금씩 받아 안으로 갈수록 사라짐 */
     if (lbE) { o = mix(vec4(tone(pap), 1.0), o, smoothstep(0.0, 1.3, (r - 0.05) / pw)); } return; }
+  if (uNdl.z > 0.0 && uClear < 0.5) {   /* 형 12/26 'LP의 검은색 느낌이 조명 때문에 덜 난다, 바늘 닿는 부분 빼고 개선' (바늘 가까이 화면): 판에 고르게 깔린 갈색 빛을 눌러 검정으로, 바늘 둘레와 밝은 빛줄기는 남김 */
+    vec2 nd = vP.xy - uNdl.xy; float nn = exp(-dot(nd, nd) / (2.0 * uNdl.w * uNdl.w)), nl = dot(c, vec3(0.30, 0.59, 0.11)); vec3 q = mix(c, vec3(nl) * vec3(1.03, 1.0, 0.96), 0.45) * mix(1.0 - uNdl.z, 1.0 - uNdl.z * 0.45, smoothstep(0.03, 0.22, nl)); c = mix(q, c, nn);
+    if (r > 0.05 && r < 0.1492) {   /* 형 12/26 '골이 없고 뿌예' (한 곡 20분 판): 홈 간격 0.1mm는 화소보다 가늘어 면으로 뭉개짐 → 음량 따라 굵기가 달라지는 가는 동심원 결. 화소보다 가는 층은 저절로 빠짐 */
+      float gr = 0.0, sc = 3.0e-4; for (int i = 0; i < 4; i++) { gr += (i == 0 ? 1.1 : i == 1 ? 0.95 : i == 2 ? 0.45 : 0.30) * (1.0 - smoothstep(0.30, 0.75, pw / sc)) * (vno(vec2(r / sc, 3.0 + float(i) * 7.3)) - 0.5); sc *= 2.3; }
+      float gp = clamp((gvi - 0.015) / 0.30, 0.0, 1.0); c *= clamp(1.0 + uGrn * gr, 0.62, 2.0) * mix(1.0, mix(0.22, 1.0, gp), step(0.001, uGrn)); } }   /* 곡 사이 줄은 결보다 확실히 검게: 바늘 맞추는 기준 */
   if (lbE && uClear < 0.5 && uToon < 0.5 && !bh && !(uVc.a > 4.5 && uVc.a < 5.5 && uVc.r + uVc.g < 0.005)) {   /* 라벨 끝: 어떤 색 판이든 바깥 한 화소를 라벨 색과 섞음 */
     vec3 lc = tone(pap * (uTpA.w < 0.5 && uMonoA.a > 0.2 && uMonoA.a < 0.35 ? (uMonoA.a - 0.2) * 10.0 : 1.0));
     o = vec4(mix(lc, tone(c), smoothstep(0.0, 1.3, (r - 0.05) / pw)), 1.0); return; }

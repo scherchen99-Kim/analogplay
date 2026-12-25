@@ -3,7 +3,7 @@
 // 판 그림·표시창·픽업·셰이더는 CD 1 것을 같이 씀 (CD 2와 같은 방식).
 import { cdMech, swapIn } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4';
-import * as G from '../vinyl/gl-util.js'; import { PopRoom } from './poproom.js?v=57b';
+import * as G from '../vinyl/gl-util.js'; import { PopRoom } from './poproom.js?v=58';
 
 function drawIcon(x, k, cx, cy, h) { const tri = (x0, d, w) => { x.moveTo(x0, cy - h / 2); x.lineTo(x0 + d * w, cy); x.lineTo(x0, cy + h / 2); x.closePath(); }; x.beginPath();
   if (k === 'play') { const w = h * 0.87; tri(cx - w / 2, 1, w); }

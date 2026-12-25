@@ -38,7 +38,7 @@ function diceCube(h, r, k = 8) { const v = [], a = h - r, T = []; for (let i = 0
   return new Float32Array(v); }
 /* 형 12/19 'CD도 밤 모드, 천장조명 활용': 해를 끄고 천장에 매달린 공 조명이 빛과 그림자를 만듦. p = 화면 밖 앞쪽에 매달린 공(주 조명), c = 빛 색, R = 퍼지는 크기 */
 const PEN = { p: [-0.20, -0.30, 0.52], c: [13.6, 11.0, 8.2], R: 0.045, g: 5, gr: 0.016, e: [1.35, 1.06, 0.70], dark: 0.86 };
-const SUN = { d: [-0.78, -0.40, 0.48], c: [3.3, 3.05, 2.55] };   /* 왼쪽 위 창으로 드는 오후 햇살 */
+/* 형 12/25 'CD 낮 그림자가 저렇게 맞음?': 해가 낮아(전 높이 0.48, 빛 3.3) 그림자가 물건 높이의 1.8배로 늘어지고 창틀 그림자와 뒤엉켰음 → 해를 높이고, 창틀 무늬는 기기·케이스 둘레를 피함(uGobo 11) */ const SUN = { d: [-0.62, -0.42, 0.80], c: [1.75, 1.62, 1.38] };   /* 왼쪽 위 창으로 드는 오후 햇살 */
 
 export class PopRoom {
   constructor(gl, FLOOR, o) { const m = (d) => G.mesh(gl, d); this.gl = gl; this.F = FLOOR; this.o = o; const F = FLOOR;
@@ -72,7 +72,7 @@ export class PopRoom {
     if (!this.lvp || this.lni !== ni) { this.lni = ni; const eye = c0.map((v, i) => v + SD[i] * 1.2); this.lvp = G.mul(G.ortho(-0.85, 0.85, -0.85, 0.85, 0.2, 2.6), G.lookAt(eye, c0).m); }
     this.k = k; this.SD = SD; this.P = POPS[(st.pop && st.pop.c) || POP0] || POPS[POP0]; this.on = k > 0 && !window.__shotBare; return this.on ? this.lvp : baseLvp; }
   clear() { const c = this.P.clr, k = this.k * (1 - 0.92 * this.n); this.gl.clearColor(0.004 + c[0] * k, 0.004 + c[1] * k, 0.005 + c[2] * k, 1); }
-  uni(u) { const gl = this.gl; if (u.uDayLP) gl.uniform1f(u.uDayLP, 0); if (u.uGlb) gl.uniform4fv(u.uGlb, this.GLB.flatMap(([x, y, z, r]) => [x, y, z, this.on ? this.k * (5 + (this.Q.g - 5) * this.n) * r / 0.06 : 0])); if (u.uDay) gl.uniform4f(u.uDay, this.SD[0], this.SD[1], this.SD[2], this.on ? this.k : 0); if (u.uSunC) gl.uniform3fv(u.uSunC, (this.ni ? this.Q.c : SUN.c).map((v) => v * (this.nk ?? 1))); if (u.uKeyP && this.KP) gl.uniform3fv(u.uKeyP, this.KP); if (u.uGobo && this.ni) gl.uniform4f(u.uGobo, -2, this.Q.R, this.Q.gr, 0); else if (u.uGobo) gl.uniform4f(u.uGobo, window.__gob2 == null ? 10 : window.__gob2, 0.4, 0.55, performance.now() / 1000); }   /* 10 = 창문 햇살만 (형 12/20 '나뭇잎을 빼자', 전: 3 나뭇잎) */
+  uni(u) { const gl = this.gl; if (u.uDayLP) gl.uniform1f(u.uDayLP, 0); if (u.uGlb) gl.uniform4fv(u.uGlb, this.GLB.flatMap(([x, y, z, r]) => [x, y, z, this.on ? this.k * (5 + (this.Q.g - 5) * this.n) * r / 0.06 : 0])); if (u.uDay) gl.uniform4f(u.uDay, this.SD[0], this.SD[1], this.SD[2], this.on ? this.k : 0); if (u.uSunC) gl.uniform3fv(u.uSunC, (this.ni ? this.Q.c : SUN.c).map((v) => v * (this.nk ?? 1))); if (u.uKeyP && this.KP) gl.uniform3fv(u.uKeyP, this.KP); if (u.uGobo && this.ni) gl.uniform4f(u.uGobo, -2, this.Q.R, this.Q.gr, 0); else if (u.uGobo) gl.uniform4f(u.uGobo, window.__gob2 == null ? 11 : window.__gob2, 0.4, 0.55, performance.now() / 1000); }   /* 10 = 창문 햇살만 (형 12/20 '나뭇잎을 빼자', 전: 3 나뭇잎) */
   /* 그림자 지도에 넣을 것: 펜던트 */
   get SP() { const q = typeof window !== 'undefined' && window.__phPopSP; return q ? [(this.o.fx || 0) + q[0], q[1], this._SP[2]] : this._SP; }   /* q[0] = 기기 오른쪽 끝에서 떨어진 거리 */   /* 형 12/18 아이폰 가로: 스피커 조금 뒤로·CD 가까이 */
   spkBase() { const S = this.SP, a = -0.32, c = Math.cos(a), n = Math.sin(a), r = G.ident(); r[0] = c; r[1] = n; r[4] = -n; r[5] = c; return G.chain(G.T(S[0], S[1], S[2]), r); }   /* 형 12/16 '스피커 자연스럽게 각도 틀어, 앰프(CD)랑 같은 각도 말고': 약 18° 안쪽(CD 쪽)으로 */

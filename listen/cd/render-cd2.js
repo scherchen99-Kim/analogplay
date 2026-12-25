@@ -3,7 +3,7 @@
 // CD 1 렌더러의 판 그림·표시창·셰이더를 같이 씀. 상표·모델명 없음.
 import { cdMech, swapIn } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4';
-import * as G from '../vinyl/gl-util.js'; import { PopRoom } from './poproom.js?v=57b';
+import * as G from '../vinyl/gl-util.js'; import { PopRoom } from './poproom.js?v=58';
 
 /* 재생 기호를 글꼴 대신 도형으로 (형 2026-12-02: 아이폰 사파리에서 ◀▶❚ 글자가 뭉개져 구분 안 됨) */
 function drawIcon(x, k, cx, cy, h) { const tri = (x0, d, w) => { x.moveTo(x0, cy - h / 2); x.lineTo(x0 + d * w, cy); x.lineTo(x0, cy + h / 2); x.closePath(); }; x.beginPath();

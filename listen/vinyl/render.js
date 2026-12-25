@@ -3,7 +3,7 @@
 import { softSlot } from '../cd/mono.js?v=6'; import { drawLed, touchIcons } from '../cd/dots.js?v=2';
 import * as G from './gl-util.js?v=wn7'; import { Acryl } from './acryl.js?v=ac2'; import { DustLid } from './dustlid.js?v=10'; import { sleeve, polyBag } from './sleeve.js?v=19'; import { boxItems, boxEnd, boxTop, isBox, slvOn, edgeCol, looseH, looseEnd } from './boxset.js?v=21'; import { DiscRefl } from './discrefl.js?v=dr9'; import { armKit } from '../armkit.js?v=ak10c'; /* LP 3 옛 톤암 (형 12/23) */ import { djKit } from '../djkit.js?v=dj3b'; /* LP 2 톤암 (형 12/23) */
 const LUX = new URLSearchParams(location.search).get('lux') !== '0';   /* 형 12/19 새 낮 방: 몬스테라 그림자 + 호두나무 책상 ('LP 낮방에서 돌은 없애고, 돌은 테이프 책상 전체로'). 옛 낮 방은 ?lux=0 */
-import { STD_VS, STD_FS, REC_VS, REC_FS, DEPTH_FS, KEY } from './shaders.js?v=tb9';
+import { STD_VS, STD_FS, REC_VS, REC_FS, DEPTH_FS, KEY } from './shaders.js?v=tb15';
 import { SolidAmp } from './amp-solid.js?v=7k'; import { ModernAmp } from './amp-modern.js?v=6';
 import { Lamps } from './lamps.js?v=57';
 import { TAU } from './dsp.js';
@@ -1375,7 +1375,7 @@ void main() { ivec2 p = ivec2(gl_FragCoord.xy), sz = textureSize(uE, 0); if (tex
     if (u.uAmpL) { const L = this._ampL; gl.uniform4f(u.uAmpL, L ? L[0] : 0, L ? L[1] : 0, L ? L[2] : 0, L ? L[3] * L[3] * 10 : 0); } }
   moodOff() {   /* LP 무드 값 지우기 — CD·TAPE가 같은 그리기 프로그램을 써서 남아 있던 것 (형 12/12) */
     const gl = this.gl; for (const k in this) { const q = this[k]; if (!q || !q.p || !q.u || !(q.u.uDark || q.u.uAmpL || q.u.uLampL)) continue; gl.useProgram(q.p); const u = q.u;
-      if (u.uDark) gl.uniform1f(u.uDark, 0); if (u.uDayLP) gl.uniform1f(u.uDayLP, 0); /* 12/20 LP 낮 방의 '검정 누르기'가 CD에 남아 CD 4가 시커멓게 얼룩지던 것 */ for (const n of ['uAmpL', 'uLampL', 'uLedL']) if (u[n]) gl.uniform4f(u[n], 0, 0, 0, 0); }
+      if (u.uDark) gl.uniform1f(u.uDark, 0); if (u.uLift) gl.uniform1f(u.uLift, 0); if (u.uHalo) gl.uniform1f(u.uHalo, 0); if (u.uDayLP) gl.uniform1f(u.uDayLP, 0); /* 12/20 LP 낮 방의 '검정 누르기'가 CD에 남아 CD 4가 시커멓게 얼룩지던 것 */ for (const n of ['uAmpL', 'uLampL', 'uLedL']) if (u[n]) gl.uniform4f(u[n], 0, 0, 0, 0); }
     if (this._flOn) { this._flOn = false; gl.useProgram(this.std.p); gl.uniform3f(this.std.u.uReflP, 1, 1, 0); }
     this._ampM = this._occ = this.ampSpots = this._ampL = this._ampO = this._lampP = this._ledL = this._spkL = null; this.lampBtn = this.lampHead = null; }
   /* 가만히 있는 건 그대로 (형 12/18 '무드화면부터 무거운거 고쳐줘'): 한 장 그리는 시간의 대부분이 바닥·스피커·앰프·반사처럼 안 움직이는 것이었음.
@@ -1676,7 +1676,7 @@ void main() { ivec2 p = ivec2(gl_FragCoord.xy), sz = textureSize(uE, 0); if (tex
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.tex.shadow);
     const common = (u) => {
       if (u.uDark) gl.uniform1f(u.uDark, Math.max(0, Math.min(0.95, st.dark || 0)));   /* 무드: 방 불 끄기 */
-      if (u.uDayLP) gl.uniform1f(u.uDayLP, this._day ? (LUX ? 2 : 1) : 0); if (u.uDay) { if (this._day) { const W = window.__lpDayO || {}; gl.uniform4f(u.uDay, this._sd[0], this._sd[1], this._sd[2], 1); if (u.uSunC) gl.uniform3fv(u.uSunC, W.c || (LUX ? [4.5, 3.75, 2.75] : [3.4, 3.12, 2.6])); if (u.uGobo) gl.uniform4f(u.uGobo, (this._gob = W.g == null ? (window.__gob || 10) : W.g) /* 창문 햇살만 (형 12/20 '나뭇잎을 빼자' — 전: 몬스테라 9, 나뭇잎 3) */, W.w == null ? 0.4 : W.w, W.o == null ? 0.6 : W.o, window.__gT != null ? window.__gT : performance.now() / 1000); if (u.uDark) gl.uniform1f(u.uDark, W.dk == null ? 0 : W.dk); } else gl.uniform4f(u.uDay, 0, 0, 0, 0); }   /* 낮 시험: 해 · 창 그림자 · 방 불 조금 */
+      if (u.uLift) gl.uniform1f(u.uLift, st.toon ? 0 : st.lift || 0); if (u.uHalo) gl.uniform1f(u.uHalo, st.toon ? 0 : st.halo || 0); if (u.uDayLP) gl.uniform1f(u.uDayLP, this._day ? (LUX ? 2 : 1) : 0); if (u.uDay) { if (this._day) { const W = window.__lpDayO || {}; gl.uniform4f(u.uDay, this._sd[0], this._sd[1], this._sd[2], 1); if (u.uSunC) gl.uniform3fv(u.uSunC, W.c || (LUX ? [4.5, 3.75, 2.75] : [3.4, 3.12, 2.6])); if (u.uGobo) gl.uniform4f(u.uGobo, (this._gob = W.g == null ? (window.__gob || 10) : W.g) /* 창문 햇살만 (형 12/20 '나뭇잎을 빼자' — 전: 몬스테라 9, 나뭇잎 3) */, W.w == null ? 0.4 : W.w, W.o == null ? 0.6 : W.o, window.__gT != null ? window.__gT : performance.now() / 1000); if (u.uDark) gl.uniform1f(u.uDark, W.dk == null ? 0 : W.dk); } else gl.uniform4f(u.uDay, 0, 0, 0, 0); }   /* 낮 시험: 해 · 창 그림자 · 방 불 조금 */
       if (u.uAmpO && this._ampO) { gl.uniform3fv(u.uAmpO, this._ampO); gl.uniform3f(u.uDeckB0, this._deckB[0], this._deckB[1], this._deckB[2]); gl.uniform3f(u.uDeckB1, this._deckB[3], this._deckB[4], this._deckB[5]); }
       if (u.uLedL) { const L = this._ledL; gl.uniform4f(u.uLedL, L ? L[0] : 0, L ? L[1] : 0, L ? L[2] : 0, L ? L[3] * 0.0004 : 0); }
       if (u.uSpk0) { const S = this._spkL || [0, 0, -9, 0, 0, -9]; gl.uniform3f(u.uSpk0, S[0], S[1], S[2]); gl.uniform3f(u.uSpk1, S[3], S[4], S[5]); } if (u.uSpkR0) { const S = (this._occ && this._occ[1]) || [0, 0, -9, 0, 0, -9]; gl.uniform3f(u.uSpkR0, S[0], S[1], S[2]); gl.uniform3f(u.uSpkR1, S[3], S[4], S[5]); } if (u.uSpkRad) gl.uniform1f(u.uSpkRad, this._occ ? this._spkRad || 0 : 0);   /* 형 12/12 '스피커 앞 바닥에 뒤 진공관 불빛': 오른쪽 스피커도 관 불빛을 가림 */

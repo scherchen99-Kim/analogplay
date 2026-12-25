@@ -3,7 +3,7 @@
 // 판 그림·픽업·셰이더는 CD 1 것을 같이 씀 (CD 2·3과 같은 방식).
 import { cdMech, swapIn } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4'; import { dispText, drawLed, touchIcons } from './dots.js?v=2';
-import * as G from '../vinyl/gl-util.js'; import { PopRoom } from './poproom.js?v=58';
+import * as G from '../vinyl/gl-util.js'; import { PopRoom } from './poproom.js?v=59';
 
 const U = 0.0004306, F0 = -0.080, B0 = F0 + 0.0012, TILT = 22.2 * Math.PI / 180;
 export const CD4 = {

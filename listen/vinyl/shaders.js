@@ -77,7 +77,7 @@ float gQg = 1.0; /* 윈도우 번역 시간 줄이기 (12/20): PRE = 한 점에�
 #endif
 /* 얇은 커튼: 흐리고 부드럽게, 주름 결만 살짝 */
 float gSil = 0.0;   /* 1 = 관 꼭대기 은막: 방에 없는 조명(스튜디오 조명판)을 비추지 않고 어두운 방의 은은한 명암만 (형 12/13 '문양 같은 허연 게 보기 싫어') */
-uniform float uHalo; /* 형 12/25 '판 밑 후광' → '넣어': LP 1 판 둘레에서 번지는 전구빛 0~1 */ uniform float uDayLP; /* 형 12/16 LP 낮 방: 벽이 없어 낮게 보면 바닥이 하얀 빈 조명을 비춰 허옇게 → 따뜻하고 어두운 방 색을 비춤 */
+uniform vec3 uHaloC; uniform float uHalo; /* 형 12/25 '판 밑 후광' → '넣어': LP 1 판 둘레에서 번지는 전구빛 0~1 */ uniform float uDayLP; /* 형 12/16 LP 낮 방: 벽이 없어 낮게 보면 바닥이 하얀 빈 조명을 비춰 허옇게 → 따뜻하고 어두운 방 색을 비춤 */
 vec3 env(vec3 r, float rough) {                      // what a reflection sees: a dark room with softboxes
   float s = 0.02 + 0.9 * rough, k = 1.0 / (1.0 + 7.0 * rough * rough);
   vec3 c = vec3(0.010, 0.010, 0.013) + 0.022 * smoothstep(-0.3, 0.7, r.z);
@@ -243,7 +243,7 @@ vec3 shade(vec3 P, vec3 N, vec3 alb, float rough, float metal, float ao) {
   vec3 c = brdf(N, V, LK, F0, diff, rough) * mix(KEYC, SUNC, dD) * (1.0 - 0.58 * tS) * sh * (dD > 0.0 ? (uTopL.w > 0.0 && !penOn() ? 0.80 : gb) : mix(pool(P), 1.0, gFlat)) + brdf(N, V, L3, F0, diff, rough) * RIMC * roomK() * (1.0 - dD) * ao + brdf(N, V, L2, F0, diff, rough) * FILLC;
   if (dD > 0.0) c += diff * ao * dD * (uDayLP > 1.5 ? 0.62 : 1.0) /* 새 방: 그늘을 더 깊게 */ * mix(vec3(1.0), penOn() ? vec3(0.17, 0.15, 0.14) /* 펜던트 밤: 따뜻하게 */ : vec3(0.30, 0.36, 0.50), min(uDark * 1.18, 1.0)) /* 형 12/19 밤 거실: 방에서 튀는 빛도 어둡고 푸르게 → 스탠드 불빛이 살아남 */ * (1.0 - 0.30 * smoothstep(0.0, 1.0, N.x) * step(P.x, -0.80) * 0.0 - 0.30 * smoothstep(0.0, 1.0, N.x) * (1.0 - step(P.x, -0.80)) - 0.25 * smoothstep(0.0, 1.0, N.y)) * (mix(vec3(0.24, 0.19, 0.13), vec3(0.30, 0.275, 0.24), smoothstep(-0.7, 1.0, N.z))   /* 형 12/14 '잔·접시 테두리 시커먼 선 — 가위로 오려 붙인 것 같아': 아래를 보는 면(접시 테 밑·잔 굽)에 밝은 나무 책상에서 튀어 오른 빛 */ + vec3(0.20, 0.175, 0.14) * smoothstep(-0.2, 1.0, -N.x) + vec3(0.42, 0.40, 0.36) * smoothstep(0.5, 1.0, N.x) * (1.0 - smoothstep(-0.93, -0.80, P.x)) * (0.75 + 0.25 * smoothstep(0.0, 1.0, P.z)));   /* 형 12/14 '윗쪽은 여전히': 창이 난 왼쪽 벽은 해는 못 받아도 햇빛 든 방에서 튀어 온 빛으로 밝음 → 모서리에서 칼같이 시커멓게 갈리지 않게 */   /* 밝은 방에서 튀어 온 빛: 위·창 쪽이 밝음 */
   vec3 lp = uLamp.xyz - P; float ld = length(lp);
-  if (uHalo > 0.0) { float hr = length(P.xy) - 0.1500; if (hr > -0.004) c += (vec3(0.055) + 0.35 * diff) * ao * vec3(26.0, 13.0, 5.6) * uHalo * exp(-max(hr, 0.0) / 0.0165) * exp(-max(P.z + 0.012, 0.0) / 0.012) * step(-0.070, P.z) * (P.z > -0.021 ? 1.0 : smoothstep(0.15, 0.75, N.z)); }   /* 몸통은 위를 보는 면만 (앞면은 윗판에 가려 안 닿음), 플래터 옆면은 그대로. 빛은 판 밑(플래터)에서 나와 몸통 윗면에만: 멀수록·판보다 높을수록 사라짐 */
+  if (uHalo > 0.0) { float hr = length(P.xy) - 0.1500; if (hr > -0.004) c += (vec3(0.055) + 0.35 * diff) * ao * uHaloC * uHalo * exp(-max(hr, 0.0) / 0.0165) * exp(-max(P.z + 0.012, 0.0) / 0.012) * step(-0.070, P.z) * (P.z > -0.021 ? 1.0 : smoothstep(0.15, 0.75, N.z)); }   /* 몸통은 위를 보는 면만 (앞면은 윗판에 가려 안 닿음), 플래터 옆면은 그대로. 빛은 판 밑(플래터)에서 나와 몸통 윗면에만: 멀수록·판보다 높을수록 사라짐 */
   if (dD > 0.0) for (int gi = 0; gi < 3; gi++) { if (uGlb[gi].w <= 0.0) continue; vec3 gp = uGlb[gi].xyz - P; float g2 = dot(gp, gp); c += diff * vec3(1.0, 0.86, 0.66) * uGlb[gi].w * (0.30 + 0.70 * max(dot(N, gp * inversesqrt(g2)), 0.0)) / (1.0 + g2 / (penOn() ? uGobo.z : 0.006)); }   /* 공 둘레 벽·바닥이 따뜻하게 밝아짐 (가까울수록 진하게) */
   c += brdf(N, V, lp / ld, F0, diff, max(rough, 0.3)) * uLampC * uLamp.w * 1.6 / (1.0 + ld * ld / 0.0012);
   if (uScrB.y > 0.0 && P.y < uScrB.z - 0.0005) {      // 화면 빛: 화면을 4x3 조각으로 나눠 각 조각에서 오는 빛을 더함 · 앞판 구멍 밖으로 가리면 안 옴 → 자연히 번진 빛 웅덩이

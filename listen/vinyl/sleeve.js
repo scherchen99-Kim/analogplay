@@ -5,9 +5,10 @@ const H = 0.157, N = 10;
 /* 단면: [재킷 가장자리에서 밖으로, 높이] — 붙인 변 / 입구 변 */
 const SEAL = [[-0.0010, 0.00345], [0.0006, 0.00330], [0.0011, 0.00270], [0.0026, 0.00100], [0.0030, 0.00085], [0.0080, 0.00085], [0.0083, 0.00060], [0.0083, 0.00005]];
 const OPEN = [[-0.0010, 0.00345], [0.0008, 0.00345], [0.0020, 0.00342], [0.0040, 0.00330], [0.0050, 0.00322], [0.0092, 0.00290], [0.0095, 0.00275], [0.0095, 0.00225]];
+let DZ = 0;   /* 두꺼운 재킷이면 윗면이 그만큼 올라감 */
 function loop(i) { const s = SEAL[i], q = OPEN[i], r = 0.0012 + Math.max(0, s[0]) * 0.55, o = [];   /* 네 모서리를 둥글게 도는 고리 */
   const x0 = -(H + s[0]), x1 = H + q[0], y0 = -(H + s[0]), y1 = H + s[0];
-  for (const [cx, cy, a0] of [[x1 - r, y1 - r, 0], [x0 + r, y1 - r, 1], [x0 + r, y0 + r, 2], [x1 - r, y0 + r, 3]]) for (let k = 0; k <= N; k++) { const a = (a0 + k / N) * Math.PI / 2, c = Math.cos(a), w = Math.max(0, c); o.push([cx + r * c, cy + r * Math.sin(a), s[1] + (q[1] - s[1]) * w * w * (3 - 2 * w)]); }
+  for (const [cx, cy, a0] of [[x1 - r, y1 - r, 0], [x0 + r, y1 - r, 1], [x0 + r, y0 + r, 2], [x1 - r, y0 + r, 3]]) for (let k = 0; k <= N; k++) { const a = (a0 + k / N) * Math.PI / 2, c = Math.cos(a), w = Math.max(0, c); o.push([cx + r * c, cy + r * Math.sin(a), s[1] + (s[1] > 0.0015 ? DZ : 0) + (q[1] + DZ * (i < 3 ? 1 : 0.5) - s[1] - (s[1] > 0.0015 ? DZ : 0)) * w * w * (3 - 2 * w)]); }
   return o; }
 const nrm = (a, b, c) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1; return n.map((x) => x / l); };
 function build(gl) { const L = SEAL.map((_, i) => loop(i)), top = [], side = [], line = [], n = L[0].length;
@@ -25,13 +26,13 @@ precision highp float; in vec3 vP; in vec3 vN; uniform sampler2D uT; uniform vec
 void main() { float nv = max(dot(normalize(vN), normalize(uEye - vP)), 0.0), F = (0.04 + 0.96 * pow(1.0 - nv, 5.0)) * uK; vec2 q = gl_FragCoord.xy / uRes, d = 4.0 / vec2(textureSize(uT, 0)); vec3 c = vec3(0.0);
   for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) c += textureLod(uT, q + vec2(i, j) * d, 2.5).rgb / 9.0;
   o = vec4(pow(pow(c, vec3(2.2)) * F, vec3(1.0 / 2.2)), 1.0); }`;
-function lampRefl(gl, base, common, m, P, items) { const Lp = base._lampP, cam = base.cam; if (!Lp || window.__slvR === 0) return;
+function lampRefl(gl, base, common, m, P, items, dz) { const Lp = base._lampP, cam = base.cam; if (!Lp || window.__slvR === 0) return;
   const it = items.filter((q) => q !== items[0] && q[1] && Math.hypot(q[1][12] - Lp[0], q[1][13] - Lp[1]) < 0.12 && Math.abs(q[1][14] - Lp[2]) < 0.5 && q[1] !== P); if (!it.length) return;
-  const vp = gl.getParameter(gl.VIEWPORT), W = Math.max(2, vp[2] >> 1), H = Math.max(2, vp[3] >> 1), h = P[14] + 0.00345, T = base._slvTx || (base._slvTx = { tex: gl.createTexture(), fbo: gl.createFramebuffer(), rb: gl.createRenderbuffer(), p: G.program(gl, VS, FS), W: 0, H: 0, key: '' });
+  const vp = gl.getParameter(gl.VIEWPORT), W = Math.max(2, vp[2] >> 1), H = Math.max(2, vp[3] >> 1), h = P[14] + 0.00345 + dz, T = base._slvTx || (base._slvTx = { tex: gl.createTexture(), fbo: gl.createFramebuffer(), rb: gl.createRenderbuffer(), p: G.program(gl, VS, FS), W: 0, H: 0, key: '' });
   gl.activeTexture(gl.TEXTURE0);
   if (T.W !== W || T.H !== H) { T.W = W; T.H = H; T.key = ''; gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
     gl.bindRenderbuffer(gl.RENDERBUFFER, T.rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, T.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, T.tex, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, T.rb); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
-  const key = [...cam.vp, ...cam.eye, ...Lp, it.length, window.__lpDay ? 1 : 0].map((v) => (+v).toFixed(4)).join() + it.map((q) => q[2].map((v) => v.toFixed(2)) + '/' + q[6].map((v) => v.toFixed(2))).join();
+  const key = [...cam.vp, ...cam.eye, ...Lp, h, it.length, window.__lpDay ? 1 : 0].map((v) => (+v).toFixed(4)).join() + it.map((q) => q[2].map((v) => v.toFixed(2)) + '/' + q[6].map((v) => v.toFixed(2))).join();
   if (T.key !== key) { T.key = key; const cc = gl.getParameter(gl.COLOR_CLEAR_VALUE), Mi = G.ident(); Mi[10] = -1; Mi[14] = 2 * h; const VP = G.mul(cam.vp, Mi), u = base.std.u;
     gl.bindTexture(gl.TEXTURE_2D, null); gl.bindFramebuffer(gl.FRAMEBUFFER, T.fbo); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND); gl.depthMask(true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(base.std.p); common(u); gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uEye, [cam.eye[0], cam.eye[1], 2 * h - cam.eye[2]]); gl.uniform2f(u.uClip, 1, h);
@@ -39,4 +40,4 @@ function lampRefl(gl, base, common, m, P, items) { const Lp = base._lampP, cam =
     gl.uniform1f(u.uChrome, 0); gl.uniform2f(u.uClip, 0, 0); common(u); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(vp[0], vp[1], vp[2], vp[3]); gl.clearColor(cc[0], cc[1], cc[2], cc[3]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.generateMipmap(gl.TEXTURE_2D); }
   const q = T.p.u; gl.useProgram(T.p.p); gl.uniformMatrix4fv(q.uVP, false, cam.vp); gl.uniformMatrix4fv(q.uM, false, P); gl.uniform3fv(q.uEye, cam.eye); gl.uniform2f(q.uRes, vp[2], vp[3]); gl.uniform1f(q.uK, window.__slvR == null ? 0.55 : window.__slvR); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.uniform1i(q.uT, 0);
   gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_COLOR, gl.ZERO, gl.ONE); gl.depthMask(false); gl.bindVertexArray(m._cp.flat.vao); gl.drawArrays(gl.TRIANGLES, 0, m._cp.flat.count); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindTexture(gl.TEXTURE_2D, null); gl.useProgram(base.std.p); }
-export function sleeve(gl, base, u, P, common, items) { const m = base._slv || (base._slv = build(gl)), K = window.__slv || (window.__lpDay || !base._lampP ? [0.03, 0.34, 1.0, 0.0004, 0.6] : [0.02, 0.10, 0.30, 0.0004, 0.6]) /* 밤엔 가장자리가 네온처럼 떠서 낮춤 */; drawClear(gl, u, P, [[m, ...K]]); if (common) lampRefl(gl, base, common, m, P, items); }
+export function sleeve(gl, base, u, P, common, items, dz = 0) { const C = base._slvMs || (base._slvMs = {}), dk = dz.toFixed(4), m = C[dk] || (DZ = dz, C[dk] = build(gl)), K = window.__slv || (window.__lpDay || !base._lampP ? [0.03, 0.34, 1.0, 0.0004, 0.6] : [0.02, 0.10, 0.30, 0.0004, 0.6]) /* 밤엔 가장자리가 네온처럼 떠서 낮춤 */; drawClear(gl, u, P, [[m, ...K]]); if (common) lampRefl(gl, base, common, m, P, items, dz); }

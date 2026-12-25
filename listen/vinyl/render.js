@@ -1,7 +1,7 @@
 // WebGL2 scene: a dark direct-drive style deck, the disc (drawn from the cut geometry) and the tonearm.
 // World = physics world: origin at the spindle, +x right, +y away from the viewer, +z up, metres.
 import { softSlot } from '../cd/mono.js?v=6'; import { drawLed, touchIcons } from '../cd/dots.js?v=2';
-import * as G from './gl-util.js?v=wn7'; import { Acryl } from './acryl.js?v=ac2'; import { DustLid } from './dustlid.js?v=10'; import { sleeve } from './sleeve.js?v=7'; import { boxItems, boxEnd, boxTop, slvOn, edgeCol } from './boxset.js?v=9'; import { DiscRefl } from './discrefl.js?v=dr9'; import { armKit } from '../armkit.js?v=ak10c'; /* LP 3 옛 톤암 (형 12/23) */ import { djKit } from '../djkit.js?v=dj3b'; /* LP 2 톤암 (형 12/23) */
+import * as G from './gl-util.js?v=wn7'; import { Acryl } from './acryl.js?v=ac2'; import { DustLid } from './dustlid.js?v=10'; import { sleeve } from './sleeve.js?v=9'; import { boxItems, boxEnd, boxTop, slvOn, edgeCol } from './boxset.js?v=11'; import { DiscRefl } from './discrefl.js?v=dr9'; import { armKit } from '../armkit.js?v=ak10c'; /* LP 3 옛 톤암 (형 12/23) */ import { djKit } from '../djkit.js?v=dj3b'; /* LP 2 톤암 (형 12/23) */
 const LUX = new URLSearchParams(location.search).get('lux') !== '0';   /* 형 12/19 새 낮 방: 몬스테라 그림자 + 호두나무 책상 ('LP 낮방에서 돌은 없애고, 돌은 테이프 책상 전체로'). 옛 낮 방은 ?lux=0 */
 import { STD_VS, STD_FS, REC_VS, REC_FS, DEPTH_FS, KEY } from './shaders.js?v=tb9';
 import { SolidAmp } from './amp-solid.js?v=7k'; import { ModernAmp } from './amp-modern.js?v=6';
@@ -962,7 +962,7 @@ export class Renderer {
     gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, this.tex.pd); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
-  setBox(n, t, a) { this.jkBox = { n: n || 1, t: String(t || ''), a: String(a || '') }; }   /* 앨범 장수와 옆면 글자 */
+  setBox(n, t, a, cd, mc) { this.jkBox = { cd: cd || 1, mc: mc || 1, n: n || 1, t: String(t || ''), a: String(a || '') }; }   /* 앨범 장수와 옆면 글자 */
   setJacket(img) {   /* 바닥 재킷 그림: 정사각으로 가운데 잘라 올림 */
     const gl = this.gl; this.jkOn = !!img; if (!img) return;
     const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, n = Math.min(w, h), S = Math.min(2048, n), c = document.createElement('canvas'); c.width = c.height = S;

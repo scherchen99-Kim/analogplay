@@ -27,17 +27,22 @@ export const pic = (P, r, z) => G.chain(P, G.T((r[0] + r[2]) / 2000, (r[1] + r[3
 const CDN = ['base', 'booklet', 'inlay', 'lid', 'strip', 'tray'];
 export const cdCase = (base) => base._armN('case-cd.bin?v=1', CDN);
 export const CD_COVER = [-53.28, -60, 66.5, 60, 9.1], CD_TITLE = [-69.3, -58.75, -57.3, 58.75, 8.1];
-export function cdCaseItems(base, P) { const A = cdCase(base); if (!A) return [];
+/* 3·4장 CD = 두 겹 케이스: 받침 두 개를 포개고 뚜껑은 위에 하나 (형 12/25) */
+export const CD2Z = 0.0098, cdTop = (P, n) => n > 2 ? G.chain(P, G.T(0, 0, CD2Z)) : P;
+export function cdCaseItems(base, P0, n = 1) { const A = cdCase(base); if (!A) return []; const P = cdTop(P0, n);
   const T = window.__caseT || [0.012, 0.012, 0.013];
-  return [[A.inlay, P, [0.50, 0.49, 0.46], 0.8, 0, 0, O], [A.tray, P, T, 0.40, 0, 0, O, [0.35, 0.4]], [A.booklet, P, [0.62, 0.61, 0.58], 0.8, 0, 0, O], [base.jacket, pic(P, CD_COVER, CD_COVER[4]), [0.5, 0.5, 0.5], 0.5, 0, 9, O]]; }
-export function cdCaseEnd(gl, base, u, P) { const A = cdCase(base); if (!A) return; const K = window.__caseK || { b: [0.05, 0.30, 0.62], s: [0, 0.02, 0.045], l: [0, 0.26, 0.80] };
-  drawClear(gl, u, P, [[A.base, ...K.b, 0.00028, 0.4], [A.strip, ...K.s, 0.00012, 0.25], [A.lid, ...K.l, 0.00030, 0.55]]); }
+  return [...(n > 2 ? [[A.inlay, P0, [0.50, 0.49, 0.46], 0.8, 0, 0, O], [A.tray, P0, T, 0.40, 0, 0, O, [0.35, 0.4]]] : []), [A.inlay, P, [0.50, 0.49, 0.46], 0.8, 0, 0, O], [A.tray, P, T, 0.40, 0, 0, O, [0.35, 0.4]], [A.booklet, P, [0.62, 0.61, 0.58], 0.8, 0, 0, O], [base.jacket, pic(P, CD_COVER, CD_COVER[4]), [0.5, 0.5, 0.5], 0.5, 0, 9, O]]; }
+export function cdCaseEnd(gl, base, u, P0, n = 1) { const A = cdCase(base); if (!A) return; const P = cdTop(P0, n); const K = window.__caseK || { b: [0.05, 0.30, 0.62], s: [0, 0.02, 0.045], l: [0, 0.26, 0.80] };
+  if (n > 2) drawClear(gl, u, P0, [[A.base, ...K.b, 0.00028, 0.4]]); drawClear(gl, u, P, [[A.base, ...K.b, 0.00028, 0.4], [A.strip, ...K.s, 0.00012, 0.25], [A.lid, ...K.l, 0.00030, 0.55]]); }
 /* ---- 카세트 케이스: 앞판(속지 주머니)·뒤판(기둥 둘)·접힌 속지·등 제목 + 새 카세트 모형 ---- */
 const TPN = ['back', 'card', 'front', 'spine'], CSN = ['hubL', 'hubR', 'label', 'labelB', 'liner', 'pad', 'pins', 'rollers', 'screws', 'shellB', 'shellF', 'spring', 'window'];
 const tpA = (base) => base._armN('case-tape.bin?v=1', TPN), csA = (base) => base._armN('cassette.bin?v=1', CSN), inC = (P) => G.chain(P, G.T(0, -0.0008, 0.0023));
 export const TP_CARD = [-50.5, -32.625, 50.5, 31.35, 15.77];
 const RX90 = (() => { const m = G.ident(); m[5] = 0; m[6] = 1; m[9] = -1; m[10] = 0; return m; })();   /* +Z → −Y */
 export const spineP = (P) => G.chain(P, G.T(0, -0.03362, 0.0085), RX90, SC(0.100 / 0.314, 0.0126 / 0.314, 0.02));
+/* 카세트 여러 개 (형 12/25 '테이프는 여러 장 있는 걸로 표현'): 케이스째 포개 쌓음. 손으로 쌓은 것처럼 조금씩 어긋남, 표지는 맨 위 */
+const STK = [[0, 0, 0], [0.0040, -0.0015, 0.060], [-0.0030, 0.0020, -0.045], [0.0025, -0.0010, 0.030]];
+export const TPZ = 0.0171, tapeStack = (P, n) => { const o = []; for (let i = 0; i < Math.min(STK.length, Math.max(1, n)); i++) o.push(i ? G.chain(P, G.T(STK[i][0], STK[i][1], TPZ * i), G.Rz(STK[i][2])) : P); return o; };
 export function tapeCaseItems(gl, base, P, shell, clear, paper) { const A = tpA(base), C = csA(base); if (!A || !C) return []; const M = inC(P), o = [[A.card, P, paper, 0.7, 0, 0, O]]; if (window.__tcEmpty) return o;
   const X = base._tcX || (base._tcX = { pack: G.mesh(gl, G.lathe([[0.007, 0.0092], [0.021, 0.0092], [0.021, 0.0028], [0.007, 0.0028], [0.007, 0.0092]], 72)) });
   o.push([C.hubL, M, [0.74, 0.74, 0.72], 0.42, 0, 0, O, [0.2, 0.9]], [C.hubR, M, [0.74, 0.74, 0.72], 0.42, 0, 0, O, [0.2, 0.9]], [X.pack, G.chain(M, G.T(-0.02068, 0.00162, 0)), [0.05, 0.028, 0.018], 0.42, 0, 0, O, [0.12, 0.5]], [C.screws, M, [0.60, 0.61, 0.63], 0.28, 0.9, 0, [0.008, 0.008, 0.0085], [0.2, 1.0]]);

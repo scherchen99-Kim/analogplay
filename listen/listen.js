@@ -5,15 +5,15 @@ import './conn.js?v=4'; /* Analog Play Connect 찾기 (형 2026-12-05) */
 import { ViewClock } from './viewclock.js?v=8'; import { ViewRoom, KEYD } from './viewroom.js?v=v11'; import { Cup3D } from './cup3d.js?v=5';
 import './am-shim.js?v=np31'; /* Apple Music (형 2026-12-07): ?am=1 이면 MusicKit으로 재생 — 데모보다 먼저: 마지막이 Apple Music이면 주소를 그 앨범으로 바꿔 둠 */ import './demo-shim.js?v=og2'; import './myalbums.js?v=bm2'; /* 내 앨범 (형 2026-12-11) */ /* ?demo=1: 서버 없이 무료 음원으로 재생 (형 2026-11-29) — 다른 import보다 먼저 */
 const LDG = '<span class="ldg" role="status"><i></i>Loading</span>';   /* 불러오는 중 = 도는 아이콘 + 작은 영어 글자 (형 12/13 '로딩 아이콘이랑 로딩중 글자 적게 영어로') */
-import { Renderer, glOf, shOf, DJF, CPF, SLIM } from './vinyl/render.js?v=rb95'; import { slowGL, warm, need } from './vinyl/gl-util.js?v=wn7'; import { dispText } from './cd/dots.js?v=2';
-import { lpCount } from './vinyl/boxset.js?v=9'; /* 앨범이 LP 몇 장인지 */
+import { Renderer, glOf, shOf, DJF, CPF, SLIM } from './vinyl/render.js?v=rb97'; import { slowGL, warm, need } from './vinyl/gl-util.js?v=wn7'; import { dispText } from './cd/dots.js?v=2';
+import { lpCount } from './vinyl/boxset.js?v=11'; /* 앨범이 LP 몇 장인지 */
 import { setCover as setCover0, paperLP, paperKey, setVintage, setSquare, setLabelInfo, setSide, setNoSide, shortWork } from './vinyl/label.js?v=vl38' /* render.js와 같은 v 필수: 다르면 모듈이 둘로 갈려 라벨이 빔 */;
-import { TapeRenderer, TAPE, TAPE_FIN, TAPE_FS } from './cd/render-tape.js?v=cs4';
-import { Cd2Renderer, CD2 } from './cd/render-cd2.js?v=mc5';
-import { Cd3Renderer, CD3 } from './cd/render-cd3.js?v=mc5';
-import { Cd4Renderer, CD4, facePt } from './cd/render-cd4.js?v=mc6'; import { Tape2Renderer, TAPE2 } from './cd/render-tape2.js?v=kc3';
-import { Tape3Renderer, TAPE3 } from './cd/render-tape3.js?v=cs4';
-import { CdRenderer, CD, CD_FS } from './cd/render-cd.js?v=kc4';
+import { TapeRenderer, TAPE, TAPE_FIN, TAPE_FS } from './cd/render-tape.js?v=cs5';
+import { Cd2Renderer, CD2 } from './cd/render-cd2.js?v=mc7';
+import { Cd3Renderer, CD3 } from './cd/render-cd3.js?v=mc7';
+import { Cd4Renderer, CD4, facePt } from './cd/render-cd4.js?v=mc7'; import { Tape2Renderer, TAPE2 } from './cd/render-tape2.js?v=kc5';
+import { Tape3Renderer, TAPE3 } from './cd/render-tape3.js?v=cs5';
+import { CdRenderer, CD, CD_FS } from './cd/render-cd.js?v=kc6';
 import { POPS } from './cd/poproom.js?v=57b';
 import { INK_KEYS, drawInk } from './cd/cd-ink.js?v=8';
 import { RadioRenderer, RADIO, radioFx, RADIO_FS } from './cd/render-radio.js?v=wn2s2c21dn';
@@ -1312,7 +1312,7 @@ async function albCredits(a) { const T = a.tracks || []; if (!a.title || !T.leng
     const d = await fetch(A + '/albums/' + x.id + '?l=' + (sf === 'kr' ? 'en-GB' : 'en-US'), H).then((q) => q.json()), q = ((d || {}).data || [])[0] || {}, tr = (((q.relationships || {}).tracks || {}).data || []).filter((t) => t.type === 'songs'), o = { l: x.attributes.recordLabel, c: oneComp(x.attributes.genreNames, tr.map((t) => (t.attributes || {}).composerName)) };
     try { localStorage.setItem(ck, JSON.stringify(o)); } catch (e) {} return o; } catch (e) { return null; } }
 /* 바닥 재킷이 몇 장짜리인지 (형 12/25): 1장 = 재킷, 2장 = 두꺼운 재킷, 3장부터 하드케이스. ?discs=N 은 시험용 */
-const jkBox = (a) => { try { const q = +Q.get('discs'); renderer.setBox(q || (a.__prov ? 1 : lpCount(a.tracks)), String(a.title || '').replace(/\s*[[(][^\])]*(remaster|deluxe|edition|version|expanded|bonus)[^\])]*[\])]/gi, '').trim(), a.artist); } catch (e) {} };
+const jkBox = (a) => { try { const q = +Q.get('discs'); renderer.setBox(q || (a.__prov ? 1 : lpCount(a.tracks)), String(a.title || '').replace(/\s*[[(][^\])]*(remaster|deluxe|edition|version|expanded|bonus)[^\])]*[\])]/gi, '').trim(), a.artist, q || (a.__prov ? 1 : lpCount(a.tracks, 4740)) /* CD 한 장 = 79분 */, q || (a.__prov ? 1 : lpCount(a.tracks, 3600)) /* 카세트 한 개 = C-60 */); } catch (e) {} };
 async function useAlbum(a) {
   album = a; window.__apAlbum = a; /* 내 앨범이 지금 앨범 정보를 읽음 */ jkBox(a); lpSide = 0; sideAt = performance.now(); flip = null; const built = buildSide(); rec = built; if (!DEMO && !AM) catDur(a).then((D) => { if (!D || album !== a || flip) return; a.tracks.forEach((t, i) => { t.d = D[i]; }); jkBox(a); const w = where(); lpSide = w ? sideOf(w.idx) : 0; rec = buildSide(); renderer.setRecord(rec.rec, rec.vis); listFill(); }); setLabelInfo(a); if (!DEMO) albCredits(a).then((c) => { if (!c || album !== a) return; a.label = c.l; a.lbComp = c.c; setLabelInfo(a); if (lpLabel === 'paper' || lpVc === 'paper') renderer.setRecord(rec.rec, rec.vis); if (cd && cd._img !== undefined) cd.setCover(cd._img, a.title || '', a.artist || '', (a.tracks || []).map((t) => t.title || '')); }); try { const u = a.cover || ''; document.documentElement.style.setProperty('--lbcv', u ? 'url("' + u.replace(/"/g, '%22') + '")' : 'none'); } catch (e) {} /* 옛 라벨에 쓸 앨범 이름·연주자, 라벨 고르기의 '앨범 표지' 점 */
   const img = new Image(); img.crossOrigin = 'anonymous';

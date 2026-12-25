@@ -6,7 +6,7 @@ import { cdMech, swapIn } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4';
 import * as G from '../vinyl/gl-util.js?v=wn7'; import { Acryl } from '../vinyl/acryl.js?v=ac2';
 import { INK_KEYS, drawInk } from './cd-ink.js?v=8'; import { drawWalk, drawPiano, drawHorse } from './walk.js?v=10';   /* CD 인쇄 6종 — 거울 위 색 잉크 (형 2026-12-07) */
-import { PRE, STD_VS } from '../vinyl/shaders.js?v=wn15'; import { PopRoom } from './poproom.js?v=59'; import { spineTitle, trimEnd2 } from './title.js?v=1'; import { caseNew, cdCaseItems, cdCaseEnd, pic, CD_TITLE, cdFat } from './cases.js?v=8'; import { cdN, cdBox, slipItems, slipEnd, cdSpine } from '../vinyl/boxset.js?v=21';
+import { PRE, STD_VS } from '../vinyl/shaders.js?v=wn18'; import { PopRoom } from './poproom.js?v=59'; import { spineTitle, trimEnd2 } from './title.js?v=1'; import { caseNew, cdCaseItems, cdCaseEnd, pic, CD_TITLE, cdFat } from './cases.js?v=8'; import { cdN, cdBox, slipItems, slipEnd, cdSpine } from '../vinyl/boxset.js?v=24';
 
 // 타입1 (형 2026-11-29): 위로 여는 넓적한 상자 · 윗면 둥근 구멍에 디스크와 묵직한 누름쇠(스태빌라이저) · 윗면 앞쪽 버튼 한 줄 · 앞면 화면과 손잡이
 /* 재생 기호를 글꼴 대신 도형으로 (형 2026-12-02: 아이폰 사파리에서 ◀▶❚ 글자가 뭉개져 구분 안 됨) */
@@ -116,6 +116,7 @@ vec3 auCD(vec3 N, vec3 V, float r, vec3 T, float px) {
   float ed = 1.0 - smoothstep(0.0, 0.00035 + px, min(abs(r - 0.0365), abs(r - 0.0938))); w *= ri * (1.0 - 0.35 * ed);
   w = 0.17 + 0.92 * w; g = vec3(0.58, 0.262, 0.040); return auTone(w, g) * (0.62 + 0.38 * sh); }   /* CD는 작고 기울어 보여 짙은 쪽이 주황으로 몰림 → 조금 밝고 노란 금 */
 void mainK() {
+  if (uKind == 1 && uGlow < 0.0) { vec2 q = vec2((vO.x - uRect.x) / (uRect.z - uRect.x), (vO.z - uRect.y) / (uRect.w - uRect.y)); o = vec4(texture(uTex, q).rgb * -uGlow, 1.0); return; }   /* TAPE 2 LED 계기판: 스스로 빛나는 색 그대로 (형 12/25) */
   vec3 N = normalize(vN), V = normalize(uEye - vP), c, rgE = vec3(0.0); float kE = 1.0, auW = fwidth(length(vO.xy)) * 0.8;
   vec2 auA = dFdx(vO.xy), auB = dFdy(vO.xy); vec3 auPx = dFdx(vP), auPy = dFdy(vP); float auD = auA.x * auB.y - auA.y * auB.x;
   if (uKind == 4) {                                   // LED 둘레 번짐: 가운데서 가우시안으로 퍼짐 (더하기)

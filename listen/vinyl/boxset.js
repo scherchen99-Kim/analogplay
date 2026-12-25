@@ -66,7 +66,7 @@ export const cdN = (base) => window.__bset !== 0 && base.jkBox && base.jkBox.cd 
 export const cdBox = (base) => { const n = cdN(base); return n > 6 ? 'bfs' : n > 4 ? 'bf' : ''; };
 const BH = { b: 0.0071, f: 0.0241, s: 0.0105 };
 export const mcN = (base) => window.__bset !== 0 && base.jkBox && base.jkBox.mc || 1;
-const CK = 0.0670 / 0.1592, SX0 = -0.0700, SX1 = 0.0735, SB = 0.0652, ST = 0.0020, SN = 0.0085, slipH = (K) => { let h = 2 * ST + 0.0005; for (const k of K) h += BH[k]; return h; };
+const CK = 0.0670 / 0.1592, SX0 = -0.0700, SX1 = 0.0735, SB = 0.0652, ST = 0.0020, slipH = (K) => { let h = 2 * ST + 0.0005; for (const k of K) h += BH[k]; return h; };
 const slipP = (P, K, i) => { let z = ST + 0.0001; for (let j = 0; j < i; j++) z += BH[K[j]]; return G.chain(P, G.T(0, 0, z)); };
 function slip(gl, K) { const H = slipH(K), wrap = [], inn = [], quad = (o, a, b, c, d) => { const f = (p) => [-p[0], p[1], p[2]]; [a, b, c, d] = [d, c, b, a].map(f); let m = nrm(a, b, c); if (!isFinite(m[0]) || Math.hypot(...m) < 0.5) m = nrm(a, c, d); for (const p of [a, b, c, a, c, d]) o.push(...p, ...m); };   /* 좌우를 뒤집음: 아래는 왼쪽이 열린 것으로 적혀 있음 */
   /* 단면(앞에서 본 y·z)을 도는 둥근 네모 */
@@ -75,8 +75,8 @@ function slip(gl, K) { const H = slipH(K), wrap = [], inn = [], quad = (o, a, b,
   for (let i = 0; i < n; i++) { const j = (i + 1) % n, a = A[i], b = A[j], c = B[i], d = B[j], e = C[i], f = C[j]; quad(wrap, [SX1 - 0.0006, ...a], [SX1 - 0.0006, ...b], [SX1, ...f], [SX1, ...e]); if (top(i)) continue;
     quad(wrap, [SX0, ...a], [SX0, ...b], [SX1 - 0.0006, ...b], [SX1 - 0.0006, ...a]); quad(inn, [SX0, ...d], [SX0, ...c], [SX1 - ST, ...c], [SX1 - ST, ...d]); quad(wrap, [SX0, ...b], [SX0, ...a], [SX0, ...c], [SX0, ...d]); }
   for (let i = 1; i < n - 1; i++) { quad(wrap, [SX1, ...C[0]], [SX1, ...C[i]], [SX1, ...C[i + 1]], [SX1, ...C[i + 1]]); quad(inn, [SX1 - ST, ...B[0]], [SX1 - ST, ...B[i + 1]], [SX1 - ST, ...B[i]], [SX1 - ST, ...B[i]]); }
-  /* 윗판: 열린 쪽 가운데에 반달 손가락 홈 */
-  const Y = [A[9][0]], N2 = 28; for (let k = 0; k <= N2; k++) Y.push(SN * Math.cos(k / N2 * Math.PI)); Y.push(A[10][0]); const xs = (y) => SX0 + Math.sqrt(Math.max(0, SN * SN - y * y)), lim = (y) => Math.max(-SB + ST + 0.0008, Math.min(SB - ST - 0.0008, y));
+  /* 윗판: 열린 쪽도 곧은 변 (형 12/25 '왠 홈? 이런 거 넣지 마, 그림자가 너무 도드라져 보여' — 전: 반달 손가락 홈) */
+  const Y = [A[9][0], A[10][0]], xs = () => SX0, lim = (y) => Math.max(-SB + ST + 0.0008, Math.min(SB - ST - 0.0008, y));
   for (let k = 0; k < Y.length - 1; k++) { const a = Y[k], b = Y[k + 1], p = xs(a), q = xs(b), h = H - ST, c = lim(a), d = lim(b);
     quad(wrap, [p, a, H], [q, b, H], [SX1 - 0.0006, b, H], [SX1 - 0.0006, a, H]); quad(inn, [q, d, h], [p, c, h], [SX1 - ST, c, h], [SX1 - ST, d, h]); quad(wrap, [q, b, H], [p, a, H], [p, c, h], [q, d, h]); }
   const M = (o) => G.mesh(gl, new Float32Array(o)); return { H, wrap: M(wrap), inn: M(inn) }; }
@@ -93,7 +93,7 @@ export function cdSpine(gl, base, u, P, kind) { if (!base.jkBox) return; const n
   put(P, 0.0700, 0.0009, 0.0076); }
 /* 상자 밑에 비닐에 든 LP 두 장 (형 12/25 'lp는 장수가 많으면 케이스 아래 비닐에 들어 있는 lp판 몇 장 깔아줄까'): 형 '두 장짜리도 한 장은 깔자, 세 장짜리 이상은 두 장으로 제한'. 왼쪽 앞으로 조금씩 어긋남. 끄기 window.__loose = 0 */
 const LK = () => window.__looseK || 0.93, KM = (k) => [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, 0, 0, 0, 1];   /* 형 12/25 '기기 위 LP에 비해 너무 큰 느낌': 카메라에 가까워 커 보임 → 7% 줄이고 덜 빠져나오게. '기기에 약간 씹힘' → 비닐 오른쪽 끝이 상자 오른쪽 끝(0.157)을 넘지 않게 자리를 잡음. '비닐이 더 커서 상자에 안 들어가' → 비닐 바깥 폭 320 → 298mm (상자 바깥 316mm) */
-const LZ = 0.0026, LSP = (ph) => window.__looseP || (ph === 2 ? [[-0.044, 0.006, 0.07], [-0.022, 0.002, -0.05]] /* 풍경방: 바로 아래가 곡 이름 */ : ph ? [[-0.060, -0.022, 0.08], [-0.034, -0.030, -0.05]] : [[-0.007, -0.066, 0.07], [-0.010, -0.036, -0.04]]);   /* 아이폰 가로·풍경방은 왼쪽, 데스크탑은 앞쪽 빈자리로 */
+const LZ = 0.0026, LSP = (ph) => window.__looseP || (ph === 2 ? [[-0.044, 0.006, 0.07], [-0.022, 0.002, -0.05]] /* 풍경방: 바로 아래가 곡 이름 */ : ph ? [[-0.040, -0.050, 0.07], [-0.056, 0.004, -0.06]] : [[0.004, -0.060, 0.04], [-0.045, -0.055, -0.09]]);   /* 형 12/25 '하나는 작은 사이즈 LP로 착각': 두 원이 같은 중심이라 안쪽 판이 작아 보였음 → 옆으로 어긋나게 겹침. 아이폰 가로·풍경방은 왼쪽, 데스크탑은 앞쪽 빈자리로 */
 export const looseH = (base) => { const b = on(base); return b && window.__loose !== 0 ? LZ * looseN(b) + 0.0002 : 0; }, looseN = (b) => (b.n === 2 ? 1 : 2);
 export function looseEnd(gl, base, u, P, disc, bag, back, edge) { if (!looseH(base)) return; LSP(base._lpN).slice(0, looseN(on(base))).forEach(([x, y, r], i) => { const Q = G.chain(P, G.T(x, y, LZ * i), G.Rz(r), KM(LK())); disc(G.chain(Q, G.T(0, 0, DZ0), G.Rz(i * 2.1 - 0.5))); back(); if (edge) { gl.uniformMatrix4fv(u.uM, false, G.chain(Q, G.T(0, 0, DZ0))); gl.uniform3fv(u.uCol, [0.015, 0.015, 0.016]); gl.uniform3fv(u.uEmis, O); gl.uniform1f(u.uRough, 0.4); gl.uniform1f(u.uMetal, 0); gl.uniform1i(u.uMode, 0); gl.uniform1f(u.uCoat, 0); gl.uniform1f(u.uAmb, 0); gl.bindVertexArray(edge.vao); gl.drawArrays(gl.TRIANGLES, 0, edge.count); } bag(gl, base, u, Q); }); }
 const DZ0 = 0.0019;

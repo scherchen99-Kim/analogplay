@@ -3,7 +3,7 @@
 // 판 그림·픽업·셰이더는 CD 1 것을 같이 씀 (CD 2·3과 같은 방식).
 import { cdMech, swapIn } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4'; import { dispText, drawLed, touchIcons } from './dots.js?v=2';
-import * as G from '../vinyl/gl-util.js'; import { PopRoom } from './poproom.js?v=57';
+import * as G from '../vinyl/gl-util.js'; import { PopRoom } from './poproom.js?v=57b';
 
 const U = 0.0004306, F0 = -0.080, B0 = F0 + 0.0012, TILT = 22.2 * Math.PI / 180;
 export const CD4 = {
@@ -107,7 +107,7 @@ export class Cd4Renderer {
       [m.rca, I, [0.72, 0.72, 0.74], 0.3, 1, 0, off], [m.rcaIn, I, [0.004, 0.004, 0.004], 0.9, 0, 0, off], [m.dc, I, [0.05, 0.05, 0.052], 0.5, 0, 0, off], [m.dcIn, I, [0.002, 0.002, 0.002], 0.9, 0, 0, off],
     ];
     { const C1 = cd.CD; swapIn(items, [m.seat, m.spindle, cd.m.rails, cd.m.motor, cd.m.sled, cd.m.lensRing, cd.m.lens, cd.m.flex], cdMech(base, G.chain(FM, G.T(0, 0, -T.DEPTH + 0.0004), S3(T.DISC_S), G.T(-C1.D[0], -C1.D[1], -(C1.BODY_TOP + 0.0002))), G.chain(FM, G.T(0, 0, T.DISC_Z - 0.0008)), C1, st)); }   /* 가운데 축·픽업 새 설계 (형 12/25) */
-    const toon = +(st.toon || 0), KC = cd.CD.R * T.DISC_S / 0.060, CX = st.amp ? [-0.235, -0.060] : -0.235;
+    const toon = +(st.toon || 0), KC = cd.CD.R * T.DISC_S / 0.060, CX = st.jph || (st.amp ? [-0.235, -0.060] : -0.235);
     // 1. 그림자
     const SZ = base.shadowSize || 2048; gl.bindFramebuffer(gl.FRAMEBUFFER, base.fbo); gl.viewport(0, 0, SZ, SZ); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(base.dep.p); gl.uniformMatrix4fv(base.dep.u.uVP, false, LV); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4);
     base.roomFor(items, POP ? { ...st, amp: 0 } : st, { key: 'cd4', fz: T.FLOOR, box: [-T.R, T.Y0, T.BOTTOM, T.R, T.R, T.TOP], noAmp: true, noSpk: true, lk: 0.95, lx: -0.06, ly: 0.10 });
@@ -123,7 +123,7 @@ export class Cd4Renderer {
     const TL = POP && !WH ? (window.__tl || [-0.12, 0.02, 0.40, 0.19 * (1 + 6 * (this.popR.n || 0))]) : null, TLM = new Set([m.base, m.bowl, m.puck]);   /* 위에서 비추는 부드러운 조명 (형 12/20): 검정 기기 무드에서만 */
     for (const [mesh, M, col, ro, me, mode, emis, e2] of items) { if (TL) gl.uniform4f(u.uTopL, ...(TLM.has(mesh) ? TL : [0, 0, 0, 0])); gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3fv(u.uCol, col); gl.uniform3fv(u.uEmis, emis); gl.uniform1f(u.uRough, ro); gl.uniform1f(u.uMetal, me); gl.uniform1i(u.uMode, mode); gl.uniform1f(u.uCoat, e2 ? e2[0] : 0); gl.uniform1f(u.uAmb, e2 ? e2[1] : 0); gl.uniform1f(u.uChrome, e2 && e2[2] ? 1 : 0); gl.bindVertexArray(mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, mesh.count); }
     if (TL) gl.uniform4f(u.uTopL, 0, 0, 0, 0);
-    if (POP) (this.popR.dev = { c: BK, r: SH[1], m: 0 }, this.popR.cs = st.cdCase !== 'digipak' && cd.caseItems(st, CX, T.FLOOR, KC).length ? { x: CX.length ? CX[0] : CX, y: CX.length ? CX[1] : -0.03, k: KC } : null, this.popR.cam = cam, this.popR.draw(u, off));
+    if (POP) (this.popR.dev = { c: BK, r: SH[1], m: 0 }, this.popR.cs = st.cdCase !== 'digipak' && cd.caseItems(st, CX, T.FLOOR, KC).length ? { x: CX.length ? CX[0] : CX, y: CX.length ? CX[1] : -0.03, rz: CX[2], k: KC } : null, this.popR.cam = cam, this.popR.draw(u, off));
     // 판 그림 · 단추 기호 · LED (CD 1 셰이더)
     const pu = cd.prog.u; gl.useProgram(cd.prog.p); common(pu); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(pu.uTex, 0); const up2 = (t, cv) => { cd._upload(t, cv); reSh(); gl.activeTexture(gl.TEXTURE0); };
     if (up < 0.6) { gl.bindTexture(gl.TEXTURE_2D, cd.tex.art); gl.uniform1i(pu.uKind, 0); gl.uniform1i(pu.uPr, cd.prCode); gl.uniform4fv(pu.uMonoA, st.mono && !st.mono.keepPr ? [...st.mono.labA, 1] : [0, 0, 0, 0]); gl.uniform3fv(pu.uMonoB, st.mono ? st.mono.labB : [1, 1, 1]); gl.uniform1f(pu.uSmear, Math.min(1.9, st.smear || 0)); gl.uniformMatrix4fv(pu.uM, false, spin); gl.uniform1f(pu.uTl, 1); gl.bindVertexArray(cd.m.disc.vao); gl.drawArrays(gl.TRIANGLES, 0, cd.m.disc.count); gl.uniform1f(pu.uTl, 0); }

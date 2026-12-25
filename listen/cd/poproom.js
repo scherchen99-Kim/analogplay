@@ -84,7 +84,7 @@ export class PopRoom {
   shadowItems() { const K = this.clock(); if (K) return K.c.list(K.M).map((e) => [e[0], e[1]]); if (!this.on || this.noSpk) return []; const S = this.SP, sc = (r) => { const k = G.ident(); k[0] = k[5] = k[10] = r; return k; }; return [[this.m.spk, G.chain(this.spkBase(), G.T(0, 0, 0.002))]]; }
   draw(u, off) { if (!this.on) return; const gl = this.gl, I = G.ident(), m = this.m, P = this.P, M = G.T(...this.LP);
     if (u.uCtA) { const S = this.SP, cs = this.cs, w = 0.024, A = [0, 0, this.o.fx, this.o.fy, 0, 0, this.o.fx + w, this.o.fy + w, S[0], S[1], 0.10, 0.10, S[0], S[1], 0.10 + w, 0.10 + w], B = [0, 0.02, 0.9, 0, 0.02 + w, 0, -0.32, 0.024, this.noSpk ? 0 : 0.9, -0.32, 0.024 + w, 0];   /* 형 12/16 '퍼뜨리지 말고 제품 아래만 자연스럽게 눌러주기': 넓은 옅은 그늘 끔(진하기 0), 바로 밑만 */
-      if (cs) A.push(cs.x, cs.y, 0.071 * cs.k, 0.0625 * cs.k), B.push(0.30, 0.004, 0.8); else A.push(0, 0, 0, 0), B.push(0, 0, 0);
+      if (cs) A.push(cs.x, cs.y, 0.071 * cs.k, 0.0625 * cs.k), B.push(cs.rz == null ? 0.30 : cs.rz, 0.004, 0.8); else A.push(0, 0, 0, 0), B.push(0, 0, 0);
       if (this.phc && this.ck && this.ck.c) { const p = this.phc, t = this.ck.c.foot || [0.052, 0.020, p.r, 0.018, 0.85]; A.splice(8, 4, p.x, p.y, t[0], t[1]); B.splice(6, 3, t[2], t[3], t[4]); }
       gl.uniform4fv(u.uCtA, A); gl.uniform3fv(u.uCtB, B); gl.uniform1f(u.uCtZ, this.F); }   /* 형 12/16 '제품들 밑에 그림자 좀 더 어두운 게 조금 부드럽게 있어야 입체감': CD·스피커·케이스 바로 밑 진한 그늘 + 둘레에 넓고 옅은 그늘 (전: CD만 0.30) */
     this.scenery();

@@ -201,7 +201,7 @@ export class Tape2Renderer {
       y2.fillStyle = 'rgba(255,255,255,.95)'; y2.fillText(t2, 80, H2 / 2 + 6, mw2); if (aw) { y2.font = F2; y2.textAlign = 'right'; y2.fillStyle = 'rgba(255,255,255,.75)'; y2.fillText(ar, 1952, H2 / 2 + 6); }
       const s2 = document.createElement('canvas'); s2.width = 2048; s2.height = 256; s2.getContext('2d').drawImage(q, 0, 0, 2048, 256); this.cd1._upload(this.tex.jspine, s2); }
     this.cd1._upload(this.tex.jcard, sq); this._jcOk = true; return true; }
-  _caseP(st) { return G.chain(G.T(st.caseAt ? st.caseAt[0] : -0.303, st.caseAt ? st.caseAt[1] : -0.045, TAPE2.FLOOR + 0.0002), G.Rz(0.30), (() => { const q = G.ident(); q[0] = q[5] = q[10] = 1.1; return q; })()); }   /* 실제 크기에서 10% 크게 (형 2026-12-07) */
+  _caseP(st) { const A = st.caseAt || st.jph; return G.chain(G.T(A ? A[0] : -0.303, A ? A[1] : -0.045, TAPE2.FLOOR + 0.0002), G.Rz(A && A.length > 2 ? A[2] : 0.30), (() => { const q = G.ident(); q[0] = q[5] = q[10] = 1.1; return q; })()); }   /* 실제 크기에서 10% 크게 (형 2026-12-07) */
   _caseItems(st, off) { const base = this.base; if (!st.jacket || !base.jkOn) return []; const P = this._caseP(st), tc = this.tc, sh = TAPE_SHELL[this.t1.shell || 'black'];
     const cc = sh && sh[0] === 'clear' ? [0.30, 0.31, 0.33] /* 투명 껍데기 = 옅은 회색빛 */ : sh ? sh[0].match(/\w\w/g).map((v) => Math.pow(parseInt(v, 16) / 255, 2.2) * 0.8) : [0.03, 0.03, 0.032];   /* 안의 카세트 = 데크에 든 카세트와 같은 껍데기 색 */
     if (caseNew(st)) return [...tapeCaseItems(this.gl, base, P, cc, !!(sh && sh[0] === 'clear'), (this._jcard() && this._jcBg) || [0.03, 0.03, 0.03]), 'jcard'];   /* 형 12/25 3D Builds 새 케이스 (cases.js) */

@@ -3,7 +3,7 @@
 // CD 1 렌더러의 판 그림·표시창·셰이더를 같이 씀. 상표·모델명 없음.
 import { cdMech, swapIn } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4';
-import * as G from '../vinyl/gl-util.js'; import { PopRoom } from './poproom.js?v=57';
+import * as G from '../vinyl/gl-util.js'; import { PopRoom } from './poproom.js?v=57b';
 
 /* 재생 기호를 글꼴 대신 도형으로 (형 2026-12-02: 아이폰 사파리에서 ◀▶❚ 글자가 뭉개져 구분 안 됨) */
 function drawIcon(x, k, cx, cy, h) { const tri = (x0, d, w) => { x.moveTo(x0, cy - h / 2); x.lineTo(x0 + d * w, cy); x.lineTo(x0, cy + h / 2); x.closePath(); }; x.beginPath();
@@ -228,7 +228,7 @@ export class Cd2Renderer {
     // 1. 그림자
     const SZ = base.shadowSize || 2048; gl.bindFramebuffer(gl.FRAMEBUFFER, base.fbo); gl.viewport(0, 0, SZ, SZ); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(base.dep.p); gl.uniformMatrix4fv(base.dep.u.uVP, false, LVP);
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4);
-    items.push(...cd.caseItems(st, st.amp ? [-0.318, -0.095] : -0.33, CD2.FLOOR, cd.CD.R * CD2.DISC_S / 0.060));
+    items.push(...cd.caseItems(st, st.jph || (st.amp ? [-0.318, -0.095] : -0.33), CD2.FLOOR, cd.CD.R * CD2.DISC_S / 0.060));
     base.roomFor(items, POP ? { ...st, amp: 0 } : st, { key: 'cd2', fz: T.FLOOR, box: [T.X0, T.Y0, T.BOTTOM, T.X1, T.Y1, T.TOP], by: T.Y1, out: [[0.060, -0.014], [0.060, 0.012]], pw: [-0.123, -0.001], sl: 0.260 /* 왼쪽 스피커: 스탠드 옆, 케이스가 안 끼게 조금 바깥 (형 12/12 '케이스 찡겨죽겠다') */ });   /* 무드 방 (형 12/12) */   /* CD 2 판은 실제 12cm → 케이스도 실제 크기 (형 2026-12-07) */   /* CD 케이스 바닥 (형 2026-12-06) */
     for (const [mesh, M] of [...items.filter((it) => it[0] !== m.floor && !it[0].noSh), [cd.m.disc, spin], [m.lid, lidM], ...this.popR.shadowItems()]) { gl.uniformMatrix4fv(base.dep.u.uM, false, M); gl.bindVertexArray(mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, mesh.count); }
     gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -243,7 +243,7 @@ export class Cd2Renderer {
       gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3fv(u.uCol, col); gl.uniform3fv(u.uEmis, emis); gl.uniform1f(u.uRough, ro); gl.uniform1f(u.uMetal, me); gl.uniform1i(u.uMode, mode);
       gl.uniform1f(u.uCoat, e2 ? e2[0] : 0); gl.uniform1f(u.uAmb, e2 ? e2[1] : 0); gl.uniform1f(u.uChrome, e2 && e2[2] ? 1 : 0); gl.bindVertexArray(mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
     }
-    if (POP) (this.popR.dev = { c: ALU, r: F2.rough, m: F2.metal }, this.popR.cs = st.cdCase !== 'digipak' && cd.caseItems(st, -0.33, T.FLOOR, cd.CD.R * CD2.DISC_S / 0.060).length ? { x: -0.33, y: -0.03, k: cd.CD.R * CD2.DISC_S / 0.060 } : null, this.popR.cam = cam, this.popR.draw(u, off));   /* 컬러 방: 벽·바닥·펜던트·스피커 */
+    if (POP) (this.popR.dev = { c: ALU, r: F2.rough, m: F2.metal }, this.popR.cs = st.cdCase !== 'digipak' && cd.caseItems(st, st.jph || -0.33, T.FLOOR, cd.CD.R * CD2.DISC_S / 0.060).length ? { x: st.jph ? st.jph[0] : -0.33, y: st.jph ? st.jph[1] : -0.03, rz: st.jph ? st.jph[2] : 0.30, k: cd.CD.R * CD2.DISC_S / 0.060 } : null, this.popR.cam = cam, this.popR.draw(u, off));   /* 컬러 방: 벽·바닥·펜던트·스피커 */
     gl.uniform1f(u.uWoodOn, 0);
     // 판 그림 · 표시창 · 앞판 인쇄 (CD 1 셰이더)
     const pu = cd.prog.u; gl.useProgram(cd.prog.p); common(pu); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(pu.uTex, 0);
@@ -277,7 +277,7 @@ export class Cd2Renderer {
     if (toon === 0) { u = base.std.u; gl.useProgram(base.std.p); common(u); gl.uniformMatrix4fv(u.uM, false, I); gl.uniform3fv(u.uCol, [0, 0, 0]); gl.uniform3fv(u.uEmis, off); gl.uniform1f(u.uRough, 0.04); gl.uniform1f(u.uMetal, 0); gl.uniform1i(u.uMode, 0); gl.uniform1f(u.uCoat, 1.0); gl.uniform1f(u.uAmb, 0);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.bindVertexArray(m.vuGlass.vao); gl.drawArrays(gl.TRIANGLES, 0, m.vuGlass.count); gl.depthMask(true); gl.disable(gl.BLEND); }
     gl.useProgram(base.std.p); gl.uniform1f(base.std.u.uChrome, 0); base._ampGlass(st, common);
-    cd.caseClear(st, st.amp ? [-0.318, -0.095] : -0.33, CD2.FLOOR, common, cd.CD.R * CD2.DISC_S / 0.060);   /* 투명 케이스 (형 2026-12-07) */
+    cd.caseClear(st, st.jph || (st.amp ? [-0.318, -0.095] : -0.33), CD2.FLOOR, common, cd.CD.R * CD2.DISC_S / 0.060);   /* 투명 케이스 (형 2026-12-07) */
     // 3. 뚜껑: 짙은 연기색 아크릴 (반투명 — 안의 판이 비침)
     u = base.std.u; gl.useProgram(base.std.p); common(u); gl.uniformMatrix4fv(u.uM, false, lidM); gl.uniform3fv(u.uCol, [0.015, 0.015, 0.017]); gl.uniform3fv(u.uEmis, off); gl.uniform1f(u.uRough, 0.06); gl.uniform1f(u.uMetal, 0); gl.uniform1i(u.uMode, 0); gl.uniform1f(u.uCoat, 1.0); gl.uniform1f(u.uAmb, 0.3);
     gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, toon === 2 ? 1 : 0.72); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); gl.bindVertexArray(m.lid.vao); gl.drawArrays(gl.TRIANGLES, 0, m.lid.count); gl.disable(gl.BLEND);

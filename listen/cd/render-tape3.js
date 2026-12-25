@@ -168,7 +168,7 @@ export class Tape3Renderer {
     ];
     { const NC = tapeIn ? cassette(t1, base, G.chain(up, G.T(CX, CY, zF - 0.012)), st, TAPE_SHELL, 1, 1) : (t1._cas = null); if (NC) { for (let i = items.length - 1; i >= 0; i--) if (items[i] === 'face' || items[i][0] === t1.m.shell) items.splice(i, 1); items.push(...NC); } }   /* 새 카세트 (형 12/25) */
     { const MQ = tapeMech(this, base, G.T(CX, CY, zF - 0.012), 'plateA', st, items.find((it) => it[0] === t1.m.deckLamp)); if (MQ) { const old = new Set([m.spindle, m.head, m.pinch, m.capstan]); for (let i = items.length - 1; i >= 0; i--) if (old.has(items[i][0])) items.splice(i, 1); items.push(...MQ); } }   /* 옛 축·헤드 대신 속 기계 (형 12/25) */
-    base._ampM = base._xSh = null; const CO = RM && st.jacket && this.caseOf && st.toon !== 2 ? this.caseOf : null, cst = { ...st, caseAt: [-0.196, -0.062] };
+    base._ampM = base._xSh = null; const CO = RM && st.jacket && this.caseOf && st.toon !== 2 ? this.caseOf : null, cst = { ...st, caseAt: st.jph || [-0.196, -0.062] };
     if (RM) { this.dayR.lamp(base, items, st); items.push(...this._hpItems(st)); if (CO) items.push(...CO._caseItems(cst, off)); }   /* 형 '요거 넣어 주고' = 검은 스탠드 + 카세트 케이스 */
     // 1. 그림자
     const SZ = base.shadowSize || 2048; gl.bindFramebuffer(gl.FRAMEBUFFER, base.fbo); gl.viewport(0, 0, SZ, SZ); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(base.dep.p); gl.uniformMatrix4fv(base.dep.u.uVP, false, LVP);

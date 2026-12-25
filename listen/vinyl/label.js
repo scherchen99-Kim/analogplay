@@ -113,7 +113,7 @@ function topBot(x, o, g) { const R = credits(o.title, o.artist, o.comp, o.co, o.
   if (R.a) { const za = Math.max(46, Math.min(g.a, Math.round(zt * 0.88))), k = cond(null, R.a, 0, g.wa, za, 26, 3, false, x); cond(x, R.a, g.ya - k.h / 2, g.wa, za, 26, 3, false); }
   if (R.co) { x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = INK(0.92); let z = g.co, t = R.co; const f = () => { x.font = 'italic 700 ' + z + 'px ' + SERIF + ', "Apple SD Gothic Neo", "Hiragino Sans", "PingFang SC"'; return x.measureText(t).width; }; while (f() > g.wo && z > 22) z--; while (f() > g.wo && t.length > 3) t = t.replace(/…$/, '').slice(0, -1) + '…'; x.fillText(t, C, g.yo); } }
 function paperLabel(x, col) {
-  x.save(); x.beginPath(); x.arc(C, C, C, 0, Math.PI * 2); x.clip(); x.fillStyle = col || '#b8b19b' /* 3D 조명에서 밝아지므로 한 톤 낮춰 아이보리로 보이게 */; x.fillRect(0, 0, S, S);
+  x.save(); x.beginPath(); x.arc(C, C, C, 0, Math.PI * 2); x.clip(); x.fillStyle = col || (typeof window !== 'undefined' && window.__tp ? '#ebe5d3' /* 위에서 본 LP: 조명으로 밝히지 않으니 제 색 */ : '#b8b19b') /* 3D 조명에서 밝아지므로 한 톤 낮춰 아이보리로 보이게 */; x.fillRect(0, 0, S, S);
   const ring = (r, a, w) => { x.beginPath(); x.arc(C, C, r, 0, Math.PI * 2); x.strokeStyle = INK(a); x.lineWidth = w; x.stroke(); };
   ring(S * 0.447, 0.07, 5); ring(S * 0.4435, 0.05, 2); for (const r of [0.070, 0.107, 0.140, 0.163]) ring(S * r, 0.13, 2);   /* 눌린 자국 */
   arcText(x, 'PLAY IT SLOW, PLAY IT OFTEN', S * 0.468, -Math.PI * 0.78, 25, INK(0.85), 3); arcText(x, 'PLAY IT SLOW, PLAY IT OFTEN', S * 0.468, Math.PI * 0.22, 25, INK(0.85), 3);
@@ -144,7 +144,7 @@ export function drawLabel() {
   if (cover) {
     const w = cover.naturalWidth || cover.width, h = cover.naturalHeight || cover.height, k = Math.max(S / w, S / h);
     if (square) { /* 네모 표지 라벨 (형 12/24 '1' 검정 → '크림으로해'): 동그란 크림 종이 가운데 표지를 자르지 않고 통째로. 네 귀가 원 안에 들게 지름의 0.95/√2 */
-      const a = C * Math.SQRT1_2 * 0.95 * 2, m = Math.min(a / w, a / h); x.save(); x.beginPath(); x.arc(C, C, C, 0, Math.PI * 2); x.clip(); x.fillStyle = (typeof window !== 'undefined' && window.__sqC) || '#b8b19b' /* 화이트 라벨과 같은 종이: 조명에서 크림으로 보임 */; x.fillRect(0, 0, S, S); x.imageSmoothingQuality = 'high'; x.drawImage(cover, C - w * m / 2, C - h * m / 2, w * m, h * m); x.restore(); return c; }
+      const a = C * Math.SQRT1_2 * 0.95 * 2, m = Math.min(a / w, a / h); x.save(); x.beginPath(); x.arc(C, C, C, 0, Math.PI * 2); x.clip(); x.fillStyle = (typeof window !== 'undefined' && window.__sqC) || (typeof window !== 'undefined' && window.__tp ? '#ebe5d3' /* 위에서 본 LP: 조명으로 밝히지 않으니 제 색 */ : '#b8b19b') /* 화이트 라벨과 같은 종이: 조명에서 크림으로 보임 */; x.fillRect(0, 0, S, S); x.imageSmoothingQuality = 'high'; x.drawImage(cover, C - w * m / 2, C - h * m / 2, w * m, h * m); x.restore(); return c; }
     x.save(); x.beginPath(); x.arc(C, C, C, 0, Math.PI * 2); x.clip();
     x.drawImage(cover, C - w * k / 2, C - h * k / 2, w * k, h * k); x.restore();
   } else if (LOGO.complete && LOGO.naturalWidth) {

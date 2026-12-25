@@ -29,7 +29,9 @@ export let PIVOT_Y = ARM_D * Math.sin(PIVOT_ANG);
 /* LP 4 (형 2026-12-20 도면): 축이 몸통 뒤에 따로 서고 팔이 짧은 일자. 기기를 바꾸면 팔 치수도 같이 바뀜 (다른 LP는 원래 값) */
 export const SLIM_ARM = { x: 0.1623, y: 0.1423, le: 0.1700 };
 const ARM0 = [ARM_LE, ARM_D, PIVOT_ANG, PIVOT_X, PIVOT_Y];
-export function setArm(slim) { if (slim) { ARM_LE = SLIM_ARM.le; PIVOT_X = SLIM_ARM.x; PIVOT_Y = SLIM_ARM.y; ARM_D = Math.hypot(PIVOT_X, PIVOT_Y); PIVOT_ANG = Math.atan2(PIVOT_Y, PIVOT_X); } else [ARM_LE, ARM_D, PIVOT_ANG, PIVOT_X, PIVOT_Y] = ARM0; }
+/* 아이폰 전용 LP (형 12/25 그림): 축이 판 가까이, 곧고 짧은 팔. 첫 홈 = 팔이 화면에서 똑바로 섬 */
+export const TOP_ARM = { x: 0.1334, y: 0.1368, le: 0.1870 };
+export function setArm(slim) { if (slim === 'top') { ARM_LE = TOP_ARM.le; PIVOT_X = TOP_ARM.x; PIVOT_Y = TOP_ARM.y; ARM_D = Math.hypot(PIVOT_X, PIVOT_Y); PIVOT_ANG = Math.atan2(PIVOT_Y, PIVOT_X); } else if (slim) { ARM_LE = SLIM_ARM.le; PIVOT_X = SLIM_ARM.x; PIVOT_Y = SLIM_ARM.y; ARM_D = Math.hypot(PIVOT_X, PIVOT_Y); PIVOT_ANG = Math.atan2(PIVOT_Y, PIVOT_X); } else [ARM_LE, ARM_D, PIVOT_ANG, PIVOT_X, PIVOT_Y] = ARM0; }
 
 // arm swing angle alpha (world, radians) that puts the stylus at radius r from the spindle
 export function alphaForRadius(r) {

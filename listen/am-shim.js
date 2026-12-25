@@ -60,7 +60,7 @@ window.apAM = {
   load: loadMK,
   get on() { return !!(mk && mk.isAuthorized); },
   /* 로그인 — 꼭 사용자가 누른 순간에 부를 것 (애플 로그인 창) */
-  signIn: async () => { const m = await loadMK(); const W = (ok) => { try { if (ok) localStorage.setItem('apAmIn', '1'); } catch (e) {} return ok; }; if (NAU() && useTok(m, await natTok(devTok, true))) return W(true); await m.authorize(); return W(m.isAuthorized); },   /* apAmIn: 로그인한 적 있음 → 불러오는 동안 로그인 단추 숨김 (형 12/13) */
+  signIn: async (once) => { const m = await loadMK(); const W = (ok) => { try { if (ok) localStorage.setItem('apAmIn', '1'); } catch (e) {} return ok; }; if (NAU() && useTok(m, await natTok(devTok, true))) return W(true); if (once && NAU()) return W(false); /* 첫 진입(형 12/25): 앱이 물어 거절하면 웹 로그인 창을 또 띄우지 않음 */ await m.authorize(); return W(m.isAuthorized); },   /* apAmIn: 로그인한 적 있음 → 불러오는 동안 로그인 단추 숨김 (형 12/13) */
   signOut: async () => { try { localStorage.removeItem('apAmIn'); } catch (e) {} const m = await loadMK(); await m.unauthorize(); },
   search: async (term) => { const m = await loadMK(); const r = await m.api.music('/v1/catalog/' + sf() + '/search', await LQ(m, { term, types: 'albums', limit: 25 })); return ((((r.data || {}).results || {}).albums || {}).data || []).map(row); },
   /* 앨범 번호 여러 개 → 표지 (내 앨범에서 Roon 표지를 못 받을 때, 형 12/23). 로그인 없이도 됨 */

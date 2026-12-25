@@ -128,7 +128,7 @@ if (Q.get('am') === '1') {
     const x = ((r.data || {}).data || [])[0]; if (!x) throw new Error('album');
     const T = (((x.relationships || {}).tracks || {}).data || []).filter((t) => t.type !== 'music-videos' && t.type !== 'library-music-videos');
     old(); A = { id: 'am-' + AID, kind: 'apple', title: x.attributes.name || '', artist: x.attributes.artistName || '', cover: art(x.attributes.artwork, 1000), year: String(x.attributes.releaseDate || '').slice(0, 4), format: 'Apple Music', label: x.attributes.recordLabel || '', genres: (x.attributes.genreNames || []).map((n) => GEN[n] || n),
-      tracks: T.map((t) => ({ title: t.attributes.name || '', ar: /various artists|여러 아티스트|ヴァリアス|群星|varios artistas/i.test(x.attributes.artistName || '') ? t.attributes.artistName || '' : '' /* 모음 음반은 곡마다 가수 (형 12/23) */, comp: t.attributes.composerName || '', secs: Math.round((t.attributes.durationInMillis || 0) / 1000) })) };
+      tracks: T.map((t) => ({ title: t.attributes.name || '', ar: /various artists|여러 아티스트|ヴァリアス|群星|varios artistas/i.test(x.attributes.artistName || '') ? t.attributes.artistName || '' : '' /* 모음 음반은 곡마다 가수 (형 12/23) */, comp: t.attributes.composerName || '', dn: t.attributes.discNumber || 0, secs: Math.round((t.attributes.durationInMillis || 0) / 1000) })) };
     if (lib) fillComp(m, A, T, AID); return A; })();
   /* 보관함 음반은 Apple이 작곡가를 안 줌 → '가수·곡·앨범' 순서가 돼 작곡가와 연주자가 뒤바뀐 듯 보였음 (형 12/20 Sibelius). 카탈로그의 같은 곡에서 채움 — 클래식만 (가요는 작사·작곡가가 위로 올라오면 안 됨). 기다리지 않고 뒤에서 채워 재생은 안 늦어짐 */
   const isCl = (a) => !!(a && a.composerName && (a.workName || (a.genreNames || []).some((g) => /classic|클래식|クラシック|古典|clásica|كلاسيك/i.test(g)))), nk = (x) => String(x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');

@@ -2,6 +2,7 @@
 import * as G from './gl-util.js?v=wn7'; import { cdCase, cdCaseEnd, cdTop, pic } from '../cd/cases.js?v=5';
 const O = [0, 0, 0], N = 8, SIDE = 2700;   /* LP 한 장 = 45분 */
 export const lpCount = (T, SD = SIDE) => { T = T || []; const k = T.filter((t) => t.d > 0); if (T.length < 2 || k.length * 2 < T.length) return 1; const tot = k.reduce((s, t) => s + t.d, 0) * T.length / k.length; return Math.max(1, Math.ceil(tot / SD - 0.02)); };
+export const discCount = (T) => { T = T || []; const D = T.map((t) => +t.dn || 0), n = D.length && D.every((d) => d > 0) ? new Set(D).size : 0; return Math.max(n, lpCount(T, 4740)); };   /* 음반에 적힌 디스크 수, 없으면 길이(79분에 한 장) */
 /* 겉비닐은 한 장짜리만: 두 장짜리는 입구에 비닐 선이 겹쳐 구조가 안 읽힘 (형 12/25 '비닐 때문에 불확실하게 보여서') */
 export const slvOn = (base) => !on(base);
 /* 두 장짜리 펼침 재킷 (형 12/25 '두께만 표현하지 말고 책처럼 한쪽은 막혀 있고 한쪽은 뚫려 있는 진짜 두 장짜리'): 왼쪽 = 책등, 오른쪽 = 앞장·뒷장이 벌어지고 주머니 입구로 속지와 판 끝이 보임. L·R = 책등 쪽·입구 쪽 윗면 높이, P = 한 장(주머니) 두께, T = 종이 두께 */

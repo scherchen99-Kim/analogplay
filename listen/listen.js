@@ -3,17 +3,17 @@
 // the needle follows Roon's playback, and dropping the needle plays from that spot.
 import './conn.js?v=4'; /* Analog Play Connect 찾기 (형 2026-12-05) */
 import { ViewClock } from './viewclock.js?v=8'; import { ViewRoom, KEYD } from './viewroom.js?v=v11'; import { Cup3D } from './cup3d.js?v=5';
-import './am-shim.js?v=np31'; /* Apple Music (형 2026-12-07): ?am=1 이면 MusicKit으로 재생 — 데모보다 먼저: 마지막이 Apple Music이면 주소를 그 앨범으로 바꿔 둠 */ import './demo-shim.js?v=og2'; import './myalbums.js?v=bm2'; /* 내 앨범 (형 2026-12-11) */ /* ?demo=1: 서버 없이 무료 음원으로 재생 (형 2026-11-29) — 다른 import보다 먼저 */
+import './am-shim.js?v=np32'; /* Apple Music (형 2026-12-07): ?am=1 이면 MusicKit으로 재생 — 데모보다 먼저: 마지막이 Apple Music이면 주소를 그 앨범으로 바꿔 둠 */ import './demo-shim.js?v=og2'; import './myalbums.js?v=bm2'; /* 내 앨범 (형 2026-12-11) */ /* ?demo=1: 서버 없이 무료 음원으로 재생 (형 2026-11-29) — 다른 import보다 먼저 */
 const LDG = '<span class="ldg" role="status"><i></i>Loading</span>';   /* 불러오는 중 = 도는 아이콘 + 작은 영어 글자 (형 12/13 '로딩 아이콘이랑 로딩중 글자 적게 영어로') */
-import { Renderer, glOf, shOf, DJF, CPF, SLIM } from './vinyl/render.js?v=rc00'; import { slowGL, warm, need } from './vinyl/gl-util.js?v=wn7'; import { dispText } from './cd/dots.js?v=2';
-import { lpCount } from './vinyl/boxset.js?v=15'; /* 앨범이 LP 몇 장인지 */
+import { Renderer, glOf, shOf, DJF, CPF, SLIM } from './vinyl/render.js?v=rc01'; import { slowGL, warm, need } from './vinyl/gl-util.js?v=wn7'; import { dispText } from './cd/dots.js?v=2';
+import { discCount } from './vinyl/boxset.js?v=16'; /* 앨범이 LP 몇 장인지 */
 import { setCover as setCover0, paperLP, paperKey, setVintage, setSquare, setLabelInfo, setSide, setNoSide, shortWork } from './vinyl/label.js?v=vl38' /* render.js와 같은 v 필수: 다르면 모듈이 둘로 갈려 라벨이 빔 */;
 import { TapeRenderer, TAPE, TAPE_FIN, TAPE_FS } from './cd/render-tape.js?v=cs5';
 import { Cd2Renderer, CD2 } from './cd/render-cd2.js?v=mc7';
 import { Cd3Renderer, CD3 } from './cd/render-cd3.js?v=mc7';
-import { Cd4Renderer, CD4, facePt } from './cd/render-cd4.js?v=mc7'; import { Tape2Renderer, TAPE2 } from './cd/render-tape2.js?v=kc8';
+import { Cd4Renderer, CD4, facePt } from './cd/render-cd4.js?v=mc7'; import { Tape2Renderer, TAPE2 } from './cd/render-tape2.js?v=kc9';
 import { Tape3Renderer, TAPE3 } from './cd/render-tape3.js?v=cs5';
-import { CdRenderer, CD, CD_FS } from './cd/render-cd.js?v=kc9';
+import { CdRenderer, CD, CD_FS } from './cd/render-cd.js?v=kd0';
 import { POPS } from './cd/poproom.js?v=57b';
 import { INK_KEYS, drawInk } from './cd/cd-ink.js?v=8';
 import { RadioRenderer, RADIO, radioFx, RADIO_FS } from './cd/render-radio.js?v=wn2s2c21dn';
@@ -1197,6 +1197,8 @@ let endPlayT = 0, motHand = 0, pwAt = 0, pwWas = false; let power = false; // ST
 let now = null, nowAt = 0, album = null, rec = null, drag = null, hold = null, parked = false, lastState = ''; // parked: 바늘을 거치대에 올려 둠 // hold: 놓은 자리에 바늘을 붙잡아 둠 — 고른 곡이 실제로 나올 때까지
 
 // ---------- album: who, which tracks, how long ----------
+/* 곡이 몇 번째 디스크인지 (형 12/25 '이건 두 장짜리인데'): Roon은 '2-5 제목'처럼 줌, 번호만 있으면 한 장짜리, 모르면 0 */
+const discNo = (t) => { const m = /^\s*(?:(\d+)-\d+\.?\s+|\d+\.\s*)/.exec(String(t || '')); return m ? +(m[1] || 1) : 0; };
 async function loadAlbum(id, title) {
   if (ATLAS || NOWM || RPEND) { // Atlas: 부모 창이 지금 상세창의 음반 정보를 줌 (메인 칸·now 모드는 지금 Roon에서 나오는 음반)
     let a = null;
@@ -1204,17 +1206,17 @@ async function loadAlbum(id, title) {
     else if (NOWM) { let n = null; try { n = await fetch(RL + '/now', { cache: 'no-store' }).then((r) => r.json()); } catch (e) {}
       if (n && n.ok && n.line3) { a = { kind: n.dac ? 'nas' : 'roon', title: n.line3, roonAlbum: n.line3, artist: String(n.line2 || '').split(' / ')[0], cover: n.image ? RL + '/img?key=' + n.image + '&s=600' : '', tracks: [] };
         if (PUB) a.tracks = (await pubTracks(n.line3)).map((t) => ({ title: t.title, secs: t.d }));
-        else if (!n.dac) { try { const d = await getT(RL + '/tracks'); if (d && d.ok) a.tracks = (d.tracks || []).map((t) => ({ title: String(t.title || '').replace(/^\s*(?:\d+-\d+\.?\s+|(?:\d+-)?\d+\.\s*)/, ''), secs: 0 })); } catch (e) {} } }
+        else if (!n.dac) { try { const d = await getT(RL + '/tracks'); if (d && d.ok) a.tracks = (d.tracks || []).map((t) => ({ dn: discNo(t.title), title: String(t.title || '').replace(/^\s*(?:\d+-\d+\.?\s+|(?:\d+-)?\d+\.\s*)/, ''), secs: 0 })); } catch (e) {} } }
       a = a || { title: '', tracks: [] }; if (PUB && a.tracks) a.tracks = a.tracks.map((t) => ({ title: t.title, secs: t.secs || t.d || 0 })); }
     else { try { a = AP() && AP().atlasListenInfo && AP().atlasListenInfo(); } catch (e) {} }
     a = a || { title: title || '', artist: '', tracks: [] };
-    let tracks = (a.tracks || []).map((t) => ({ title: t.title || '', d: Number(t.secs) || 0 }));
+    let tracks = (a.tracks || []).map((t) => ({ title: t.title || '', d: Number(t.secs) || 0, dn: t.dn || 0 }));
     if (!tracks.length && PUB) tracks = await pubTracks(a.title);
     let xt = null; { const pb = a.pend && a.pend.b, pp = pb && Array.isArray(pb.path) ? pb.path : []; /* 형 12/23 '다음 트랙 눌러도 이동 안 됨, 바늘 옮기면 소리 안 남': 새 앨범 줄에서 고른 가수 dandelion의 'Dandelion'에 엘라 랭글리의 'dandelion' 곡 목록이 올라갔음(이름으로 다시 찾다 남의 음반을 집음) → 고른 그 길로 열어 곡 목록을 받음. 옛 연결 프로그램에도 되는 주소 */
-      if (!tracks.length && /^(qobuz|tidal|kkbox|nugs)/i.test(String(pp[0] || '')) && !pp.some((q) => /^(my|your) /i.test(q))) try { const d = await fetch(RL + '/library/explore', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: [...pp, String(pb.title || a.title)], max: 200, last: { n: pb.n, artist: pb.artist || '' } /* 같은 목록에 같은 제목이 둘일 때 (Connect 0.2.18부터) */ }) }).then((r) => r.json()), T = d && d.ok ? (d.items || []).filter((t) => t.hint === 'action_list' && !/^play album$/i.test(t.title)).map((t) => ({ title: String(t.title || '').replace(/^\s*(?:\d+-\d+\.?\s+|(?:\d+-)?\d+\.\s*)/, ''), d: 0 })) : []; if (T.length) { tracks = T; xt = T.map((t) => norm(t.title)); } } catch (e) {} }
+      if (!tracks.length && /^(qobuz|tidal|kkbox|nugs)/i.test(String(pp[0] || '')) && !pp.some((q) => /^(my|your) /i.test(q))) try { const d = await fetch(RL + '/library/explore', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: [...pp, String(pb.title || a.title)], max: 200, last: { n: pb.n, artist: pb.artist || '' } /* 같은 목록에 같은 제목이 둘일 때 (Connect 0.2.18부터) */ }) }).then((r) => r.json()), T = d && d.ok ? (d.items || []).filter((t) => t.hint === 'action_list' && !/^play album$/i.test(t.title)).map((t) => ({ dn: discNo(t.title), title: String(t.title || '').replace(/^\s*(?:\d+-\d+\.?\s+|(?:\d+-)?\d+\.\s*)/, ''), d: 0 })) : []; if (T.length) { tracks = T; xt = T.map((t) => norm(t.title)); } } catch (e) {} }
     if (!tracks.length && !PUB && (a.query || a.title)) { // 코부즈(6개 카테고리): Roon에서 곡 목록만 받아 옴 (길이는 몰라서 고르게)
       try { const d = await getT(RL + '/tracks?album=' + encodeURIComponent(a.roonAlbum || a.query || a.title) + '&artist=' + encodeURIComponent(a.roonArtist || ''));
-        if (d && d.ok) { tracks = (d.tracks || []).map((t) => ({ title: String(t.title || '').replace(/^\s*(?:\d+-\d+\.?\s+|(?:\d+-)?\d+\.\s*)/, ''), d: 0 })); if (d.album) a.roonAlbum = d.album; } } catch (e) {}
+        if (d && d.ok) { tracks = (d.tracks || []).map((t) => ({ dn: discNo(t.title), title: String(t.title || '').replace(/^\s*(?:\d+-\d+\.?\s+|(?:\d+-)?\d+\.\s*)/, ''), d: 0 })); if (d.album) a.roonAlbum = d.album; } } catch (e) {}
     }
     const rk = String(a.key || ''); /* 상세창 음반 열쇠 (예: roonfav:앨범명) — Roon 재생 정보 site.key와 맞춰 봄 (형 2026-11-29: 재생 중인데 판이 안 돌던 것) */
     return { xt, pend: a.pend || null, id: a.id || '', kind: a.kind || '', key: rk, title: a.title || '', roonAlbum: a.roonAlbum || (rk.startsWith('roonfav:') ? rk.slice(8) : ''), artist: a.artist || '', cover: a.cover || '', year: a.year || '', format: a.format || '', tracks };
@@ -1226,7 +1228,7 @@ async function loadAlbum(id, title) {
       if (hit) a = await fetch(O + '/api/album/' + encodeURIComponent(hit.id)).then((r) => r.json()); } catch (e) {}
   }
   if (!a) a = { id: id || '', title: title || '', artist: '', tracks: [] };
-  return { id: a.id || id, title: a.title || title || '', artist: a.artist || '', cover: a.cover || '', year: a.year || '', format: a.format || '', tracks: (a.tracks || []).map((t) => ({ title: t.title || '', d: Number(t.secs) || 0, ar: t.ar || (/various artists/i.test(a.artist || '') ? t.artist || '' : '') })) };
+  return { id: a.id || id, title: a.title || title || '', artist: a.artist || '', cover: a.cover || '', year: a.year || '', format: a.format || '', tracks: (a.tracks || []).map((t) => ({ title: t.title || '', d: Number(t.secs) || 0, dn: t.dn || 0, ar: t.ar || (/various artists/i.test(a.artist || '') ? t.artist || '' : '') })) };
 }
 // Roon's own titles for the playing album (to know which track is on), kept by album name
 const RLT = {}; addEventListener('apamalbum', async () => { try { const id = new URLSearchParams(location.search).get('id') || ''; if (!/^am-/.test(id)) return; const a = await loadAlbum(id, ''); if (a && a.tracks && a.tracks.length) await useAlbum(a); } catch (e) {} });   /* Apple 앨범 정보가 늦게 왔을 때 화면을 채움 (형 12/23) */
@@ -1322,7 +1324,8 @@ async function albCredits(a) { const T = a.tracks || []; if (!a.title || !T.leng
     const d = await fetch(A + '/albums/' + x.id + '?l=' + (sf === 'kr' ? 'en-GB' : 'en-US'), H).then((q) => q.json()), q = ((d || {}).data || [])[0] || {}, tr = (((q.relationships || {}).tracks || {}).data || []).filter((t) => t.type === 'songs'), o = { l: x.attributes.recordLabel, c: oneComp(x.attributes.genreNames, tr.map((t) => (t.attributes || {}).composerName)) };
     try { localStorage.setItem(ck, JSON.stringify(o)); } catch (e) {} return o; } catch (e) { return null; } }
 /* 바닥 재킷이 몇 장짜리인지 (형 12/25): 1장 = 재킷, 2장 = 두꺼운 재킷, 3장부터 하드케이스. ?discs=N 은 시험용 */
-const jkBox = (a) => { try { const q = +Q.get('discs'); renderer.setBox(q || (a.__prov ? 1 : lpCount(a.tracks)), String(a.title || '').replace(/\s*[[(][^\])]*(remaster|deluxe|edition|version|expanded|bonus)[^\])]*[\])]/gi, '').trim(), a.artist, q || (a.__prov ? 1 : lpCount(a.tracks, 4740)) /* CD 한 장 = 79분 */, q || (a.__prov ? 1 : lpCount(a.tracks, 3600)) /* 카세트 한 개 = C-60 */); } catch (e) {} };
+/* 장수 = 음반이 실제로 나온 디스크 수 (형 12/25 '이건 두 장짜리인데'). 모르면 길이로(한 장 79분). LP·CD·테이프가 같은 장수 */
+const jkBox = (a) => { try { const n = +Q.get('discs') || (a.__prov ? 1 : discCount(a.tracks)); renderer.setBox(n, String(a.title || '').replace(/\s*[[(][^\])]*(remaster|deluxe|edition|version|expanded|bonus)[^\])]*[\])]/gi, '').trim(), a.artist, n, n); } catch (e) {} };
 async function useAlbum(a) {
   album = a; window.__apAlbum = a; /* 내 앨범이 지금 앨범 정보를 읽음 */ jkBox(a); lpSide = 0; sideAt = performance.now(); flip = null; const built = buildSide(); rec = built; if (!DEMO && !AM) catDur(a).then((D) => { if (!D || album !== a || flip) return; a.tracks.forEach((t, i) => { t.d = D[i]; }); jkBox(a); const w = where(); lpSide = w ? sideOf(w.idx) : 0; rec = buildSide(); renderer.setRecord(rec.rec, rec.vis); listFill(); }); setLabelInfo(a); if (!DEMO) albCredits(a).then((c) => { if (!c || album !== a) return; a.label = c.l; a.lbComp = c.c; setLabelInfo(a); if (lpLabel === 'paper' || lpVc === 'paper') renderer.setRecord(rec.rec, rec.vis); if (cd && cd._img !== undefined) cd.setCover(cd._img, a.title || '', a.artist || '', (a.tracks || []).map((t) => t.title || '')); }); try { const u = a.cover || ''; document.documentElement.style.setProperty('--lbcv', u ? 'url("' + u.replace(/"/g, '%22') + '")' : 'none'); } catch (e) {} /* 옛 라벨에 쓸 앨범 이름·연주자, 라벨 고르기의 '앨범 표지' 점 */
   const img = new Image(); img.crossOrigin = 'anonymous';
@@ -1414,7 +1417,7 @@ async function trkAgain() { const a = album; if (DEMO || AM || ATLAS || PUB || M
   if (on && now.line1 && (a.__prov ? a.tracks[0].title !== now.line1 : (a.__tkN || 0) >= 2)) await put([{ title: String(now.line1), d: Number(now.length) || 0 }], '', true);
   if (a.__tkB) return; const n = a.__tkN || 0; if (Date.now() - (a.__tkAt || 0) < (on && n < 12 ? 5000 : Math.min(60000, 5000 * (n + 1)))) return; a.__tkAt = Date.now(); a.__tkN = n + 1; a.__tkB = true;
   try { const d = await getT(RL + '/tracks' + (on ? '' : '?album=' + encodeURIComponent(a.roonAlbum || a.title) + '&artist=' + encodeURIComponent(a.artist || '')), 20000);
-    const T = d && d.ok && (!on || norm(d.album) === norm(now.line3)) ? (d.tracks || []).map((t) => ({ title: String(t.title || '').replace(/^\s*(?:\d+-\d+\.?\s+|(?:\d+-)?\d+\.\s*)/, ''), d: 0 })) : [];
+    const T = d && d.ok && (!on || norm(d.album) === norm(now.line3)) ? (d.tracks || []).map((t) => ({ dn: discNo(t.title), title: String(t.title || '').replace(/^\s*(?:\d+-\d+\.?\s+|(?:\d+-)?\d+\.\s*)/, ''), d: 0 })) : [];
     if (T.length && album === a && (!(a.tracks || []).length || a.__prov)) await put(T, d.album, false); } catch (e) {} a.__tkB = false; }
 /* 소리가 나면 바늘은 판 위: 이 앨범이 5초 넘게 나오는데 바늘이 거치대에 있으면(다른 리모컨으로 틂, 재생 중에 앨범을 바꿈, Roon이 늦게 시작함) 바늘을 올림. 바늘을 들면 멈춤 명령이 먼저 가므로 5초면 충분 */
 let stuckAt = 0;

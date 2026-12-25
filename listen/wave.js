@@ -1,4 +1,4 @@
-/* 추천 물결 (형 12/25): 취향 음반을 기울어진 격자로 펼치고, 하나 고르면 그 둘레 = 같은 사람 → 비슷한 → 이어지는 음악. 누를 때마다 물결처럼 퍼짐.
+/* 음반 여행 (형 12/25, 처음 이름은 추천 물결): 취향 음반을 기울어진 격자로 펼치고, 하나 고르면 그 둘레 = 같은 사람 → 비슷한 → 이어지는 음악. 누를 때마다 물결처럼 퍼짐.
    여는 곳 = 앨범 창 Apple Music·Roon 칸의 단추(listen.js data-wave). 추천 자료는 애플, 재생은 들어온 칸(opt.from, 왼쪽 위에 늘 표시). 애플 요청은 음반 하나에 3~6번 — 늘리지 말 것(앨범 창 검색과 같은 열쇠를 씀) */
 
 const U=(f)=>new URL(f,import.meta.url).href,F=(...a)=>(window.apRealFetch||fetch)(...a),t9=(s)=>(window.__i18n&&window.__i18n.t?window.__i18n.t(s):s);
@@ -73,7 +73,7 @@ const css=()=>{if(document.getElementById('wv-css'))return;const s=document.crea
 
 /* ---------- 화면 (앱 위에 덮임. 듣던 음악은 그대로, 뒤의 기기 그리기만 쉼) ---------- */
 export function openWave(opt){
-if(document.getElementById('wv'))return;SF=sf();css();const R=document.createElement('div'),off1=new AbortController();R.id='wv';R.setAttribute('role','dialog');R.setAttribute('aria-modal','true');R.setAttribute('aria-label','Recommendation wave');R.tabIndex=-1;
+if(document.getElementById('wv'))return;SF=sf();css();const R=document.createElement('div'),off1=new AbortController();R.id='wv';R.setAttribute('role','dialog');R.setAttribute('aria-modal','true');R.setAttribute('aria-label','Album Journey');R.tabIndex=-1;
 R.innerHTML='<div class="wv-v" data-i="v"><div class="wv-w" data-i="w"></div></div><div class="wv-s" data-i="from"></div><button type="button" class="wv-x" data-i="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="wv-b" data-i="b"><div class="wv-n" data-i="n"><b></b><span></span></div><button type="button" class="k" data-i="play" disabled>Play</button><button type="button" data-i="back" disabled>Previous</button><button type="button" data-i="mix">Shuffle</button></div>';
 const $=(i)=>R.querySelector('[data-i="'+i+'"]'),V=$('v'),Wd=$('w'),was=document.activeElement;$('from').textContent=opt.from||'Apple Music';document.body.append(R);window.__wvOpen=1;R.focus({preventScroll:true});
 const close=()=>{run++;pan++;off1.abort();ro.disconnect();clearTimeout(lt);R.remove();window.__wvOpen=0;delete window.__wv;try{was&&was.focus({preventScroll:true})}catch(e){}};
@@ -119,7 +119,7 @@ function put(c,al,wait,r=9){c.al=al;c.r=r;if(c===foc)tell();c.el.title=al.t+' �
     im.animate([{opacity:0,transform:'scale(1.18)'},{opacity:1,transform:'scale(1)'}],{duration:520,easing:'cubic-bezier(.2,.7,.2,1)'}).onfinish=clean;if(c!==cur&&c!==foc)bob(c.el,.9,560)},clean=()=>{for(const o of[...c.el.querySelectorAll('img')])if(o!==im&&o.compareDocumentPosition(im)&4)o.remove()};
   Promise.all([im.decode().then(()=>1,()=>im.naturalWidth>0),W(wait)]).then(([ok])=>{if(c.tok!==my)return;if(ok)go();else{const x=nextPool();if(x)put(c,x,1,9)}})}
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,bob=(el,s,ms,delay=0)=>still||el.animate([{transform:'scale(1)'},{transform:`scale(${s})`,offset:.38},{transform:'scale(1)'}],{duration:ms,delay,easing:'cubic-bezier(.35,0,.25,1)'});
-const dist=(c,o)=>Math.max(Math.abs(c.i-o.i),Math.abs(c.j-o.j)),say=(al,s)=>{$('n').firstChild.textContent=al?al.t:t9('Pick an album');$('n').lastChild.textContent=al?[al.a,yr(al)<9999?yr(al):'',s].filter(Boolean).join(' · '):t9('Drag to look around, tap to spread')};
+const dist=(c,o)=>Math.max(Math.abs(c.i-o.i),Math.abs(c.j-o.j)),say=(al,s)=>{$('n').firstChild.textContent=al?al.t:t9('New music, starting from one album');$('n').lastChild.textContent=al?[al.a,yr(al)<9999?yr(al):'',s].filter(Boolean).join(' · '):t9('Drag to look around, tap to spread')};
 const tell=()=>say(foc&&foc.al,foc&&foc!==cur&&cur&&NAME[foc.r]&&t9(NAME[foc.r])||''),focus=(c)=>{if(!c||!c.al||c===foc)return;if(foc)foc.el.classList.remove('f');foc=c;c.el.classList.add('f');if(!pb)$('play').disabled=false;tell()};
 const at=(x,y)=>{const u=-(x*CS+y*SN)/P,v=-(-x*SN+y*CS)/P,k=(i,j)=>cells.get(key(i,j));return k(Math.round(u),Math.round(v))||add(Math.round(u),Math.round(v))};
 const snap=(vx=0,vy=0)=>{const sp=Math.hypot(vx,vy),far=Math.min(sp*230,P*4.5),x=px+(sp?vx/sp*far:0),y=py+(sp?vy/sp*far:0),c=at(x,y),x1=-(c.i*CS-c.j*SN)*P,y1=-(c.i*SN+c.j*CS)*P,d=Math.hypot(x1-px,y1-py);focus(c);way();clearTimeout(lt);lt=setTimeout(()=>show(''),1100);moveTo(c,Math.max(240,Math.min(900,sp>.05?3*d/sp:320)))};   /* 손 뗄 때 빠르기 그대로 이어서 가장 가까운 음반에 멈춤 */

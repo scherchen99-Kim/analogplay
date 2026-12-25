@@ -6,12 +6,11 @@ const L = ['ko', 'ja', 'zh', 'es', 'ar'];
 const D = {
   /* 내 앨범 상자 (형 12/17) */
   'Swipe for the previous or next album': ['좌우로 밀면 이전·다음 앨범', '左右にスワイプで前後のアルバム', '左右滑动切换专辑', 'Desliza para ver el álbum anterior o siguiente', 'مرّر للألبوم السابق أو التالي'],
-  /* 추천 물결 (형 12/25) */
-  'Wave': ['추천 물결', 'おすすめの波', '推荐涟漪', 'Ola', 'موجة'],
+  /* 음반 여행 (형 12/25, 처음 이름은 추천 물결) */
+  'Album Journey': ['음반 여행', 'アルバムの旅', '专辑之旅', 'Viaje musical', 'رحلة الألبومات'],
   'Not the exact album, but Roon has these.': ['똑같은 음반은 없고, Roon에 이런 음반이 있습니다.', '同じアルバムはありませんが、Roon にはこちらがあります。', '没有完全相同的专辑，Roon 中有这些。', 'No está ese álbum exacto, pero Roon tiene estos.', 'لا يوجد الألبوم نفسه، لكن في Roon هذه الألبومات.'],
   'This album was not found in Roon.': ['Roon에서 이 음반을 찾지 못했습니다.', 'Roon でこのアルバムが見つかりませんでした。', '在 Roon 中找不到这张专辑。', 'No se encontró este álbum en Roon.', 'لم يُعثر على هذا الألبوم في Roon.'],
-  'Recommendation wave': ['추천 물결', 'おすすめの波', '推荐涟漪', 'Ola de recomendaciones', 'موجة التوصيات'],
-  'Album recommendations that spread out like a wave': ['고른 음반에서 물결처럼 퍼지는 추천', '選んだアルバムから波のように広がるおすすめ', '从所选专辑像涟漪般扩散的推荐', 'Recomendaciones que se extienden como una ola', 'توصيات تنتشر كالموجة من الألبوم الذي تختاره'],
+  'New music, starting from one album': ['음반 한 장에서 시작하는 새로운 음악의 발견', '1枚のアルバムから始まる新しい音楽の発見', '从一张专辑开始，发现新的音乐', 'Un álbum, y música nueva por descubrir', 'اكتشف موسيقى جديدة بدءًا من ألبوم واحد'],
   'Same artist': ['같은 연주자', '同じアーティスト', '同一艺人', 'Mismo artista', 'الفنان نفسه'],
   'Newer albums': ['더 새로운 음반', 'より新しいアルバム', '更新的专辑', 'Más recientes', 'ألبومات أحدث'],
   'Older albums': ['더 옛날 음반', 'より古いアルバム', '更早的专辑', 'Más antiguos', 'ألبومات أقدم'],

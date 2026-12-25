@@ -4,8 +4,8 @@ import { drawClear } from '../cd/cases.js?v=8';
 const H = 0.157, N = 10;
 /* 단면: [재킷 가장자리에서 밖으로, 높이] — 위·아래·왼쪽 세 변만 눌러 붙임 */
 const SEAL = [[-0.0010, 0.00345], [0.0006, 0.00330], [0.0011, 0.00270], [0.0026, 0.00100], [0.0030, 0.00085], [0.0080, 0.00085], [0.0083, 0.00060], [0.0083, 0.00005]];
-/* 오른쪽 = 입구 (형 12/25 '비닐 사방이 다 막힌 거 같은데 어디로 꺼내지? 오른쪽은 열려 있는 느낌'): 비닐이 재킷 끝보다 6mm 안쪽에서 반듯하게 끝나 재킷 옆이 그대로 드러나고, 가운데가 살짝 들려 벌어짐. 붙인 선도 거기서 끝남 */
-const XT = H - 0.006, TH = 0.0006;
+/* 오른쪽 = 입구 (형 12/25 '비닐 사방이 다 막힌 거 같은데 어디로 꺼내지? 오른쪽은 열려 있는 느낌'): 가운데가 살짝 들려 벌어짐. 형 12/25 '그냥 잘라냈더니 음반 표지가 튀어나와': 실물처럼 비닐이 재킷보다 5mm 길고, 그 끝이 위아래 두 장으로 열려 있음 (전: 6mm 짧아 재킷이 밖으로 나왔음) */
+const XT = H + 0.005, TH = 0.0006;
 let DZ = 0, BOW = 0.0022;   /* DZ: 두꺼운 재킷이면 윗면이 그만큼 올라감, BOW: 입구가 벌어진 높이 */
 const lift = (x, y) => { const t = Math.max(0, Math.min(1, (x - (H - 0.075)) / (XT - H + 0.075))), v = Math.max(0, 1 - (y / H) ** 2); return BOW * t * t * (3 - 2 * t) * v; };
 function path(i) { const s = SEAL[i], r = 0.0012 + Math.max(0, s[0]) * 0.55, a = H + s[0], xe = XT, z = s[1] + (s[1] > 0.0015 ? DZ : 0), o = [[xe, a, z]];   /* 오른쪽 위에서 왼쪽으로 돌아 오른쪽 아래까지 — 닫히지 않음 */
@@ -24,6 +24,9 @@ function build(gl) { const L = SEAL.map((_, i) => path(i)), top = [], side = [],
   /* 윗장의 끝: 도톰한 두께가 보이는 활 모양 한 줄, 양 끝은 어깨를 타고 내려가 붙은 자리에서 끝남 */
   const rim = []; for (let i = 4; i > 0; i--) rim.push([-(H + SEAL[i][0]), L[i][n - 1][2]]); for (let j = 0; j <= NY; j++) rim.push([ys(j), zt + lift(XT, ys(j))]); for (let i = 1; i < 5; i++) rim.push([H + SEAL[i][0], L[i][0][2]]);
   for (let k = 0; k < rim.length - 1; k++) { const [y0, z0] = rim[k], [y1, z1] = rim[k + 1]; quad(line, [XT - 0.0007, y0, z0 + 4e-5], [XT, y0, z0 + 4e-5], [XT, y1, z1 + 4e-5], [XT - 0.0007, y1, z1 + 4e-5]); quad(side, [XT, y0, z0 - TH], [XT, y1, z1 - TH], [XT, y1, z1], [XT, y0, z0]); }
+  /* 아랫장의 끝: 바닥에 놓인 곧은 한 줄 → 윗장과 사이가 입구 */
+  for (const q of [-1, 1]) { const y0 = q * (H + SEAL[3][0]), y1 = q * (H + SEAL[6][0]), z = SEAL[4][1] + 6e-5, A = [XT - 0.0007, Math.min(y0, y1), z], B = [XT, Math.min(y0, y1), z], C = [XT, Math.max(y0, y1), z], D = [XT - 0.0007, Math.max(y0, y1), z]; quad(line, A, B, C, D); }   /* 붙인 날개의 끝도 닫아 모서리가 이어지게 */
+  { const y = H + SEAL[6][0], z = 0.0005; quad(line, [XT - 0.0007, -y, z], [XT, -y, z], [XT, y, z], [XT - 0.0007, y, z]); quad(side, [XT, -y, 0.00005], [XT, y, 0.00005], [XT, y, z], [XT, -y, z]); quad(side, [H, -y, z - 5e-5], [XT, -y, z - 5e-5], [XT, y, z - 5e-5], [H, y, z - 5e-5]); }
   const M = (v) => G.mesh(gl, new Float32Array(v)); return { count: 0, _cp: { flat: M(top), side: M(side), line: M(line) } }; }
 /* 비닐 윗면에 옆 스탠드가 실제 자리대로 비침: 윗면을 거울 삼아 스탠드만 작은 그림에 그려 두고(눈이 멈추면 다시 안 그림) 비스듬히 볼수록 진하게 얹음 */
 const VS = `#version 300 es

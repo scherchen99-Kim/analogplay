@@ -581,7 +581,7 @@ const D = {
   /* 아래 칸 이름 (data-lab) */
   'Device': ['기기', '機器', '设备', 'Equipo', "الجهاز"], 'View': ['보기', '視点', '视角', 'Vista', "العرض"], 'Look': ['스타일', 'スタイル', '风格', 'Estilo', "المظهر"], 'Model': ['모델', 'モデル', '型号', 'Modelo', "الطراز"], 'Color': ['색상', 'カラー', '颜色', 'Color', "اللون"], 'Sound': ['소리', 'サウンド', '声音', 'Sonido', "الصوت"],
   'MODE': ['모드', 'モード', '模式', 'MODO', "الوضع"], 'Focus': ['포커스', 'フォーカス', '聚焦', 'Enfoque', "تركيز"],
-  'CRT': ['브라운관', 'ブラウン管', '显像管', 'CRT', "CRT"], 'Apple Music Channel': ['Apple Music 채널', 'Apple Music チャンネル', 'Apple Music 频道', 'Canal Apple Music', "قناة Apple Music"],
+  'Cinema mode': ['영화 모드', 'シネマモード', '电影模式', 'Modo cine', "وضع السينما"], 'CRT': ['브라운관', 'ブラウン管', '显像管', 'CRT', "CRT"], 'Apple Music Channel': ['Apple Music 채널', 'Apple Music チャンネル', 'Apple Music 频道', 'Canal Apple Music', "قناة Apple Music"],
   'Video': ['영상', '映像', '视频', 'Vídeo', "فيديو"], 'B&W': ['흑백', 'モノクロ', '黑白', 'B/N', "أبيض وأسود"], 'GRAIN': ['그레인', 'グレイン', '颗粒', 'GRANO', "حبيبات"], 'Black and white': ['흑백', 'モノクロ', '黑白', 'Blanco y negro', "أبيض وأسود"], 'Film grain': ['필름 그레인', 'フィルムグレイン', '胶片颗粒', 'Grano de película', "حبيبات الفيلم"],
   'ROOM': ['공간', 'ルーム', '空间', 'SALA', "الغرفة"], 'Room': ['공간', 'ルーム', '空间', 'Sala', "الغرفة"], 'Lamp and amplifier': ['조명과 앰프', '照明とアンプ', '灯光和功放', 'Lámpara y amplificador', "المصباح والمضخّم"],
   'SCENE': ['배경', '背景', '背景', 'FONDO', "المشهد"],

@@ -33,15 +33,15 @@ const plain = (t) => noBr(t).replace(/\b(bwv|lwv|hwv|twv|rv|kv?|op|hob|woo|nos?)
 export function roonFinder(post) {
   const ask = async (q) => { const d = await Promise.race([post('/rl/search', { query: q }), new Promise((r, j) => setTimeout(() => j(new Error('time')), 12000))]); if (!d || (!d.candidates && d.ok === false)) throw new Error('roon'); return (d.candidates || []).map((c) => ({ c, q: c.via || q })); };
   const cut = (v) => v.replace(/\s+/g, ' ').trim().slice(0, 120);
-  return async (x, en) => { const odd = CJK.test(x.t + x.a) && en, y = odd ? await Promise.resolve(en()).catch(() => null) : null, F = [x, ...(y && y.t + y.a !== x.t + x.a ? [y] : [])], va = /^(various artists|여러 아티스트|various|ヴァリアス)/i.test((y || x).a);
+  return async (x, en) => { const odd = /[^\p{Script=Latin}\p{N}\p{P}\p{S}\p{Z}\p{M}]/u.test(x.t + x.a) && en, /* 한국·일본·중국·대만·러시아 애플은 이름을 제 나라 글자로 줌 → 영어 이름을 받아 옴 */ y = odd ? await Promise.resolve(en()).catch(() => null) : null, F = [x, ...(y && y.t + y.a !== x.t + x.a ? [y] : [])], va = /^(various artists|여러 아티스트|various|ヴァリアス)/i.test((y || x).a);
     const who = [...new Set(F.flatMap((f) => whole(f.a)))], all = new Map(), done = new Set();
     const rate = (c) => { const by = String(c.subtitle || ''), ok = va ? /various/i.test(by) : F.some((f) => sameWho(f.a, by)) || who.some((w) => CJK.test(w) && K(w).length > 1 && K(c.title).startsWith(K(w))); if (!ok) return 0;
       return Math.max(0.5, ...F.map((f) => Math.max(fitT(c.title, f.t, who), fitT(plain(surname(c.title)), plain(surname(f.t)), who) - 0.2))); };
     const run = async (q) => { q = cut(q); if (!q || done.has(q)) return null; done.add(q); for (const v of await ask(q)) { const k = K(v.c.title) + '|' + K(v.c.subtitle); if (!all.has(k)) all.set(k, [rate(v.c), v, all.size]); } const b = [...all.values()].sort((m, n) => n[0] - m[0] || m[2] - n[2])[0]; return b && b[0] >= 1.7 ? b : null; };
     const f = F[F.length - 1], one = (a) => split(a)[0] || a, tl = noBr(f.t), roman = !CJK.test(f.t + f.a);
-    /* 영어로 적힌 음반은 제목+연주자가 빠르고 정확, 한글·일본어가 섞이면 연주자부터 */
+    /* 영어로 적힌 음반은 제목+연주자가 빠르고 정확, 한글·일본어가 섞이면 연주자부터. 형 12/25 '룬은 영어로 기본': 영어 이름 먼저, 한글은 못 찾았을 때만 (김현식 3집처럼 한글로만 나오는 음반이 있음) */
     const [h, ...r] = tl.split(':'), short = [r.length ? W(h).pop() || '' : '', ...(plain(r.length ? r.join(' ') : h).replace(/\b(for|and|the|from|of|in|no|a)\b/gi, ' ').match(/[\p{L}\p{N}'’]+/gu) || []).slice(0, 3)].join(' ');
-    const Q = roman ? [tl + ' ' + one(f.a), short + ' ' + one(f.a), one(f.a), one(x.a)] : [one(x.a), one(f.a), tl + ' ' + one(f.a), noBr(x.t)]; if (va) Q.splice(0, 9, tl, noBr(x.t));
+    const Q = roman ? [tl + ' ' + one(f.a), short + ' ' + one(f.a), one(f.a), one(x.a)] : [one(f.a), tl + ' ' + one(f.a), one(x.a), noBr(x.t)]; if (va) Q.splice(0, 9, tl, noBr(x.t));
     for (const q of Q) { const b = await run(q); if (b) return { hit: b[1], near: [] }; }
     return { near: [...all.values()].filter((v) => v[0] > 0).sort((m, n) => n[0] - m[0] || m[2] - n[2]).slice(0, 5).map((v) => v[1]) }; };
 }

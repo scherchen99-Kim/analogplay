@@ -70,7 +70,7 @@ const L12 = [['01', 'lp', 'TURNTABLE', 'Modern Belt Drive', ['alListenModel', 'm
   ['07', 'tape', 'CASSETTE DECK', 'Analog', ['alListenTapeModel', '1']], ['08', 'tape', 'CASSETTE DECK', 'Vintage Front-Loading Deck', ['alListenTapeModel', '2']],
   ['09', 'radio', 'RADIO', 'Vintage Table Radio', null], ['10', 'radio', 'RADIO', 'Modern Digital', null], ['11', 'tv', 'TELEVISION', 'Vintage Color TV', ['alListenTvModel', '1']], ['12', 'tv', 'TELEVISION', 'Retro Style', ['alListenTvModel', '2']],   /* 형 12/18 '라디오 1·2가 있으니 TV도 1·2': 12번 카드 되살림 */   /* 형 12/16 '텔레비전은 1·2 통합, 세부에서 TV 스타일 고르는 걸로': 카드 한 장, 감상실 안 1·2·3 단추로 고름 (전: 12 Retro Style 카드 따로) */ ['13', 'tv', 'SCREEN', 'Home Theater', ['alListenTvModel', '3']]]; /* 형 12/18 'Home Theater 아이폰에도 보이던데': 아이폰도 TV 가로에 스크린이 있어 목록에 넣음 (전: 데스크탑만) */   /* 형 12/16 13번 = 홈시어터: 위 Modern·아래 Screen, 일단 TV 칸(나중에 독립 고민). 데스크탑만 */;
 /* 형 12/18 '5종으로 바꿔' (옛 12장 목록 = L12), '이미지는 내가 선택해줄게': 형이 고른 5장 고정 = 턴테이블 1 · CD 1 · 카세트 2 · 라디오 1 · TV 1, 들어가면 그림과 같은 모델. 다른 모델은 안에서. 다섯 장을 두 바퀴 이어 돌림 */
-const L5 = (window.__apPaywall && !window.__apProIs || /[?&]pro=test/.test(location.search) ? ['02', '05', '08', '09', '11'] /* 유료 구독 (형 12/19): 무료로 쓰는 사람에겐 바로 쓸 수 있는 LP 3 · CD 2 카드로 */ : ['01', '04', '08', '09', '11']).map((n) => L12.find((e) => e[0] === n)); window.__apFive = true;
+const L5 = (window.__apPaywall && !window.__apProIs || /[?&]pro=test/.test(location.search) ? ['02', '05', '08', '09', '11'] /* 유료 구독 (형 12/19): 무료로 쓰는 사람에겐 바로 쓸 수 있는 LP 3 · CD 2 카드로 */ : [Math.min(screen.width, screen.height) < 600 ? '02' : '01' /* 형 12/26 '바꿔 주세요': 휴대폰 첫 LP = LP 3 바늘 가까이 화면 (PC·아이패드는 LP 1) */, '04', '08', '09', '11']).map((n) => L12.find((e) => e[0] === n)); window.__apFive = true;
 const CPY = (() => { const T = {
   /* 문구 교체: 형이 직접 준 한국어·영어 (12/19), 일·중·스는 같은 뜻으로 옮김 */
   ko: { lp: '음악을 듣는 설렘을 다시 만나다.', cd: '한 장의 앨범을 사랑하던 감성 그대로.', tape: '테이프를 되감듯, 그때의 감성으로.', radio: '주파수를 돌리며 만나는 뜻밖의 음악.', tv: '음악이 하나의 장면이 되는 순간.' },
@@ -83,7 +83,7 @@ const CPY = (() => { const T = {
 window.__apDisc = true;   /* 튜토리얼 문구용: 카드가 아니라 원판 */
 const N = 5, st = document.getElementById('st'), PM0 = Math.min(screen.width, screen.height) < 600;
 const L = L5;   /* 들어가는 기기·모델 = 그림과 같은 것 */
-const cards = L.map((e, i) => { const k = e[1], c = document.createElement('div'); c.className = 'c'; c.dataset.i = i; c.innerHTML = '<img class="im face" alt="" src="disc/' + (PM0 ? 'm_' : '') + k + '.jpg?v=8"><div class="lb"><b>' + CPH[k] + '</b><span>' + CPY[k] + '</span></div>'; st.appendChild(c); c._im = c.firstChild; c._lb = c.lastChild; return c; });
+const cards = L.map((e, i) => { const k = e[1], c = document.createElement('div'); c.className = 'c'; c.dataset.i = i; c.innerHTML = '<img class="im face" alt="" src="disc/' + (PM0 ? 'm_' : '') + k + '.jpg?v=9"><div class="lb"><b>' + CPH[k] + '</b><span>' + CPY[k] + '</span></div>'; st.appendChild(c); c._im = c.firstChild; c._lb = c.lastChild; return c; });
 { const BR = { ja: ['音楽を聴く|ときめきに、|もう一度。', 'アルバムを|愛した、|あの気持ちの|まま。', 'テープを|巻き戻し、|あの頃の|感覚へ。', 'ダイヤルで|出会う、|思いがけない|音楽。', '音楽が|ひとつの|シーンに|なる瞬間。'], zh: ['重新遇见|聆听音乐的|心动。', '重拾爱上|一张专辑的|感觉。', '像倒带一样，|回到当时的|感动。', '转动频率，|遇见意外的|音乐。', '当音乐|成为|一幕场景。'] }, b = /[\u3040-\u30ff]/.test(CPY.lp) ? BR.ja : /[\u4e00-\u9fff]/.test(CPY.lp) ? BR.zh : null; if (b) cards.forEach((c, i) => { c._lb.children[1].innerHTML = b[i].split('|').join('<wbr>'); }); }   /* 일본어·중국어는 띄어쓰기가 없어 끊을 자리를 정해 둠 (문구는 위와 같음) */
 const cl = (v) => Math.max(0, Math.min(1, v));
 /* ---- 화면 크기: 원판 크기·자리는 시안에서 형이 정한 값 (전체 85%, 글자는 그대로) ---- */

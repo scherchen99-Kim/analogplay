@@ -31,6 +31,7 @@ const D = {
   'Done': ['완료', '完了', '完成', 'Listo', "تم"],
   'Drag to move, pinch to zoom': ['밀어서 옮기고, 벌려서 확대', 'ドラッグで移動、ピンチで拡大', '拖动移动，双指缩放', 'Arrastra para mover, pellizca para ampliar', "اسحب للتحريك، وباعد إصبعيك للتكبير"],
   'Drag to move, scroll to zoom': ['끌어서 옮기고, 스크롤로 확대', 'ドラッグで移動、スクロールで拡大', '拖动移动，滚动缩放', 'Arrastra para mover, desplázate para ampliar', "اسحب للتحريك، ومرّر للتكبير"],
+  'Black label': ['블랙 라벨', 'ブラックラベル', '黑标', 'Etiqueta negra', "ملصق أسود"],
   'White label': ['화이트 라벨', 'ホワイトラベル', '白标', 'Etiqueta blanca', "ملصق أبيض"],
   'Ink bamboo': ['대나무 수묵화', '水墨の竹', '水墨竹', 'Bambú en tinta', "خيزران بالحبر"],
   'Blue pebbles': ['푸른 조약돌', '青い小石', '蓝色卵石', 'Guijarros azules', "حصى زرقاء"],

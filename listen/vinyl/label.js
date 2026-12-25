@@ -10,7 +10,7 @@ export function setVintage(v) { vint = v || null; }
 const SIDE_MARK = false; /* 형 2026-12-12 '라벨 A·B는 작고 돌아서 안 보임': 라벨엔 안 씀, 면은 곡 정보 줄에 'SIDE A' — 되살리려면 true */ let side = '', noSide = false; let sideT = []; export function setSide(v, t) { side = v || ''; sideT = t || []; } export function setNoSide(v) { noSide = !!v; }   /* 착시 판엔 A·B 표시 없음 (형 12/12) */   /* LP A·B면 (형 2026-12-09): 라벨에 면 글자 */
 function sideMark(x, out) { if (!side || noSide || !SIDE_MARK) return; const r = S * (out ? 0.05 : 0.043), cx = out ? C + C * 0.8 : C + C * 0.62, cy = out ? C : C + C * 0.47; /* 형 2026-12-09 'A·B는 보통 아래나 오른쪽': 앨범 표지 라벨 = 오른쪽 가장자리, AP·옛 라벨 = 오른쪽 아래 빈자리(P 다리 오른쪽) */ x.save(); x.fillStyle = 'rgba(0,0,0,.62)'; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
   x.fillStyle = '#fff'; x.font = '700 ' + Math.round(r * 1.25) + 'px ' + COND; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(side, cx, cy + r * 0.06); x.restore(); } /* 라벨 가운데 위, 바깥 가장자리 쪽 (형 2026-12-09) */
-export function setLabelInfo(o) { info = { title: (o && o.title) || '', artist: (o && o.artist) || '', comp: (o && o.lbComp) || '', co: (o && o.label) || '', tracks: ((o && o.tracks) || []).map((t) => (t && t.title) || '') }; }
+export function setLabelInfo(o) { info = { title: (o && (o.enT || o.title)) || '', artist: (o && (o.enA || o.artist)) || '', comp: (o && o.lbComp) || '', co: (o && o.label) || '', tracks: ((o && o.tracks) || []).map((t) => (t && t.title) || '') }; }
 const SERIF = 'Georgia, "Times New Roman", serif', SANS = '"Futura", "Century Gothic", "Avenir Next", sans-serif', COND = '"Helvetica Neue", Arial, sans-serif';
 function wrap(x, s, maxW, lines, force) {   /* 단어 단위 줄바꿈 — 다 안 들어가면 null (force면 마지막 줄 …) */
   const words = s.split(/\s+/), out = []; let cur = '', used = 0;
@@ -74,7 +74,7 @@ function vintText(x, k) {   /* 형 2026-12-06: 글자 크게 — 3D에서 무슨
   }
 }
 /* 화이트 라벨 (형 2026-12-20 핀터레스트 'A Night in Kyoto' 라벨 사진): 아이보리 종이에 지금 듣는 앨범을 활자로 찍음 — 위 연주자(좁고 굵은 글씨) + 기울임 한 줄, 왼쪽 33RPM, 오른쪽 면, 아래 앨범 이름과 이 면의 곡목. 검정 한 색, 차이는 투명도로만. 그림 파일 없이 모두 코드 */
-const INK = (a) => 'rgba(8,8,8,' + a + ')', MONO = '"SF Mono", Menlo, Consolas, "Courier New", monospace', SQ = 0.80;
+let NEG = false; /* 검은 종이에 흰 글자 (형 12/26 '검정 바탕에 흰 글씨도 하나 보자') */ const INK = (a) => (NEG ? 'rgba(236,234,228,' : 'rgba(8,8,8,') + a + ')', MONO = '"SF Mono", Menlo, Consolas, "Courier New", monospace', SQ = 0.80;
 function arcText(x, s, R, mid, fs, col, ls) { x.save(); x.font = '600 ' + fs + 'px ' + COND; x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle'; let w = 0; for (const ch of s) w += x.measureText(ch).width + ls; let a = mid - (w - ls) / R / 2;
   for (const ch of s) { const cw = x.measureText(ch).width; a += cw / 2 / R; x.save(); x.translate(C + R * Math.cos(a), C + R * Math.sin(a)); x.rotate(a + Math.PI / 2); x.fillText(ch, 0, 0); x.restore(); a += (cw / 2 + ls) / R; } x.restore(); }
 function cond(x0, s, y, maxW, size, min, lines, up, mx) { const x = x0 || mx;   /* 좁고 굵은 글씨: 가로로 눌러 그림 (한글·일본어도 같은 모양). up = y가 마지막 줄 (위로 쌓임). 쓴 높이를 돌려줌 */
@@ -137,6 +137,7 @@ export function drawLabel() {
   const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
   x.fillStyle = '#3a3a3c'; x.fillRect(0, 0, S, S);
   if (vint && vint.k === 'paper') { paperLabel(x); return c; }
+  if (vint && vint.k === 'paperk') { NEG = true; try { paperLabel(x, '#111112'); } finally { NEG = false; } return c; }
   if (vint && vint.img) {   /* 그림 속 라벨 원(cx, cy, r)을 라벨 자리 전체에 맞춤 */
     const [cx, cy, r] = vint.c; x.save(); x.beginPath(); x.arc(C, C, C, 0, Math.PI * 2); x.clip();
     x.drawImage(vint.img, cx - r, cy - r, 2 * r, 2 * r, 0, 0, S, S); rimText(x, vint.k); vintText(x, vint.k); x.restore(); if (!String(vint.k).startsWith('zoe-') && vint.k !== 'vortex') sideMark(x); /* 착시 라벨엔 A·B 표시 없음 (형 12/12 '여기선 빼자') */ return c;

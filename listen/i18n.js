@@ -6,6 +6,17 @@ const L = ['ko', 'ja', 'zh', 'es', 'ar'];
 const D = {
   /* 내 앨범 상자 (형 12/17) */
   'Swipe for the previous or next album': ['좌우로 밀면 이전·다음 앨범', '左右にスワイプで前後のアルバム', '左右滑动切换专辑', 'Desliza para ver el álbum anterior o siguiente', 'مرّر للألبوم السابق أو التالي'],
+  /* 추천 물결 (형 12/25) */
+  'Wave': ['추천 물결', 'おすすめの波', '推荐涟漪', 'Ola', 'موجة'],
+  'Recommendation wave': ['추천 물결', 'おすすめの波', '推荐涟漪', 'Ola de recomendaciones', 'موجة التوصيات'],
+  'Album recommendations that spread out like a wave': ['고른 음반에서 물결처럼 퍼지는 추천', '選んだアルバムから波のように広がるおすすめ', '从所选专辑像涟漪般扩散的推荐', 'Recomendaciones que se extienden como una ola', 'توصيات تنتشر كالموجة من الألبوم الذي تختاره'],
+  'Same artist': ['같은 연주자', '同じアーティスト', '同一艺人', 'Mismo artista', 'الفنان نفسه'],
+  'Newer albums': ['더 새로운 음반', 'より新しいアルバム', '更新的专辑', 'Más recientes', 'ألبومات أحدث'],
+  'Older albums': ['더 옛날 음반', 'より古いアルバム', '更早的专辑', 'Más antiguos', 'ألبومات أقدم'],
+  'Similar artists': ['비슷한 연주자', '似たアーティスト', '相似艺人', 'Artistas similares', 'فنانون مشابهون'],
+  'Something different': ['조금 낯선 음악', '少し違う音楽', '换点不一样的', 'Algo distinto', 'شيء مختلف'],
+  'Drag to look around, tap to spread': ['밀어서 둘러보고, 누르면 추천이 퍼집니다', 'ドラッグで見渡し、タップで広がります', '拖动浏览，点按展开推荐', 'Arrastra para explorar, toca para expandir', 'اسحب للاستكشاف واضغط لتنتشر التوصيات'],
+  'Sign in to Apple Music to play this album.': ['Apple Music에 로그인하면 이 음반을 들을 수 있습니다.', 'Apple Music にサインインするとこのアルバムを再生できます。', '登录 Apple Music 即可播放这张专辑。', 'Inicia sesión en Apple Music para reproducir este álbum.', 'سجّل الدخول إلى Apple Music لتشغيل هذا الألبوم.'],
   'Menu': ['메뉴', 'メニュー', '菜单', 'Menú', 'القائمة'],
   'Frame': ['창틀', '窓枠', '窗框', 'Marco', 'إطار النافذة'],
   'Hide': ['숨기기', '隠す', '隐藏', 'Ocultar', 'إخفاء'],
@@ -597,7 +608,7 @@ const P = [
   [/^Color: (.+)$/, ['색상: $1', 'カラー: $1', '颜色: $1', 'Color: $1', 'اللون: $1']]
 ];
 /* 음반 내용 칸은 건드리지 않음 */
-const SKIP = '#h-al,#h-tt,#i-nt,#list,.lb-al,.al-row,.al-tx,#pp-t,#pp-al,script,style,svg,#st,.src-en';   /* .src-en: 재생 출처는 영어로만 (형 2026-12-08) */
+const SKIP = '#h-al,#h-tt,#i-nt,#list,.lb-al,.al-row,.al-tx,#pp-t,#pp-al,script,style,svg,#st,.src-en,.wv-n,.wv-t';   /* .src-en: 재생 출처는 영어로만 (형 2026-12-08) */
 
 const ORIG = new WeakMap(); /* 바꾸기 전 영어 원문 — 다시 English로 돌릴 때 씀 */
 const lang = () => (window.__apLang ? window.__apLang() : 'en');
@@ -629,4 +640,4 @@ new MutationObserver((ms) => { if (busy) return; for (const m of ms) { if (m.typ
   .observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR });
 addEventListener('aplang', all);
 if (document.readyState === 'loading') addEventListener('DOMContentLoaded', all); else all();
-window.__i18n = { apply, tr, D, lang }; /* 점검용 */
+window.__i18n = { t: (x) => { const i = L.indexOf(lang()); return i < 0 ? x : tr(x, i) || x; },  apply, tr, D, lang }; /* 점검용 */

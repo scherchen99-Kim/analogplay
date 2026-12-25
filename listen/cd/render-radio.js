@@ -35,6 +35,7 @@ export const RADIO_FIN = {
 };
 const fx = (f) => { const D = RADIO.DIAL, m = 0.016; return D[0] + m + (f - BAND[0]) / (BAND[1] - BAND[0]) * (D[2] - D[0] - 2 * m); };   // 주파수 → 눈금판 위 x
 export const radioFx = fx;
+const RN = ['panel', 'trim', 'dark', 'glass', 'pointer', 'rail', 'cap', 'capLine', 'key', 'wheel', 'feet', 'footRing', 'back', 'backDark', 'screws'];   /* 새 모형 (3D Builds, 형 12/25): design_versions/radio1-1225, 순서 = groups.json. 일러스트 모드와 파일이 아직 안 왔을 때는 예전 모양 */
 
 function sleeve(x0, x1, z0, z1, y0, y1, r, t, ri, n = 10) {
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, hx = (x1 - x0) / 2, hz = (z1 - z0) / 2, ix = hx - t, iz = hz - t, v = [];
@@ -278,7 +279,8 @@ export class RadioRenderer {
     const f = st.f || 93.9, vol = st.vol == null ? 0.5 : st.vol;
     const capM = G.T(R.SLD[0] + R.CAP_W / 2 + Math.max(0, Math.min(1, vol)) * (R.SLD[1] - R.SLD[0] - R.CAP_W), 0, 0), pressM = (i) => G.T(0, st.press === i ? 0.003 : 0, 0); /* 누르면 3mm 들어감 */
     const aVol = -0.5 * Math.PI - vol * 2 * Math.PI, /* 0 = 6시 */ aTune = -(f - BAND[0]) / (BAND[1] - BAND[0]) * Math.PI * 2 * 3;   // 튜닝 노브: 끝에서 끝까지 세 바퀴
-    const items = [
+    const A = !st.toon && window.__cadRad !== 0 ? base._armN('radio1.bin?v=1', RN) : null, met = F.brass ? [[0.66, 0.50, 0.24], 0.42, 0.75] : F.wood || F.col[0] > 0.4 ? [[0.80, 0.62, 0.32], 0.30, 0.9] : [[0.55, 0.55, 0.57], 0.32, 0.9];   /* 테 = 금빛, 검은 기기는 은빛 */
+    let items = [
       ...(window.__shotBare || day > 0 ? [] : [[m.floor, I, [0.020, 0.020, 0.022], 0.55, 0, 5, off]]), /* 첫 화면 사진용: 바닥 없이 기기만 (2026-12-02) */ [m.feet, I, [0.025, 0.025, 0.027], 0.7, 0, 0, off],
       ...(F.brass ? [[m.bezel, I, [0.66, 0.50, 0.24], 0.48, 0.6, 0, off]]   /* 형 12/22 '위에 손잡이는 없애줘' (m.handle 은 남겨 둠) */ : []), 'sleeve', [m.slab, I, F.col, F.brass ? 0.55 : 0.62, F.brass ? 0.45 : 0, 0, off, amb] /* 세월: 앞판 = 바랜 황동 (형 참고 사진) */, [m.backP, I, F.col, 0.62, 0, 0, off, amb], [m.bScrews, I, [0.55, 0.55, 0.57], 0.35, 1, 0, off], [m.bVents, I, [0.006, 0.006, 0.007], 0.9, 0, 0, off], [m.bGrom, I, [0.02, 0.02, 0.022], 0.7, 0, 0, off], /* 전원선(bCord) 안 그림 — 지저분 (형 2026-12-08) */
       [m.wells, I, [0.012, 0.011, 0.010], 0.85, 0, 0, off],
@@ -291,6 +293,15 @@ export class RadioRenderer {
       ...antItems(this.ant, this.antM(st.ant || this.antDef()), st.antExt ?? 1, [0.92, 0.92, 0.94], 0.30, 1, off),   /* 빼는 안테나: 끌어서 늘이고 기울임 (형 2026-11-30) */
       'cloth', 'plate',
     ];
+    if (A) { const sl = m.slab, K = (i) => G.chain(pressM(i), G.T((R.BTN[i][0] + R.BTN[i][1]) / 2, 0, 0)), mt = (g) => [g, I, met[0], met[1], met[2], 0, off, [0, 0.25]];
+      items = items.flatMap((it) => { const k = it[0], w = (g, M) => [g, M || it[1], ...it.slice(2)];
+        if (typeof it === 'string') return [it];
+        if (k === sl) return [w(A.panel), mt(A.trim), mt(A.rail)]; if (k === m.bezel || k === m.slot) return [];
+        if (k === m.feet) return [w(A.feet), mt(A.footRing)]; if (k === m.wells) return [w(A.dark)]; if (k === m.needle) return [w(A.pointer)];
+        if (k === m.cap) return [w(A.cap), [A.capLine, capM, [0.80, 0.78, 0.72], 0.5, 0, 0, off, [0, 0.3]]];
+        const b = m.btn.indexOf(k); if (b >= 0) return [w(A.key, K(b))];
+        if (k === m.wheel) return [w(A.wheel, G.chain(G.T(0, -0.015, 0), G.Rz(-(f - BAND[0]) * Math.PI / 6), G.T(0, 0.015, 0)))];
+        if (k === m.backP) return [w(A.back)]; if (k === m.bVents) return [w(A.backDark)]; if (k === m.bScrews) return [w(A.screws)]; return [it]; }); }
     this.dayR.items(items, off); this.dayR.lamp(base, items, st);   /* 햇살 거실 소품 (dayroom.js) */
     // 1. 그림자
     const SZ = base.shadowSize || 2048;
@@ -308,7 +319,7 @@ export class RadioRenderer {
     const stdOn = () => { const u = base.std.u; gl.useProgram(base.std.p); common(u); gl.uniform2f(u.uPivot, 9, 9); gl.uniform1f(u.uBot, R.BOTTOM); gl.uniform4f(u.uFoot, 0, 0, R.X1, R.Y1); gl.uniform1f(u.uWoodOn, 0); return u; };
     const mine = (kind) => { const pu = this.prog.u; gl.useProgram(this.prog.p); common(pu); gl.uniformMatrix4fv(pu.uM, false, I); gl.uniform1i(pu.uKind, kind); if (pu.uRWear) gl.uniform1f(pu.uRWear, WR ? 1 : 0); return pu; };
     let u = stdOn();
-    if (st.mono) monoItems(items, st.mono, m.floor, [m.slab, m.backP], []); softSlot(items, m.slot, [m.slab]);   /* 한 색 모드 (형 2026-12-07) */
+    if (st.mono) monoItems(items, st.mono, m.floor, A ? [A.panel, A.back] : [m.slab, m.backP], []); if (!A) softSlot(items, m.slot, [m.slab]);   /* 한 색 모드 (형 2026-12-07) */
     for (const it of items) {
       if (it === 'sleeve') {
         const pu = mine(3), wt = !(st.mono && !st.mono.keepBody) && F.wood && base.woodTex ? base.woodTex(F.wood) : null /* 한 색 모드: 나무 없음 */;
@@ -342,8 +353,8 @@ export class RadioRenderer {
     gl.enable(gl.BLEND); gl.depthMask(false); u = stdOn(); gl.blendFunc(gl.ONE, gl.ONE);
     gl.uniformMatrix4fv(u.uM, false, I); gl.uniform3fv(u.uCol, [0, 0, 0]); gl.uniform3fv(u.uEmis, off);
     gl.uniform1f(u.uRough, 0.05); gl.uniform1f(u.uMetal, 0); gl.uniform1i(u.uMode, 0); gl.uniform1f(u.uCoat, 1.0); gl.uniform1f(u.uAmb, 0);
-    gl.bindVertexArray(m.glass.vao); gl.drawArrays(gl.TRIANGLES, 6, m.glass.count - 6);
-    gl.uniform1f(u.uCoat, 0.35); gl.drawArrays(gl.TRIANGLES, 0, 6);
+    if (A) { gl.enable(gl.CULL_FACE); gl.uniform1f(u.uCoat, 0.35); gl.blendColor(0, 0, 0, 0.10); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE); /* 반사가 방송 이름을 하얗게 덮지 않게 */ gl.bindVertexArray(A.glass.vao); gl.drawArrays(gl.TRIANGLES, 0, A.glass.count); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.CULL_FACE); }
+    else { gl.bindVertexArray(m.glass.vao); gl.drawArrays(gl.TRIANGLES, 6, m.glass.count - 6); gl.uniform1f(u.uCoat, 0.35); gl.drawArrays(gl.TRIANGLES, 0, 6); }
     gl.depthMask(true); gl.disable(gl.BLEND);
     this.dayR.end([base.std, this.prog]);   /* 다른 기기로 가면 햇빛 끔 (같은 그리기 프로그램) */
     if (OL) base.outline(OL, cam.vp, st.toon);

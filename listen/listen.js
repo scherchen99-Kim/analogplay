@@ -5,18 +5,18 @@ import './conn.js?v=4'; /* Analog Play Connect 찾기 (형 2026-12-05) */
 import { ViewClock } from './viewclock.js?v=8'; import { ViewRoom, KEYD } from './viewroom.js?v=v11'; import { Cup3D } from './cup3d.js?v=5';
 import './am-shim.js?v=np32'; /* Apple Music (형 2026-12-07): ?am=1 이면 MusicKit으로 재생 — 데모보다 먼저: 마지막이 Apple Music이면 주소를 그 앨범으로 바꿔 둠 */ import './demo-shim.js?v=og2'; import './myalbums.js?v=bm2'; /* 내 앨범 (형 2026-12-11) */ /* ?demo=1: 서버 없이 무료 음원으로 재생 (형 2026-11-29) — 다른 import보다 먼저 */
 const LDG = '<span class="ldg" role="status"><i></i>Loading</span>';   /* 불러오는 중 = 도는 아이콘 + 작은 영어 글자 (형 12/13 '로딩 아이콘이랑 로딩중 글자 적게 영어로') */
-import { Renderer, glOf, shOf, DJF, CPF, SLIM } from './vinyl/render.js?v=rc10'; import { slowGL, warm, need } from './vinyl/gl-util.js?v=wn7'; import { dispText } from './cd/dots.js?v=2';
-import { discCount } from './vinyl/boxset.js?v=20'; /* 앨범이 LP 몇 장인지 */
+import { Renderer, glOf, shOf, DJF, CPF, SLIM } from './vinyl/render.js?v=rc12'; import { slowGL, warm, need } from './vinyl/gl-util.js?v=wn7'; import { dispText } from './cd/dots.js?v=2';
+import { discCount } from './vinyl/boxset.js?v=21'; /* 앨범이 LP 몇 장인지 */
 import { setCover as setCover0, paperLP, paperKey, setVintage, setSquare, setLabelInfo, setSide, setNoSide, shortWork } from './vinyl/label.js?v=vl38' /* render.js와 같은 v 필수: 다르면 모듈이 둘로 갈려 라벨이 빔 */;
 import { TapeRenderer, TAPE, TAPE_FIN, TAPE_FS } from './cd/render-tape.js?v=cs5';
 import { Cd2Renderer, CD2 } from './cd/render-cd2.js?v=mc8';
 import { Cd3Renderer, CD3 } from './cd/render-cd3.js?v=mc8';
-import { Cd4Renderer, CD4, facePt } from './cd/render-cd4.js?v=mc8'; import { Tape2Renderer, TAPE2 } from './cd/render-tape2.js?v=kd4';
+import { Cd4Renderer, CD4, facePt } from './cd/render-cd4.js?v=mc8'; import { Tape2Renderer, TAPE2 } from './cd/render-tape2.js?v=kd5';
 import { Tape3Renderer, TAPE3 } from './cd/render-tape3.js?v=cs5';
-import { CdRenderer, CD, CD_FS } from './cd/render-cd.js?v=kd4';
+import { CdRenderer, CD, CD_FS } from './cd/render-cd.js?v=kd5';
 import { POPS } from './cd/poproom.js?v=57b';
 import { INK_KEYS, drawInk } from './cd/cd-ink.js?v=8';
-import { RadioRenderer, RADIO, radioFx, RADIO_FS } from './cd/render-radio.js?v=wn2s2c21dn';
+import { RadioRenderer, RADIO, radioFx, RADIO_FS } from './cd/render-radio.js?v=wn2s2c23dn';
 import { Tuner, STATIONS, AP_F } from './radio/tuner.js?v=wh9';
 import { DabRenderer, DAB, DAB_FS } from './cd/render-digital.js?v=wn2s2c21dn';
 import { TvRenderer, TV, TV_FS } from './cd/render-tv.js?v=wn2s2c';
@@ -1156,7 +1156,7 @@ let vuSys = null; if (!MINI && !PHONE && !ATLAS && (!DEMO || Q.get('vu') === '1'
   const off = () => { if (es) es.close(); es = null; v = null; clearInterval(tm); tm = null; };
   const on = () => { es = new EventSource('http://127.0.0.1:8796/level' + (AM ? '?src=web' : '')); /* Apple Music = 이 브라우저의 소리 (형 12/24 '애플뮤직도 해봐', Connect 0.2.20) */ es.onmessage = (e) => { const x = JSON.parse(e.data), n = performance.now(), d = Math.min(0.2, (n - t) / 1000); t = n; const m = Math.sqrt((x[0] * x[0] + x[1] * x[1]) / 2); if (m > 2e-4) avg += (m - avg) * (1 - Math.exp(-d / (avg ? 7 : 0.01))); const g = avg ? Math.min(10, Math.max(0.5, Math.pow(0.036 / avg, 0.85))) : 1; v = [x[0] * g, x[1] * g]; const gd = 20 * Math.log10(g) / 70; bd = x[2] && x[2].length === 48 ? Array.from({ length: 24 }, (_, i) => { const q = parseInt(x[2].substr(i * 2, 2), 16) / 255; return q > 0 ? Math.min(1, Math.max(0, q + gd)) : 0; }) : null; }; /* 조용한 클래식·Roon 음량 줄임이면 바늘이 바닥에 붙음 → 7초 평균에 맞춰 천천히 감도 조절, 순간의 크고 작음은 그대로 */ es.onerror = () => { off(); no = performance.now() + (t ? 5000 : 300000); }; tm = setInterval(() => { if (performance.now() - ask > 3000) off(); }, 1000); };
   vuSys = () => { if (!T && !(now && now.ok && now.state === 'playing')) return null; ask = performance.now(); if (!es && ask > no && (T || window.apHome || window.apConnBase() === 'http://127.0.0.1:8796')) { /* 이 컴퓨터에서 Connect를 이미 쓰는 사람만: 없는 사람에게 크롬 허용 창이 뜨지 않게 */ try { on(); } catch (e) { no = ask + 300000; } } return v && ask - t < 1000 && (v[0] > 1e-5 || v[1] > 1e-5) ? v : null; };
-  window.__sysBands = () => (vuSys() ? bd : null); /* 왼쪽 아래 소리 물결(eqviz.js): Roon 재생 중에도 (형 12/24 '이퀄라이저는???') */ if (!DEMO) import('./eqviz.js?v=eq6').catch(() => {}); }
+  window.__sysBands = () => (vuSys() ? bd : null); /* 왼쪽 아래 소리 물결(eqviz.js): Roon 재생 중에도 (형 12/24 '이퀄라이저는???') */ if (!DEMO) import('./eqviz.js?v=eq7').catch(() => {}); }
 const vuLv = () => (window.__demoLevel && window.__demoLevel()) || (vuSys && vuSys()) || null;   /* 형 2026-12-07 '멈춰': 스트리밍(Apple Music·Roon)은 소리를 잴 수 없어 바늘을 쉬게 함 — 데모만 실제 소리. 다시 흉내로 움직이려면 뒤에 || (now && now.ok && now.state === 'playing' ? vuFake() : null) 붙이기 */
 const tape2S = { off: false, vu: [0, 0] }; const T2ON = () => deck === 'tape' && tapeModel === 2 && !!tape2; const T3ON = () => deck === 'tape' && tapeModel === 3 && !!tape3;
 const NO_TOP = () => deck === 'tv' || deck === 'radio' || deck === 'dab' || (CD2ON() && cdModel !== 4) || T2ON() || T3ON();   /* 형 2026-12-07: 조작 단추가 앞면에만 있는 기기는 위에서 보면 재생할 수 없음 → TOP 안 띄움 (CD 2·TAPE 2·라디오 둘·TV) */
@@ -2670,29 +2670,17 @@ if (PHONE || ((!ATLAS || DEMO || NOWM || RPEND || Q.get('id')) && !MINI)) { /* �
     let pkBusy = false;
     /* 음반 여행 (형 12/25 '앱에 붙여'): 앨범 창 Apple Music·Roon 칸 → 전체 화면(wave.js). 들어온 칸으로만 재생하고 그 이름을 화면에 늘 표시(형 '들어온 방 기억하게, 출력 문제 때문에'). 추천 자료는 둘 다 애플 목록 */
     /* Roon: 재생을 누를 때 한 번 찾아봄. 검색 첫 결과를 그냥 틀면 24장 중 2장이 다른 음반이라 제목·연주자가 맞는 것만 */
-    const rwN = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase().replace(/[(\[][^)\]]*[)\]]/g, ' ').replace(/\bvol(ume)?\b\.?/g, ' ').replace(/\bnos?\.\s*/g, ' '), rwW = (t) => rwN(t).split(/[^\p{L}\p{N}]+/u).filter(Boolean), rwK = (t) => rwW(t).join(''), rwC = (t) => { const [h, ...r] = String(t || '').split(':'); if (!r.length || /[&\/;]/.test(h)) return t; return (rwW(h.split(',')[0]).pop() || h) + ': ' + r.join(':'); };   /* 작곡가는 성만: James Whitbourn: Annelies = Whitbourn: Annelies = Whitbourn, J.: Annelies */
-    const rwFit = (c, x, any) => { /* any = 연주자 안 따짐(후보로 보여 줄 때만). 자동 재생은 연주자가 꼭 맞아야 함 */ const ct = rwC(c.title), xt = rwC(x.t), a = rwK(ct), b = rwK(xt); if (!a || !b) return 0; const who = rwK(c.subtitle), by = String(x.a).split(/\s*[,&;\/]\s*/).map(rwK).filter((v) => v.length > 1), wb = rwW(xt);
-      if (!any && !by.some((v) => who.includes(v) || (who.length > 3 && v.includes(who)))) return 0; if (a === b) return 3;
-      const A = new Set(rwW(ct)), B = new Set(wb), num = (S) => [...S].filter((w) => /^(\d+|[ivx]{1,5})$/.test(w)).sort().join(), n = [...B].filter((w) => A.has(w)).length; if (num(A) !== num(B)) return 0;
-      if (Math.min(a.length, b.length) > 5 && (a.startsWith(b) || b.startsWith(a))) return 2; return n >= 2 && n / B.size >= 0.75 ? 1 : 0; };
-    const RWG = new Set('in for and of the a no major minor flat sharp symphony symphonies concerto concertos sonata sonatas works music orchestra complete piano violin cello string quartet quartets trio live op'.split(' '));   /* 흔한 말만 겹친 것은 비슷한 음반이 아님 */
-    const rwBy = (c, x) => { const who = rwK(c.subtitle); return String(x.a).split(/\s*[,&;\/]\s*/).map(rwK).some((v) => v.length > 1 && (who.includes(v) || (who.length > 3 && v.includes(who)))); };
-    const rwQ = async (q) => { const d = await Promise.race([rnPost('/rl/search', { query: q }), new Promise((r, j) => setTimeout(() => j(new Error('time')), 12000))]); if (!d || (!d.candidates && d.ok === false)) throw new Error('roon'); return (d.candidates || []).map((c) => ({ c, q: c.via || q })); };
-    /* 클래식은 같은 녹음도 제목이 달라(Bach: Cello Suites Nos. 1-6 ↔ Unaccompanied Cello Suites) 자동으로 틀면 다른 녹음이 나올 수 있음 → 확실하면 바로, 아니면 짧은 말로 한 번 더 찾아 비슷한 것을 보여 주고 고르게 */
-    const rwFind = async (x) => { const t = String(x.t).replace(/\s*[(\[][^)\]]*[)\]]/g, ''), by = String(x.a).split(/\s*[,&;]\s*/)[0], cut = (v) => v.replace(/\s+/g, ' ').trim().slice(0, 120), best = (L) => L.map((v) => [rwFit(v.c, x), v]).filter((v) => v[0]).sort((m, n) => n[0] - m[0])[0];
-      const L1 = await rwQ(cut(t + ' ' + by)); let b = best(L1); if (b) return { hit: b[1] };
-      const [h, ...r] = t.split(':'), who = r.length ? rwW(h).pop() || '' : '', w = (r.length ? r.join(' ') : h).replace(/\b(bwv|lwv|hwv|twv|rv|kv?|op|hob|woo|nos?)\b\.?\s*[\d\-–.,/]+\w*/gi, ' ').replace(/\bin [a-h]([ -](flat|sharp))? (major|minor)\b/gi, ' ').replace(/\b(for|and|the|from|of|in|no)\b/gi, ' '), q2 = cut([who, ...(w.match(/[\p{L}\p{N}'’]+/gu) || []).slice(0, 3), by].join(' '));
-      const L2 = q2 && q2 !== cut(t + ' ' + by) ? await rwQ(q2) : []; b = best(L2); if (b) return { hit: b[1] };
-      const seen = new Set(), B = new Set(rwW(x.t)); return { near: [...L1, ...L2].filter((v) => { const k = rwK(v.c.title) + rwK(v.c.subtitle); return (rwBy(v.c, x) || rwFit(v.c, x, 1)) && !seen.has(k) && seen.add(k); }).map((v) => [rwW(v.c.title).filter((k) => B.has(k) && !RWG.has(k) && !/^\d+$/.test(k)).length, v]).filter((v) => v[0]).map((v) => [v[0] + (rwBy(v[1].c, x) ? 20 : 0), v[1]]).sort((m, n) => n[0] - m[0]).slice(0, 5).map((v) => v[1]) }; };
+    /* 찾는 법은 roonmatch.js (형 12/25 '10장 중 6장은 못 찾고 가요는 다 실패'): 연주자만으로도 찾고 한글·영어 이름 둘 다로 비교 */
+    let rwF = null; const rwFind = async (x, en) => (rwF = rwF || (await import('./roonmatch.js?v=1')).roonFinder(rnPost))(x, en);
     const rwPut = (v, x, img) => rpPut('/rl/play', { query: v.q, rank: v.c.rank || 0 }, { title: x.t, artist: x.a, img });
-    const wvRoon = async (x, en) => { try { let r = await rwFind(x); if (!r.hit && /[^\u0000-\u024f\u2000-\u206f]/.test(x.t + x.a)) { const y = await en(); /* 한글·일본어 이름이면 영어 이름으로 한 번 더 */ if (y && y.t + y.a !== x.t + x.a) { const z = await rwFind(y); if (z.hit || !r.near.length) r = z; } }
+    const wvRoon = async (x, en) => { try { const r = await rwFind(x, en);
         if (r.hit) { rwPut(r.hit, x, x.cover); return; }
         if (!r.near.length) { dSay('This album was not found in Roon.', 1); return; }
         const T = 'Not the exact album, but Roon has these.'; dSay(T, 1, '<b class="rw-h">' + esc(window.apT ? window.apT(T) : T) + '</b><span class="rw-l">' + r.near.map((v, i) => '<button type="button" data-rw="' + i + '"><img alt="" src="' + esc(rnImg(v.c.image)) + '"><span><b>' + esc(v.c.title) + '</b><i>' + esc(rnName(v.c.subtitle)) + '</i></span></button>').join('') + '</span>');
         document.querySelectorAll('#pkbox [data-rw]').forEach((e) => { e.onclick = () => { const v = r.near[+e.dataset.rw]; document.getElementById('pkbox').classList.remove('on'); rwPut(v, { t: v.c.title, a: rnName(v.c.subtitle) }, rnImg(v.c.image)); }; });
       } catch (e) { const w = await roonWhy().catch(() => ''); dSay(w || 'Roon is not connected.', 1, w); } };
     const wvApple = async (x) => { const W = window.apAM; if (W) { try { await Promise.race([W.load(), new Promise((r) => setTimeout(r, 6000))]); } catch (e) {} } if (W && W.on) { amPut(x.id); return; } dSay('Sign in to Apple Music to play this album.'); };
-    const wvOpen = (b) => { if (b.disabled) return; b.disabled = true; const rn = b.dataset.wave === 'roon'; import('./wave.js?v=4').then((m) => m.openWave({ from: rn ? 'Roon' : 'Apple Music', play: async (x, en) => { if (pkBusy) return; pkBusy = true; try { await (rn ? wvRoon(x, en) : wvApple(x)); } finally { pkBusy = false; } } })).catch(() => {}).finally(() => { b.disabled = false; }); };
+    const wvOpen = (b) => { if (b.disabled) return; b.disabled = true; const rn = b.dataset.wave === 'roon'; import('./wave.js?v=5').then((m) => m.openWave({ from: rn ? 'Roon' : 'Apple Music', play: async (x, en) => { if (pkBusy) return; pkBusy = true; try { await (rn ? wvRoon(x, en) : wvApple(x)); } finally { pkBusy = false; } } })).catch(() => {}).finally(() => { b.disabled = false; }); };
     document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-wave]'); if (b) { e.stopPropagation(); wvOpen(b); } }, true);
     const pkGo = async (id, el, close) => { if (pkBusy) return; if (el && el.classList.contains('dk-pl') && window.apPro && window.apPro.gate('Classical Discovery')) return; pkBusy = true; el.classList.add('on');
       try { const W = window.apAM; if (W) { try { await Promise.race([W.load(), new Promise((r) => setTimeout(r, 6000))]); } catch (e) {} } /* 로그인 여부는 MusicKit을 불러와야 앎 */
@@ -4047,7 +4035,7 @@ function fitTick(ms) { if (PHONE || MINI || ATLAS || FIT.done || document.hidden
     localStorage.setItem('apLite', '1'); localStorage.setItem('apLiteAuto', String(Date.now())); localStorage.setItem('apGLlite2', String(Date.now())); } catch (e) { return; }
   let busy = document.documentElement.classList.contains('tut-on') || !!document.querySelector('.lb.open,.al-sheet.open'); try { busy = busy || !!(now && now.state === 'playing') || !!(tuner && tuner.on); } catch (e) {} if (!busy && n < 9e4 && n - MV.at > 3000) location.reload(); }   /* 듣고 있거나 만지는 중이면 끊지 않고 다음에 열 때 적용 */
 function gBusy() { const gl = renderer && renderer.gl; if (!gl || gl.isContextLost()) return false; while (gFen.length && gl.getSyncParameter(gFen[0], gl.SYNC_STATUS) === gl.SIGNALED) { gl.deleteSync(gFen.shift()); fitTick(performance.now() - gFt.shift()); } if (gFen.length > 1) return true; queueMicrotask(() => { try { const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (s) { gFen.push(s); gFt.push(performance.now()); } gl.flush(); } catch (e) {} }); return false; }   /* 두 장까지만 미리 시킴 */
-function tick() {
+function tick(ts0) {
   if (!HOLD.on) { requestAnimationFrame(tick); if (window.__apLeft || (deckPg && gBusy())) return; holdTick(); ssTick(); } try { steamTick(); } catch (e) {} if (window.__apDay && !dayDeck()) dayV();   /* 햇살 거실에서 다른 기기로 가면 글자색 되돌림 */
   if (miniPaused || window.__wvOpen /* 음반 여행이 덮고 있으면 뒤의 기기는 안 그림 */) { last = performance.now(); window.__apOK = (window.__apOK || 0) + 1; return; } /* 형 12/17 까만 화면 감시: 그린 장면 수(__apOK) */
   if (PHONE) { const n = performance.now(); if (innerWidth !== fitW) { if (fitW) fitT = n; fitW = innerWidth; lastDraw = -1e4; } if (innerHeight !== fitH) { fitH = innerHeight; lastDraw = -1e4; } if (fitT) { const on = n - fitT < 900, a = on ? innerWidth + 'px' : '', b = on ? innerHeight + 'px' : ''; if (canvas.style.width !== a) canvas.style.width = a; if (canvas.style.height !== b) canvas.style.height = b; if (!on) { fitT = 0; lastDraw = -1e4; } } }   /* 형 12/18 '작은 이미지가 떴다가 원래대로 (화면 꺼짐에서 돌아올 때)': 돌아가는 동안 아이폰이 캔버스를 잠깐 정사각형으로 잡고, 그리기 쉼(최대 0.25초) 때문에 옛 크기 그림이 눌려 보였음 → 폭이 바뀌면 0.9초 동안 창 크기로 못 박고 쉬지 않고 바로 그림 */
@@ -4055,7 +4043,7 @@ function tick() {
     /* 형 12/24 '열 따끈한 수준이 유지되는데 좀 안 나게': 듣기만 하고 30초 손을 안 대면 초당 20장 · 1.5배 (전엔 재생 내내 30장 · 2배). 만지거나 바늘·판·각도가 움직이는 동안은 원래대로. __ss 는 모든 기기 그리기가 같이 봄 */
     const calm = !window.__noCap && !idle && !drag && !cue && !flip && !camT && n > 20000 && n - (window.__apTouchT || 0) > (window.__calmMs || 30000) && !document.documentElement.classList.contains('tut-on'); window.__apCalm = calm; window.__ss = calm ? 1.5 : 0; if (calm && !window.__dprCap) window.__dprCap = 1.5;
     if (!window.__noCap /* 영상 찍을 때만 */ && n - lastDraw < (window.__apSleep ? 1000 /* 자동 켜기를 기다리는 밤: 1초에 한 장 */ : idle || (phTv() && tvFsOn) /* 전체화면이면 뒤 방은 쉼 */ ? 250 : phMood() || phTv() ? (window.__phMoodMs || 49) : vbn && (still || calm || liveCalm()) ? 41 /* 3분 넘게 그냥 두면 조금만 아낌 (초당 24장) */ : calm ? 49 : 31)) return; /* 형 12/18 '벌써 뜨뜻해지는데': 가로 무드는 초당 20장 · 해상도 1.5배 (원래 30장 · 2배) */ lastDraw = n; window.__apFrame = (window.__apFrame || 0) + 1; } /* 형 12/16 '폰 뜨뜻·밧데리': 멈춰 있고 3초간 손 안 대면 초당 4장만 */ // 아이폰: 초당 30장만 (120Hz 화면에서 너무 무거워 손가락이 늦게 따라옴)
-  const t = performance.now(), dt = Math.min(0.1, (t - last) / 1000); last = t;
+  const t = ts0 > 0 && performance.now() - ts0 < 60 && ts0 >= last ? ts0 : performance.now() /* 화면이 바뀌는 시각에 맞춰 돌림: 코드가 늦게 불려도 판이 고르게 (형 12/25 'CD 라벨 버벅') */, dt = Math.max(0, Math.min(0.1, (t - last) / 1000)); last = t;
   if (deck !== 'lp' && renderer) renderer._kItems = null;   /* 다른 기기가 화면을 쓰면 LP 그려 둔 그림은 버림 (형 12/18 가볍게) */
   if (monoK === 'cycle') { MONOS.cycle = cycNow(Date.now()); if (t - cycCss > 250) { cycCss = t; monoCss(); } }   /* 색 흐름: 매 장면 색 새로, 아래 단추 줄 색은 0.25초마다 */
   if (!PHONE) { const mr = roomOn(); if (mr !== MV.room) { MV.room = mr; monoCss(); try { skinDots(); } catch (e) {} } }   /* 무드 ↔ 포커스: 메뉴 색 다시 */ if (window.__ppSnap) window.__ppSnap(); camLTick();   /* 크기 계산 전에 먼저 (형 12/20): 뒤에서 바꾸면 한 장면이 엉뚱한 거리로 그려짐 */

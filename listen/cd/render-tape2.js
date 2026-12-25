@@ -5,7 +5,7 @@
 import { cassette, cassetteEnd } from './cassette.js?v=3'; import { tapeMech, FRONT } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4';
 import * as G from '../vinyl/gl-util.js';
-import { bindPost } from '../vinyl/post.js?v=2'; import { DayRoom } from './dayroom.js?v=50'; import { spineTitle, cutTo } from './title.js?v=1'; import { caseNew, tapeCaseItems, tapeCaseEnd, pic, spineP, TP_CARD, tapeStack } from './cases.js?v=8'; import { mcN } from '../vinyl/boxset.js?v=20';
+import { bindPost } from '../vinyl/post.js?v=2'; import { DayRoom } from './dayroom.js?v=50'; import { spineTitle, cutTo } from './title.js?v=1'; import { caseNew, tapeCaseItems, tapeCaseEnd, pic, spineP, TP_CARD, tapeStack } from './cases.js?v=8'; import { mcN } from '../vinyl/boxset.js?v=21';
 import { TAPE, TAPE_SHELL, stereoBand } from './render-tape.js?v=an62tmn';
 
 export const TAPE2 = {

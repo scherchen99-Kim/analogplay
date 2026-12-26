@@ -25,7 +25,7 @@ import { Tv2Renderer, TV2 } from './cd/render-tv2.js?v=cn1hj';
 import { TvOverlay } from './tv/overlay.js?v=t24';
 import { createSfx, sfxLevel } from './sfx.js?v=12';
 import { genCrackle, CRACKLE_SOFT, CRACKLE_CLASSIC } from './crackle.js?v=4';
-import './wake.js?v=1'; /* 라디오 자동 켜기 (형 2026-12-20) — settings보다 먼저 */ import './settings.js?v=107'; /* 설정 창 (형 2026-12-04) */
+import './wake.js?v=1'; /* 라디오 자동 켜기 (형 2026-12-20) — settings보다 먼저 */ import './settings.js?v=108'; /* 설정 창 (형 2026-12-04) */
 import './i18n.js?v=vo1'; /* 화면 글자 번역 — 설정 창 Language를 따라감 (형 2026-12-04) */
 import { TAU } from './vinyl/dsp.js';
 import { R_DISC, R_LEADIN, R_PROGRAM, R_PROGRAM_MIN, R_LOCK, R_LABEL, TAB_PER_REV, W33, PIVOT_X, PIVOT_Y, ALPHA_REST, ALPHA_REST_M,
@@ -4522,6 +4522,7 @@ if (PHONE && window.webkit && window.webkit.messageHandlers && window.webkit.mes
   const on = () => { cv = document.createElement('div'); cv.id = 'apdim'; cv.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:transparent;touch-action:none'; for (const t of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click']) cv.addEventListener(t, (e) => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (t === 'pointerdown' || t === 'touchstart') off(); }, { passive: false }); document.body.appendChild(cv); say(0.2); };
   for (const t of ['pointerdown', 'pointerup', 'pointermove', 'touchmove', 'scroll', 'keydown', 'apdimset']) addEventListener(t, () => { at = Date.now(); }, { capture: true, passive: true });
   document.addEventListener('visibilitychange', off); addEventListener('blur', off); addEventListener('pagehide', off);
+  const tell = () => { try { say(localStorage.getItem('apDimOff') === '1' ? 'off' : 'on'); } catch (e) {} }; tell(); addEventListener('apdimset', tell); /* 앱에 들어오면 50% (형 12/26) — 스위치 상태를 앱에 알려 둠 */
   setInterval(() => { let no = document.hidden || deck === 'tv' || (window.__apTut && window.__apTut.step); try { no = no || localStorage.getItem('apDimOff') === '1'; } catch (e) {} if (cv) { if (no) off(); return; } if (no) { at = Date.now(); return; } if (Date.now() - at > (window.__dimMs || 60000)) on(); }, 1000); }
 /* 형 12/23 '누르면 터치하기 전까진 계속 떠 있는데 10초 지나면 자동 사라지게': 아이폰 꾸욱 메뉴·창가 목록 — 아무 데나 누를 때마다 10초를 다시 셈 */
 if (PHONE) { let at = 0, was = null, out = false; const M = () => { const p = document.querySelector('.lbpop.rowpop,.lbpop.grp'); if (p) return p; const r = document.getElementById('pp-row'); if (r && r.innerHTML) return r; const n = document.getElementById('winrow'); return n && !n.hidden ? n : null; };

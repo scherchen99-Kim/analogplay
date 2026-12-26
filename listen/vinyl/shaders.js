@@ -626,13 +626,21 @@ void main() {
   if (uMode == 49) { o = vec4(pow(min(tpBody(vP, px), vec3(1.0)), vec3(1.0 / 2.2)) + (hash(gl_FragCoord.xy) - 0.5) / 200.0, 1.0); return; }
   if (uMode == 5 && uCol.g < 0.0) und *= smoothstep(-0.10, 0.30, vP.y);   /* 형 12/26: 바늘 가까이 방바닥 — 기기 앞쪽은 완전 검정, 뒤쪽 스탠드 빛은 그대로 */
   o = vec4(tone(shade(vP, N, alb, clamp(rough, 0.06, 1.0), metal, ao) * und * (uTpA.w > 0.5 && uTpU.w > 0.5 ? vec3(0.44, 0.465, 0.50) : vec3(1.0)) + uEmis * gE * (uToon > 1.5 ? 0.0 : 1.0)), 1.0); /* 선만: 불빛 끔 */
+  if (uMode > 50 && uMode < 54) {   /* 암대 색 51 크롬 · 52 검정 · 53 흰색 (형 12/26 '암대 검은색 흰색 크롬' · '조명이 들어오면 여기 빛 받는 것도 좋을 듯'): 둥근 관을 따라 흐르는 빛 띠. 왼쪽 띠 = 등 쪽이라 켜면 등 색, 오른쪽 가는 띠 = 천장 빛 */
+    vec3 V = normalize(uEye - vP), rt = normalize(vec3(-V.y, V.x, 0.0)), n = normalize(vN); float s = dot(n, rt), c = max(dot(n, V), 0.0), up = smoothstep(-0.55, 0.85, n.z), on = uNrW.w;
+    vec3 lc = mix(vec3(0.80, 0.82, 0.86), uLampH / max(max(uLampH.r, max(uLampH.g, uLampH.b)), 1e-3) * 0.90 + 0.10, on); float ds = 1.0 / (1.0 + dot(vP.xy - vec2(0.18, 0.30), vP.xy - vec2(0.18, 0.30)) * 5.0), lk = mix(0.42, 1.25 * ds, on);
+    float k1 = smoothstep(-0.80, -0.60, s) * smoothstep(-0.16, -0.36, s), k2 = smoothstep(0.52, 0.62, s) * smoothstep(0.80, 0.72, s), ho = exp(-pow((s + 0.44) / 0.07, 2.0)); vec3 col;
+    if (uMode == 51) col = vec3(0.030, 0.031, 0.034) + vec3(0.15, 0.155, 0.165) * smoothstep(-0.25, 0.45, s) * smoothstep(0.62, 0.40, s) * (0.4 + 0.6 * up) + lc * (k1 * 0.62 + ho * 0.65) * lk + vec3(0.72, 0.74, 0.78) * k2 * 0.30 + mix(vec3(0.16), lc * 0.30, on) * smoothstep(0.86, 0.98, abs(s));
+    else if (uMode == 52) col = vec3(0.0055, 0.0055, 0.0060) + lc * (ho * 0.34 + k1 * 0.030) * lk + vec3(0.75, 0.77, 0.80) * (k2 * 0.022 + 0.030 * pow(1.0 - c, 3.0));
+    else { float d = smoothstep(0.95, -0.55, s) * 0.72 + 0.28 * up; col = vec3(0.60, 0.59, 0.565) * (0.10 + d * mix(vec3(0.36), vec3(0.52) + lc * 0.34, on)) + lc * exp(-pow((s + 0.44) / 0.20, 2.0)) * 0.10 * lk; }
+    o = vec4(tone(col), 1.0); }
   if (uMode == 5 && uReflP.z > 0.0) { vec3 t = texture(uRefl, gl_FragCoord.xy / uReflP.xy).rgb, r = pow(t, vec3(2.8)); const vec3 W = vec3(0.3, 0.6, 0.1); r *= min(dot(pow(t, vec3(2.2)), W) / max(dot(r, W), 1e-5), 4.0);   /* 색은 진하게(2.8), 밝기는 제대로(2.2): 스탠드 받침처럼 어두운 것도 비침 */ float c = max(normalize(uEye - vP).z, 0.0), F = mix(1.0, 0.26, c);   /* 낮게 볼수록 더 비침 */
     o.rgb = pow(pow(o.rgb, vec3(2.2)) + r * F * uReflP.z * (1.0 - 0.75 * min(gPool, 1.0)), vec3(1.0 / 2.2)) + (hash(gl_FragCoord.xy) - 0.5) / 255.0; }
   if (uMode == 5 && uDayLP < 0.5) o.rgb *= smoothstep(0.0, 0.075, normalize(uEye - vP).z);   /* 바닥 끝이 검은 배경과 줄로 갈리지 않게 스르르 (형 12/21) */
   if (uMode == 31) o.a = ink;
   if (uMode == 28) o.a = clamp(length(vN), 0.0, 1.0);   /* 관 속 은막·검은 막: 법선 길이 = 진하기 */
   if (uMode == 13 || uMode == 14 || uMode == 22 /* 매끈한 전원선 */ || uMode == 5) o.rgb *= mix(cordFade(), 1.0, gPool);
-  if (uMode == 5 && uNrW.w > 0.0) { float r = length(vP.xy - vec2(0.05, 0.35)), g = 0.34 + 0.66 / (1.0 + r * r * 0.9);   /* 형 12/26 '조명을 켰을 땐 뒷배경 시커먼 거 없앨 수 있나': 바늘 가까이 무드 조명 — 멀리까지 같은 색 빛이 옅게 남음 */
+  if (uMode == 5 && uNrW.w > 0.0) { float r = length(vP.xy - vec2(0.05, 0.35)), g = 0.34 + 0.66 / (1.0 + r * r * 0.9) * smoothstep(3.4, 1.4, r); /* 바닥 끝에서는 뒤 배경색(render.js clearColor)과 똑같아져 금이 안 보임 */   /* 형 12/26 '조명을 켰을 땐 뒷배경 시커먼 거 없앨 수 있나': 바늘 가까이 무드 조명 — 멀리까지 같은 색 빛이 옅게 남음 */
     o.rgb = pow(pow(max(o.rgb, vec3(0.0)), vec3(2.2)) + uNrW.rgb * uNrW.w * g * mix(smoothstep(-0.10, 0.45, vP.y), 0.8, smoothstep(0.80, 0.93, normalize(uEye - vP).z)) /* 위에서 본 가로 화면은 바닥 전체에 */, vec3(1.0 / 2.2)) + (hash(gl_FragCoord.xy) - 0.5) / 160.0; }   /* 선과 바닥을 같이 어둡게 — 선만 어두우면 검은 줄로 도드라짐 */
 }`;
 
@@ -815,7 +823,7 @@ void main() {
     if (uLampL.w > 0.0) { vec3 H = normalize(normalize(uLampL.xyz - vP) + V); float th = dot(Tw, H), s2 = sg + 0.05; wl = exp(-th * th / (2.0 * s2 * s2)); }
     if (uAmpL.w > 0.0) for (int k = 0; k < 2; k++) { vec3 H = normalize(normalize(uAmpL.xyz + vec3(k == 0 ? -0.061 : 0.061, 0.0, 0.0) - vP) + V); float th = dot(Tw, H); wa += 0.5 * exp(-th * th / (2.0 * sg * sg)); }
     float gk = mix(0.35, 0.55 + 0.45 * smoothstep(0.02, 0.35, gvi), gcv);   /* 곡 사이·가장자리 빈 곳은 덜 반짝임 */
-    vec3 sp = El * (0.006 + uVcK.x * gk * wl) + Ea * (0.006 + uVcK.y * gk * wa); sp = mix(sp, vec3(dot(sp, vec3(0.30, 0.60, 0.10))) * vec3(1.08, 1.0, 0.92), 0.74);
+    vec3 sp = El * (0.006 + uVcK.x * gk * wl) + Ea * (0.006 + uVcK.y * gk * wa); sp = mix(sp, vec3(dot(sp, vec3(0.30, 0.60, 0.10))) * vec3(1.08, 1.0, 0.92), 0.74 * (1.0 - uNrW.w)); /* 가까이 화면 무드 조명은 홈 반짝임에 등 색이 비침 (형 12/26 '판에는 조명 색 먹은 거니?'). 몸통은 검은 그대로 */
     c = c * dimL(vP) + sp; }
   c *= contactSh(vP, N);
   if (pic && !(au && r >= 0.05) && uDark > 0.001 && uToon < 0.5) {   /* 형 12/12 '흰색 판인데 갈색, 라벨과 다르네': 무드에서 그림 판도 라벨(종이)과 똑같이 빛을 받음. 홈은 결만 살짝 눌러 보이게 */
@@ -824,7 +832,7 @@ void main() {
     if (r > 0.05 && r < 0.1492 ) {   /* 형 12/18 '홈 반사를 살렸을 때 좋은 게 있을 것 같아서': 무드에서도 색·그림 판 홈이 검은 판처럼 부채꼴로 반짝임. */ vec3 El = lampLight(vP, N, V, vec3(0.0), vec3(1.0), 1.0), Ea = ampLight(vP, N, V, vec3(0.0), vec3(1.0), 1.0); float wl = 0.0, wa = 0.0, sg = 0.045 + 0.10 * gvi;
       if (uLampL.w > 0.0) { vec3 H = normalize(normalize(uLampL.xyz - vP) + V); float th = dot(Tw, H), s2 = sg + 0.05; wl = exp(-th * th / (2.0 * s2 * s2)); }
       if (uAmpL.w > 0.0) for (int k = 0; k < 2; k++) { vec3 H = normalize(normalize(uAmpL.xyz + vec3(k == 0 ? -0.061 : 0.061, 0.0, 0.0) - vP) + V); float th = dot(Tw, H); wa += 0.5 * exp(-th * th / (2.0 * sg * sg)); }
-      float g2 = mix(0.35, 0.55 + 0.45 * smoothstep(0.02, 0.35, gvi), gcv); vec3 sp = El * (uVcK.x * g2 * wl) + Ea * (uVcK.y * g2 * wa); sp = mix(sp, vec3(dot(sp, vec3(0.30, 0.60, 0.10))) * vec3(1.08, 1.0, 0.92), 0.74);
+      float g2 = mix(0.35, 0.55 + 0.45 * smoothstep(0.02, 0.35, gvi), gcv); vec3 sp = El * (uVcK.x * g2 * wl) + Ea * (uVcK.y * g2 * wa); sp = mix(sp, vec3(dot(sp, vec3(0.30, 0.60, 0.10))) * vec3(1.08, 1.0, 0.92), 0.74 * (1.0 - uNrW.w)); /* 가까이 화면 무드 조명은 홈 반짝임에 등 색이 비침 (형 12/26 '판에는 조명 색 먹은 거니?'). 몸통은 검은 그대로 */
       q = q * (1.0 - 0.22 * cv) + sp * 1.3; }
     c = mix(c, q, clamp(uDark / 0.9, 0.0, 1.0)); }
   c += gl6;

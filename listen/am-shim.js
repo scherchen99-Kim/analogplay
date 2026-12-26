@@ -164,7 +164,7 @@ if (Q.get('am') === '1') {
   setInterval(() => { if (mk && mk.isPlaying) posPut(); }, 5000); document.addEventListener('visibilitychange', () => { if (document.hidden) posPut(); }); addEventListener('pagehide', posPut);
   const prep = () => { if (qP) return qP; const n0 = pSeq, id0 = AID; return (qP = albumP.then(() => loadMK()).then((m) => { watchEnd(m); return chain(() => { if (n0 !== pSeq) throw new Error('replaced'); /* 그 사이 방송을 틀었으면 앨범 줄로 덮지 않음 */ stOn = '';
     /* 형 12/23 'B면 3번쯤 듣다가 다른 앱 쓰고 들어오니 멈추고 처음으로': 아이폰이 뒤에서 화면만 껐다 다시 띄우면, 앨범을 새로 넣으면서 나오던 음악을 끊었음 → 같은 앨범이 이미 걸려 있으면 그대로 이어받고, 앱이 통째로 꺼졌던 거면 듣던 곡·시간 자리에 세워 둠 */
-    if (!m.__native || !m.__adopt) return m.setQueue(qOf(0));
+    let pk = 0; try { pk = +sessionStorage.getItem('apPick') || 0; } catch (e) {} if (!m.__native || !m.__adopt || Date.now() - pk < 20000 /* 형 12/26 '음반 선택해서 불러오면 서치되어 있는 것도 있고': 방금 직접 고른 음반은 이어받지 않고 늘 처음부터 */) return m.setQueue(qOf(0));
     return m.__adopt(AID).catch(() => false).then((ok) => { if (ok) { if (m.isPlaying) want = true; return; } const p = posGet(); if (!p) return m.setQueue(qOf(0)); return Promise.resolve(m.setQueue(qOf(p.i))).then(() => (p.t > 3 ? m.seekToTime(p.t) : 0)).catch(() => m.setQueue(qOf(0))); }); }); }).then(() => { if (AID === id0) queued = true; }).catch(() => { if (AID === id0) qP = null; })); };
   /* 곡이 끝나면 다음 곡 (형 2026-12-07 '다음 트랙 안 넘어감'): MusicKit이 곡 끝에서 '정지'로 서 버림 → 틀던 중(want)이면 직접 다음 곡.
      사용자가 멈춘 건 want=false라 그대로 둠. 마지막 곡이면 멈춤.

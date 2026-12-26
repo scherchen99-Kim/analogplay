@@ -32,7 +32,7 @@ export const CD = {
   SLOT: [0.031, -0.013, 0.090, 0.013], SLOT_D: 0.016,   // 판 밑 픽업 창 (판 가운데 기준 x0, y0, x1, y1 · 깊이) — 형 2026-12-01: 판 없을 때 픽업 구조가 보이게
 };
 const CD_SIDE = { D: CD.D, BTN_X: CD.BTN_X, DISP: CD.DISP, LBLV: CD.LBLV, LBLT: CD.LBLT, FKNOB: CD.FKNOB }, sX = (a, d, k) => a.map((v, i) => k.includes(i) ? v + d : v);
-const CD_MID = { D: [0, 0], BTN_X: CD.BTN_X.map((x) => x - 0.0995), DISP: sX(CD.DISP, -0.101, [0, 2]), LBLV: sX(CD.LBLV, -0.101, [0, 2]), LBLT: sX(CD.LBLT, -0.0995, [0, 2]), FKNOB: sX(CD.FKNOB, -0.101, [0]) };
+const CD_MID = { D: [0.072, 0], BTN_X: CD.BTN_X.map((x) => x - 0.0275), DISP: sX(CD.DISP, -0.029, [0, 2]), LBLV: sX(CD.LBLV, -0.029, [0, 2]), LBLT: sX(CD.LBLT, -0.0275, [0, 2]), FKNOB: sX(CD.FKNOB, -0.029, [0]) };
 const BLACK = [0.012, 0.012, 0.013], CHROME = [0.62, 0.63, 0.66];
 const RX90 = (() => { const m = G.ident(); m[5] = 0; m[6] = 1; m[9] = -1; m[10] = 0; return m; })();   // +z -> -y (앞을 보게)
 /* CD 케이스 바닥 (형 2026-12-06: LP 바닥 재킷처럼) — base.jacket(재킷 상자 ±0.157)을 12.5cm로 줄여 앨범 그림을 윗면에 */
@@ -482,7 +482,7 @@ export class CdRenderer {
   }
 
   // st: { skin, spin (radians), knob (radians), lit (0..1 display brightness), az, el, ... same camera fields as the turntable }
-  /* 아이폰 세로 (형 12/26 '플레이 위치를 정중앙으로'): 판 홈은 몸통 한가운데, 단추·화면·볼륨은 그 아래 가운데. 가로·데스크탑은 원래 자리. 모형 = cd1c.bin (design_versions/cd1-1225/center.py) */
+  /* 아이폰 세로 (형 12/26 '플레이 위치를 정중앙으로'): 판 홈과 단추·화면·볼륨이 한 줄(x = 7.2cm)에 모여 몸통 오른쪽에 있고, 카메라가 그 정면 (볼륨이 몸통 가운데 오면 어색: 형). 가로·데스크탑은 원래 자리. 모형 = cd1c.bin (design_versions/cd1-1225/center.py) */
   fit(n) { n = !!n; if (n === !!this._nar) return; this._nar = n; Object.assign(CD, n ? CD_MID : CD_SIDE); const gl = this.gl, old = this.m; this.m = this.mk();
     const kill = (x) => { if (Array.isArray(x)) return x.forEach(kill); if (!x || !x.vao) return; gl.bindVertexArray(x.vao); const b = gl.getVertexAttrib(0, gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING); gl.bindVertexArray(null); gl.deleteBuffer(b); gl.deleteVertexArray(x.vao); }; Object.values(old).forEach(kill); }
   draw(st) { this.fit(st.mid); this.base.mirror(this, st, this.m.floor);   /* 바닥 흐린 반사 (형 12/12) */
@@ -495,7 +495,7 @@ export class CdRenderer {
     const spin = G.chain(G.T(dx, dy, CD.DISC_Z + (st.discUp || 0)), G.Rz(-(st.spin || 0)), SCm(DS, DS, DS));   /* 판·누름쇠는 통째로 85% */
     const puckM = G.chain(G.T(0, 0, (st.puckUp || 0) - (st.discUp || 0)), spin), discIn = (st.discUp || 0) < 0.4; /* 누름쇠는 판 위에서 따로 내려앉음 (형 2026-12-01) */
     const sx = dx + CD.SLOT[0] + 0.009 + Math.max(0, Math.min(1, st.sled || 0)) * (CD.SLOT[2] - CD.SLOT[0] - 0.018), sledM = G.chain(SDM, G.T(sx, dy, 0)), flexL = dx + CD.SLOT[2] - sx; /* 픽업은 곡 진행만큼 바깥으로 */
-    const A = !st.toon && window.__cadCd1 !== 0 ? base._armN(st.mid ? 'cd1c.bin?v=1' : 'cd1.bin?v=2', CN) : null;
+    const A = !st.toon && window.__cadCd1 !== 0 ? base._armN(st.mid ? 'cd1c.bin?v=2' : 'cd1.bin?v=2', CN) : null;
     const knob = G.chain(G.T(CD.KNOB[0], CD.KNOB[1], 0), G.Rz(st.knob || 0)), fknob = G.chain(G.T(CD.FKNOB[0], CD.Y0 + (A ? 0.0015 : -0.0005) /* 새 노브는 파인 자리에 앉음 */, CD.FKNOB[1]), RX90, G.Rz(st.knob || 0)); /* 볼륨 올리면 시계 방향 */
     const sk = st.skin, ex = sk ? [sk.coat || 0, sk.amb || 0] : null, off = [0, 0, 0];
     const F = CD_FIN[st.finish] || CD_FIN.steel, bodyCol = F.col, plateCol = F.col, rough = F.rough, metal = F.metal; // CD 색: 은색·검정(헤어라인)·무광 흰색 (형 2026-11-29)
@@ -559,7 +559,8 @@ export class CdRenderer {
     let u = base.std.u;
     gl.useProgram(base.std.p); common(u); gl.uniform2f(u.uPivot, 9, 9); gl.uniform4f(u.uFoot, (CD.X0 + CD.X1) / 2, 0, (CD.X1 - CD.X0) / 2, 0.145); gl.uniform1f(u.uBot, CD.BOTTOM); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, base.tex.jk); gl.uniform1i(u.uJk, 7); gl.activeTexture(gl.TEXTURE0);   /* 케이스 앨범 그림 */ base.roomTex(u, st);
     if (st.mono) monoItems(items, st.mono, m.floor, [m.body, A && A.body, A && A.back], [m.steelTop, A && A.deck]);   /* 한 색 모드 (형 2026-12-07) */
-    if (st.mid && A && !POP && !st.mono && st.finish !== 'black') { const k = st.finish === 'white' ? 0.72 : 0.20, kb = st.finish === 'white' ? 0.70 : 0.40; items = items.map((it) => it[0] === A.deck || it[0] === A.btn ? [it[0], it[1], it[2].map((v) => v * (it[0] === A.deck ? k : kb)), ...it.slice(3)] : it); }   /* 세로: 위 조명을 정면으로 받아 은색이 흰색으로 보이던 것 */
+    const upS = Math.max(0, Math.min(1, (Math.sin(st.el ?? 1) - 0.62) / 0.22)), upK = upS * upS * (3 - 2 * upS), upM = (v) => 1 + (v - 1) * upK;   /* 위에서 내려다볼수록 1 — 낮은 각도에선 원래 빛 그대로 (안 그러면 은색이 까맣게) */
+    if (st.mid && A && !POP && !st.mono && st.finish !== 'black') { const k = upM(st.finish === 'white' ? 0.72 : 0.20), kb = upM(st.finish === 'white' ? 0.70 : 0.40); items = items.map((it) => it[0] === A.deck || it[0] === A.btn ? [it[0], it[1], it[2].map((v) => v * (it[0] === A.deck ? k : kb)), ...it.slice(3)] : it); }   /* 세로: 위 조명을 정면으로 받아 은색이 흰색으로 보이던 것 */
     const TOPS = new Set([m.steelTop, ...m.btnN, ...m.iconN, ...(A ? [A.deck, A.btn, A.btnRing] : [])]);   /* 윗면 부품 (형 12/18) */
     for (const [mesh, M, col, ro, me, mode, emis, e2] of items) {
       gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3fv(u.uCol, col); gl.uniform3fv(u.uEmis, emis);
@@ -582,14 +583,14 @@ export class CdRenderer {
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.bindVertexArray(m.rPrint.vao); gl.drawArrays(gl.TRIANGLES, 0, m.rPrint.count); gl.depthMask(true); gl.disable(gl.BLEND); } /* 뒷면 인쇄 */
     if (this._lblCanvas) { this._upload(this.tex.lbl, this._lblCanvas); this._lblCanvas = null; this._upload(this.tex.lblt, this._lblCanvas2); this._lblCanvas2 = null; this._upload(this.tex.lblv, this._lblCanvas3); this._lblCanvas3 = null; this._upload(this.tex.lblp, this._lblCanvas4); this._lblCanvas4 = null; gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, base.tex.shadow); gl.activeTexture(gl.TEXTURE0); }
     { const dk = st.finish === 'black'; /* 실크 인쇄: 은색·흰색 판엔 짙은 회색, 검정 판엔 흰색 */ gl.bindTexture(gl.TEXTURE_2D, this.tex.lbl); gl.uniform1i(u.uKind, 2); gl.uniform4f(u.uRect, CD.LBL[0], CD.LBL[1], CD.LBL[2], CD.LBL[3]); gl.uniform4f(u.uInk, dk ? 0.8 : 0.02, dk ? 0.8 : 0.02, dk ? 0.8 : 0.02, dk ? 0.75 : 0.85);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); if (!st.mid) { gl.bindVertexArray(m.lbl.vao); gl.drawArrays(gl.TRIANGLES, 0, m.lbl.count); } gl.bindTexture(gl.TEXTURE_2D, this.tex.lblv); gl.uniform4f(u.uRect, CD.LBLV[0], CD.LBLV[1], CD.LBLV[2], CD.LBLV[3]); gl.bindVertexArray(m.lblv.vao); gl.drawArrays(gl.TRIANGLES, 0, m.lblv.count);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.bindVertexArray(m.lbl.vao); gl.drawArrays(gl.TRIANGLES, 0, m.lbl.count); gl.bindTexture(gl.TEXTURE_2D, this.tex.lblv); gl.uniform4f(u.uRect, CD.LBLV[0], CD.LBLV[1], CD.LBLV[2], CD.LBLV[3]); gl.bindVertexArray(m.lblv.vao); gl.drawArrays(gl.TRIANGLES, 0, m.lblv.count);
       gl.bindTexture(gl.TEXTURE_2D, this.tex.lblp); gl.uniform4f(u.uRect, CD.LBLP[0], CD.LBLP[1], CD.LBLP[2], CD.LBLP[3]); gl.bindVertexArray(m.lblp.vao); gl.drawArrays(gl.TRIANGLES, 0, m.lblp.count);
       gl.depthMask(true); gl.disable(gl.BLEND); }
     // 3. 투명 유리 윗판 (형 2026-11-29): 색 없이 반사만 더함 — 아래 스틸 헤어라인이 비쳐 보이고, 단면은 초록빛
     u = base.std.u; gl.useProgram(base.std.p); common(u); gl.uniform2f(u.uPivot, 9, 9); gl.uniform4f(u.uFoot, (CD.X0 + CD.X1) / 2, 0, (CD.X1 - CD.X0) / 2, 0.145); gl.uniform1f(u.uBot, CD.BOTTOM);
     gl.colorMask(false, false, false, false); gl.uniformMatrix4fv(u.uM, false, I); if (!A) { gl.bindVertexArray(m.btnCap.vao); gl.drawArrays(gl.TRIANGLES, 0, m.btnCap.count); } gl.colorMask(true, true, true, true); /* 버튼 구멍 자리엔 유리 반사 없음 */
     gl.uniform1f(u.uTopS, POP ? 2 : 0);
-    { const gk = st.mid && !POP ? 0.05 : 1; gl.enable(gl.BLEND); gl.blendColor(gk, gk, gk, 1); gl.blendFunc(gl.CONSTANT_COLOR, gl.ONE); gl.depthMask(false); }   /* 형 12/26 '윗판 하얗게 날아가는 빛 잡아줘': 세로에선 위에서 내려다봐 유리가 방의 큰 조명판을 거울처럼 정면으로 비춤 → 유리 반사만 줄여 아래 색·결이 보이게 */
+    { const gk = st.mid && !POP ? upM(0.05) : 1; gl.enable(gl.BLEND); gl.blendColor(gk, gk, gk, 1); gl.blendFunc(gl.CONSTANT_COLOR, gl.ONE); gl.depthMask(false); }   /* 형 12/26 '윗판 하얗게 날아가는 빛 잡아줘': 세로에선 위에서 내려다봐 유리가 방의 큰 조명판을 거울처럼 정면으로 비춤 → 유리 반사만 줄여 아래 색·결이 보이게 */
     for (const [mesh, emis] of [[A ? A.glassTop : m.plate, [0, 0, 0]], ...(st.toon || POP ? [] : [[A ? A.glassBtn : m.btnHole, [0, 0, 0]]])]) {
       gl.uniformMatrix4fv(u.uM, false, I); gl.uniform3fv(u.uCol, [0, 0, 0]); gl.uniform3fv(u.uEmis, emis);
       gl.uniform1f(u.uRough, 0.04); gl.uniform1f(u.uMetal, 0); gl.uniform1i(u.uMode, 0); gl.uniform1f(u.uCoat, 1.0); gl.uniform1f(u.uAmb, 0);

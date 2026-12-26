@@ -2,11 +2,11 @@
 // 왼쪽: 전원 레버·헤드폰 잭 / 가운데 왼쪽: 테이프 칸(받침이 앞으로 기울어 열림, 카세트가 통째로 보임) + 아래 누름쇠 건반 6개
 // 오른쪽: 카운터 창 · VU 미터 둘(뒤에서 불 켜짐) · 아래 테이프 선택 노브·스위치 둘·볼륨 노브·마이크 잭 둘.
 // 카세트 그림·릴은 TAPE 1 것을 크기만 줄여 씀. 글자 인쇄·미터는 CD 1 셰이더를 씀. 상표·모델명 없음.
-import { cassette, cassetteEnd } from './cassette.js?v=3'; import { tapeMech, FRONT } from './mech.js?v=4';
+import { cassette, cassetteEnd } from './cassette.js?v=9'; import { tapeMech, FRONT } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4';
 import * as G from '../vinyl/gl-util.js';
-import { bindPost } from '../vinyl/post.js?v=2'; import { DayRoom } from './dayroom.js?v=50'; import { spineTitle, cutTo } from './title.js?v=1'; import { caseNew, tapeCaseItems, tapeCaseEnd, pic, spineP, TP_CARD, tapeStack } from './cases.js?v=8'; import { mcN } from '../vinyl/boxset.js?v=24';
-import { TAPE, TAPE_SHELL, stereoBand } from './render-tape.js?v=an62tmn';
+import { isMemo, lay, INK, HAND, handReady } from './memo.js?v=4'; import { bindPost } from '../vinyl/post.js?v=2'; import { DayRoom } from './dayroom.js?v=50'; import { spineTitle, cutTo } from './title.js?v=1'; import { caseNew, tapeCaseItems, tapeCaseEnd, pic, spineP, TP_CARD, tapeStack } from './cases.js?v=8'; import { mcN } from '../vinyl/boxset.js?v=24';
+import { TAPE, TAPE_SHELL, stereoBand } from './render-tape.js?v=me6';
 
 export const TAPE2 = {
   X0: -0.200, X1: 0.200, Y0: -0.140, Y1: 0.140, BOTTOM: -0.064, TOP: 0.074, FLOOR: -0.080,
@@ -190,22 +190,25 @@ export class Tape2Renderer {
 
   // st: door 0..1, lift 0..1, q (테이프 진행), spinL/R, press (건반 0~5), knob, vu [L,R], power, finish, toon, camera fields
   /* J카드(속지) 앞면 그림: 표지 평균 색의 종이 + 오른쪽 정사각 표지 + 왼쪽 곡명·연주자 (CD 슬리브와 같은 방식) */
-  _jcard() { const t1 = this.t1, img = t1.img, key = [!!img, t1.title, t1.artist, img && img.src, t1.lstyle === 'stereo'].join('|'); if (key === this._jcKey) return this._jcOk; this._jcKey = key; this._jcOk = false; if (!img) return false;
+  _jcard() { const t1 = this.t1, img = t1.img, key = [!!img, t1.title, t1.artist, img && img.src, t1.lstyle === 'stereo', isMemo(t1.lstyle) ? t1.lstyle : ''].join('|'); if (key === this._jcKey) return this._jcOk; this._jcKey = key; this._jcOk = false; if (!img) return false;
     const W = 1000, H = 660, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
     let r = 61, g = 58, b = 56; try { const q = document.createElement('canvas'); q.width = q.height = 16; const qx = q.getContext('2d'); qx.drawImage(img, 0, 0, 16, 16); const d = qx.getImageData(0, 0, 16, 16).data; r = g = b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } r /= 256; g /= 256; b /= 256; } catch (e) { return false; }
     const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0; if (mx !== mn) { const dd = mx - mn; h = mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4; h *= 60; if (h < 0) h += 360; }
     const sat = mx ? Math.min(0.55, Math.max(0.30, (mx - mn) / mx * 1.2)) : 0.3; x.fillStyle = 'hsl(' + h.toFixed(0) + ',' + (sat * 100).toFixed(0) + '%,18%)'; x.fillRect(0, 0, W, H); { const q = document.createElement('canvas'); q.width = q.height = 1; const qx = q.getContext('2d'); qx.fillStyle = x.fillStyle; qx.fillRect(0, 0, 1, 1); const d = qx.getImageData(0, 0, 1, 1).data; this._jcBg = [d[0], d[1], d[2]].map((v) => Math.pow(v / 255, 2.2) * 0.75); }   /* 속지 등 색 = 앞면 종이 색 */   /* 어두운 종이 → 글자는 흰색 */
+    const memo = isMemo(t1.lstyle), again = () => { this._jcKey = ''; };   /* 형 12/26 '추억': 속지도 라벨과 같은 옛 종이에 펜 글씨 */
+    if (memo) { handReady(t1.title + ' ' + t1.artist, again); lay(x, t1.lstyle, 0, 0, W, H, again); this._jcBg = [0.60, 0.53, 0.40]; if (t1.lstyle !== 'p-grid') { x.strokeStyle = 'rgba(190,60,50,.34)'; x.lineWidth = 2; for (let yy = 104; yy < H - 20; yy += 62) { x.beginPath(); x.moveTo(24, yy); x.lineTo(W - 24, yy); x.stroke(); } } }
     const sb = t1.lstyle === 'stereo' ? 78 : 0; if (sb) stereoBand(x, 0, 0, W, sb, t1.title);   /* 라벨이 '스테레오 띠'면 속지 위에도 같은 띠 (형 2026-12-07) */
     const cs = H - 60 - sb, cx0 = W - cs - 30, cy0 = 30 + sb, w = img.naturalWidth || img.width, hh = img.naturalHeight || img.height, n = Math.min(w, hh); try { x.drawImage(img, (w - n) / 2, (hh - n) / 2, n, n, cx0, cy0, cs, cs); } catch (e) {}
     const tx = 34, mw = cx0 - tx - 26, wrap = (s, font, max) => { x.font = font; const out = []; let line = ''; for (const wd of String(s || '').split(/\s+/)) { const tryL = line ? line + ' ' + wd : wd; if (x.measureText(tryL).width > mw && line) { out.push(line); line = wd; if (out.length === max) break; } else line = tryL; } if (out.length < max && line) out.push(line); return out; };
     const wrapCut = (s, font, max, nm) => wrap(cutTo(s, (q) => wrap(q, font, max).join(' ').length >= q.split(/\s+/).join(' ').length, nm), font, max);   /* 줄 수를 넘치면 곡·이름 단위로 딱 끊음 (형 12/19) */
+    if (memo) { x.fillStyle = INK; x.textBaseline = 'alphabetic'; let y = 96; for (const ln of wrapCut(spineTitle(t1.title), '400 62px ' + HAND, 5)) { x.fillText(ln, tx, y); x.strokeStyle = INK; x.lineWidth = 1.6; x.strokeText(ln, tx, y); y += 62; } y += 62; if (y < H - 90) for (const ln of wrapCut(t1.artist, '400 50px ' + HAND, 2, true)) { x.fillText(ln, tx, y); y += 62; } x.globalAlpha = 0.6; x.font = '700 24px "Helvetica Neue", Helvetica, Arial, sans-serif'; x.fillText('C-60', tx, H - 28); x.globalAlpha = 1; } else {
     x.fillStyle = 'rgba(255,255,255,.95)'; x.textBaseline = 'top'; let y = 44 + sb; for (const ln of wrapCut(spineTitle(t1.title), '700 40px Georgia, "Times New Roman", serif', 6)) { x.fillText(ln, tx, y); y += 50; }
     x.fillStyle = 'rgba(255,255,255,.7)'; y += 14; for (const ln of wrapCut(t1.artist, '400 30px "Helvetica Neue", Helvetica, Arial, sans-serif', 3, true)) { x.fillText(ln, tx, y); y += 38; }
-    x.fillStyle = 'rgba(255,255,255,.45)'; x.font = '600 24px "Helvetica Neue", Helvetica, Arial, sans-serif'; x.fillText('STEREO  ·  C-60', tx, H - 64);
+    x.fillStyle = 'rgba(255,255,255,.45)'; x.font = '600 24px "Helvetica Neue", Helvetica, Arial, sans-serif'; x.fillText('STEREO  ·  C-60', tx, H - 64); }
     const sq = document.createElement('canvas'); sq.width = sq.height = 1024; sq.getContext('2d').drawImage(c, 0, 0, 1024, 1024);   /* 셰이더는 윗면 전체에 그림을 펴므로 정사각으로 올려도 비율은 상자 모양대로 */
-    { const q = document.createElement('canvas'), H2 = 256; q.width = 2032; q.height = H2; const y2 = q.getContext('2d'); y2.fillStyle = 'hsl(' + h.toFixed(0) + ',' + (sat * 100).toFixed(0) + '%,18%)'; y2.fillRect(0, 0, 2032, H2); y2.textBaseline = 'middle';   /* 속지 등: 제목 · 연주자 (넘치면 곡·이름 단위로 끊음) */
-      const F1 = '700 104px Georgia, "Times New Roman", serif', F2 = '400 68px "Helvetica Neue", Helvetica, Arial, sans-serif'; y2.font = F2; const ar = cutTo(String(t1.artist || ''), (z) => y2.measureText(z).width <= 620, true), aw = ar && y2.measureText(ar).width <= 620 ? y2.measureText(ar).width : 0; y2.font = F1; const mw2 = 2032 - 160 - (aw ? aw + 70 : 0), t2 = cutTo(spineTitle(t1.title), (z) => y2.measureText(z).width <= mw2);
-      y2.fillStyle = 'rgba(255,255,255,.95)'; y2.fillText(t2, 80, H2 / 2 + 6, mw2); if (aw) { y2.font = F2; y2.textAlign = 'right'; y2.fillStyle = 'rgba(255,255,255,.75)'; y2.fillText(ar, 1952, H2 / 2 + 6); }
+    { const q = document.createElement('canvas'), H2 = 256; q.width = 2032; q.height = H2; const y2 = q.getContext('2d'); y2.fillStyle = 'hsl(' + h.toFixed(0) + ',' + (sat * 100).toFixed(0) + '%,18%)'; y2.fillRect(0, 0, 2032, H2); if (memo) lay(y2, t1.lstyle, 0, 0, 2032, H2, again); y2.textBaseline = 'middle';   /* 속지 등: 제목 · 연주자 (넘치면 곡·이름 단위로 끊음) */
+      const F1 = memo ? '400 176px ' + HAND : '700 104px Georgia, "Times New Roman", serif', F2 = memo ? '400 120px ' + HAND : '400 68px "Helvetica Neue", Helvetica, Arial, sans-serif'; y2.font = F2; const ar = cutTo(String(t1.artist || ''), (z) => y2.measureText(z).width <= 620, true), aw = ar && y2.measureText(ar).width <= 620 ? y2.measureText(ar).width : 0; y2.font = F1; const mw2 = 2032 - 160 - (aw ? aw + 70 : 0), t2 = cutTo(spineTitle(t1.title), (z) => y2.measureText(z).width <= mw2);
+      y2.fillStyle = memo ? INK : 'rgba(255,255,255,.95)'; y2.fillText(t2, 80, H2 / 2 + 6, mw2); if (memo) { y2.strokeStyle = INK; y2.lineWidth = 4; y2.strokeText(t2, 80, H2 / 2 + 6, mw2); } if (aw) { y2.font = F2; y2.textAlign = 'right'; y2.fillStyle = memo ? INK : 'rgba(255,255,255,.75)'; y2.fillText(ar, 1952, H2 / 2 + 6); }
       const s2 = document.createElement('canvas'); s2.width = 2048; s2.height = 256; s2.getContext('2d').drawImage(q, 0, 0, 2048, 256); this.cd1._upload(this.tex.jspine, s2); }
     this.cd1._upload(this.tex.jcard, sq); this._jcOk = true; return true; }
   _caseP(st) { const A = st.caseAt || st.jph; return G.chain(G.T(A ? A[0] : -0.303, A ? A[1] : -0.045, TAPE2.FLOOR + 0.0002), G.Rz(A && A.length > 2 ? A[2] : 0.30), (() => { const q = G.ident(); q[0] = q[5] = q[10] = 1.1; return q; })()); }   /* 실제 크기에서 10% 크게 (형 2026-12-07) */

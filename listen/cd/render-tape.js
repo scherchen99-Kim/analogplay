@@ -4,7 +4,7 @@
 // 구조: 윗면·아랫면·양옆이 한 장으로 감긴 원목 통(두께 1cm, 바깥 모서리 둥글게, 결은 통을 따라 빙 돎),
 // 그 안에 4mm 들어가 끼운 앞판(도장) — 왼쪽 타공 스피커, 오른쪽 카세트 문(문 안에 실제 카세트), 오른쪽 아래 볼륨 노브.
 // 뒤판도 안쪽에 끼움. 윗면에 작은 버튼 네 개 (◀◀ ▶❚❚ ■ ▶▶), 누르면 들어감.
-import { cassette, cassetteEnd } from './cassette.js?v=3'; 
+import { cassette, cassetteEnd } from './cassette.js?v=9'; import { isMemo, drawMemo, writeP } from './memo.js?v=4'; 
 import { tapeMech, FRONT } from './mech.js?v=4';
 import { monoItems, softSlot } from './mono.js?v=6';
 import * as G from '../vinyl/gl-util.js?v=wn7';
@@ -410,9 +410,9 @@ export class TapeRenderer {
   }
   /* 테이프 종류 (형 2026-12-07 튜닝): normal = TYPE I 갈색 산화철 / chrome = TYPE II 검은 갈색 / metal = TYPE IV 검정 — 창 안 테이프 색과 라벨 표기가 바뀜 */
   /* 라벨 (형 2026-12-07 튜닝): cover = 앨범 표지·대표색(지금 것) / white = 흰 종이에 손글씨 / stripe = 80년대 줄무늬 / kraft = 갈색 크라프트지 / black = 검정에 금박 / silver = 은박 */
-  setLabelStyle(k, img, circ) { if (img) { this.lstyle = 'pic'; this.limg = img; this.lcirc = !!circ; this.lpk = k; this.faceKey = ''; return; } /* 형 2026-12-08: 장르 라벨(원 그림 → 가운데를 크게)·내 사진(라벨 틀로 잘라 옴) */ this.lstyle = ['cover', 'white', 'stripe', 'kraft', 'black', 'silver', 'stereo', 'clear'].includes(k) ? k : 'cover'; this.limg = null; this.faceKey = ''; }
+  setLabelStyle(k, img, circ) { if (img) { this.lstyle = 'pic'; this.limg = img; this.lcirc = !!circ; this.lpk = k; this.faceKey = ''; return; } /* 형 2026-12-08: 장르 라벨(원 그림 → 가운데를 크게)·내 사진(라벨 틀로 잘라 옴) */ this.lstyle = ['cover', 'white', 'stripe', 'kraft', 'black', 'silver', 'stereo', 'clear'].includes(k) || isMemo(k) ? k : 'cover'; this.limg = null; this.faceKey = ''; }
   /* 껍데기 색 (형 2026-12-07 튜닝): 실사 검정 카세트 그림에 색을 '밝게 얹기(screen)'로 입힘 — 결·그림자는 그대로, 나사는 원래 은색 */
-  setShell(k) { this.shell = TAPE_SHELL[k] !== undefined ? k : 'black'; this.faceKey = ''; }
+  setShell(k) { this.reel = k === 'reelg' ? 'gold' : k === 'reels' ? 'silver' : ''; this.tint = k === 'amber' ? 'amber' : ''; if (this.reel || this.tint) k = 'clear'; /* 릴 카세트 = 투명 껍데기 + 금색·흰색 원판 (형 12/26) */ this.shell = TAPE_SHELL[k] !== undefined ? k : 'black'; this.faceKey = ''; }
   /* 진짜 투명 카세트 (형 12/20 '예전에 너가 만든 것 중에 투명이 있었어'): 예전 투명 그림에서 구워진 테이프만 뺀 것. 고를 때만 읽음 */
   clr(toon) { if (this.shell !== 'clear' || toon === 2) return false; if (!this._clrIm) { const im = this._clrIm = new Image(); im.onload = () => { this._clrOk = 1; this.faceKey = ''; }; im.src = new URL('./tape_clear_shell.webp?v=2', import.meta.url).href; } return !!this._clrOk; }
   clrShell(u, on) { const gl = this.gl; if (on) { gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, 0.10); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); gl.depthMask(false); gl.uniform3fv(u.uCol, [0.62, 0.65, 0.70]); } else { gl.depthMask(true); gl.disable(gl.BLEND); } }
@@ -459,7 +459,7 @@ export class TapeRenderer {
       if (this.img) this.img = null; else if (this.limg) { this.limg = null; this.lstyle = 'cover'; } this.faceKey = ''; try { console.warn('tape face upload failed', e && e.message); if (window.apT) window.apT('tape face taint ' + (e && e.message)); } catch (x) {} } }
   drawFace(q, aL, aR) {
     const L3 = !!this._cas, PH = new URLSearchParams(location.search).get('phone') === '1'; if (!L3) this._picsGo(); const P = this.pics; if (!P.ok && !L3) { if (!this.faceInit) { this.faceInit = 1; const c = this.fc, x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.fillStyle = '#222'; x.fillRect(0, 0, c.width, c.height); this._upload(this.tex.art, c); } return; }
-    const key = L3 ? ['3', this.title, this.artist, !!this.img, this.lstyle === 'pic' ? 'pic:' + this.lpk : this.lstyle || 'cover', this.shell || 'black', this.ttype || 'normal', this.side || 'A'].join('|') : [Math.round(q * 400), (aL % (Math.PI * 2)).toFixed(2), (aR % (Math.PI * 2)).toFixed(2), this.title, this.artist, !!this.img, this.ttype || 'normal', this.lstyle === 'pic' ? 'pic:' + this.lpk : this.lstyle || 'cover', this.shell || 'black', this._clrOk || 0].join('|');
+    const wp = isMemo(this.lstyle) ? writeP(this, L3 && this._casIn !== false) : 1; const key = L3 ? ['3', wp < 1 ? Math.round(wp * 70) : 1, this.reel || '', this.title, this.artist, !!this.img, this.lstyle === 'pic' ? 'pic:' + this.lpk : this.lstyle || 'cover', this.shell || 'black', this.ttype || 'normal', this.side || 'A'].join('|') : [Math.round(q * 400), (aL % (Math.PI * 2)).toFixed(2), (aR % (Math.PI * 2)).toFixed(2), this.title, this.artist, !!this.img, this.ttype || 'normal', this.lstyle === 'pic' ? 'pic:' + this.lpk : this.lstyle || 'cover', this.shell || 'black', this._clrOk || 0].join('|');
     const now = performance.now(); if (key === this.faceKey || (!L3 && this.faceKey && now - (this.faceAt || 0) < 50 && this.faceKey.split('|').slice(3).join('|') === key.split('|').slice(3).join('|'))) return;
     this.faceKey = key; this.faceAt = now;
     const c = this.fc; { const W = L3 && !PH ? 1568 : 1024; if (c.width !== W) { c.width = W; c.height = Math.round(W * 1003 / 1568); } } const x = c.getContext('2d'), k = c.width / 1568;
@@ -496,7 +496,7 @@ export class TapeRenderer {
     const CH = 46, lab = () => { x.beginPath(); x.moveTo(103 + CH, 117); x.lineTo(1465 - CH, 117); x.lineTo(1465, 117 + CH); x.lineTo(1465, 704 - CH); x.lineTo(1465 - CH, 704); x.lineTo(103 + CH, 704); x.lineTo(103, 704 - CH); x.lineTo(103, 117 + CH); x.closePath(); /* 네 귀 사선 (형 12/20) */
       x.moveTo(464.5, 337); x.lineTo(1090.5, 337); x.arc(1090.5, 475.5, 138.5, -Math.PI / 2, Math.PI / 2); x.lineTo(464.5, 614); x.arc(464.5, 475.5, 138.5, Math.PI / 2, Math.PI * 1.5); x.closePath(); };
     const bg = this.bg || [61, 58, 56], dark = (0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2]) < 140, LS = this.lstyle || 'cover';
-    const ink = LS === 'cover' ? (dark ? '#fff' : '#000') : { white: '#1c2a4a', stripe: '#1a1a1a', kraft: '#2b1d12', black: '#d8bd76', silver: '#141414', stereo: '#1a1a1a' }[LS] || '#000'; const inkC = LS === 'clear' && ['black', 'red', 'blue', 'green', 'clear'].includes(this.shell || 'black'); this._ink = inkC;
+    const ink = LS === 'cover' ? (dark ? '#fff' : '#000') : { white: '#1c2a4a', stripe: '#1a1a1a', kraft: '#2b1d12', black: '#d8bd76', silver: '#141414', stereo: '#1a1a1a' }[LS] || '#000'; const inkC = LS === 'clear' && ['black', 'red', 'blue', 'green', 'clear'].includes(this.shell || 'black'); this._ink = inkC; const memo = isMemo(LS); if (memo) { const again = () => { this.faceKey = ''; }; if (L3 && this.shell === 'clear') { drawMemo(x, this, LS, true, again); this._faceUp(c); return; } x.save(); lab(); x.clip('evenodd'); drawMemo(x, this, LS, false, again); x.restore(); }
     x.save(); lab(); x.clip('evenodd');
     if (LS === 'cover') { x.fillStyle = 'rgb(' + bg.map(Math.round) + ')'; x.fillRect(100, 110, 1370, 600); }
     else if (LS === 'white') { x.fillStyle = '#f3f0e8'; x.fillRect(100, 110, 1370, 600); x.fillStyle = '#c8372d'; x.fillRect(100, 117, 1370, 14); /* 위 빨간 띠 */ x.strokeStyle = 'rgba(70,100,160,.35)'; x.lineWidth = 2.5; for (const yy of [232, 300]) { x.beginPath(); x.moveTo(140, yy); x.lineTo(1430, yy); x.stroke(); } }
@@ -508,7 +508,7 @@ export class TapeRenderer {
     else if (LS === 'silver') { const g = x.createLinearGradient(0, 117, 0, 704); g.addColorStop(0, '#e9eaec'); g.addColorStop(0.45, '#b9bcc1'); g.addColorStop(0.55, '#d4d6da'); g.addColorStop(1, '#9fa3a9'); x.fillStyle = g; x.fillRect(100, 110, 1370, 600); }
     x.restore();
     if (LS === 'cover' && this.img) { x.save(); rr6(146, 146, 172, 172, 6); x.clip(); const im = this.img, w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, s = Math.max(172 / w, 172 / h); try { x.drawImage(im, 232 - w * s / 2, 232 - h * s / 2, w * s, h * s); } catch (e) {} x.restore(); x.lineWidth = 2; x.strokeStyle = 'rgba(0,0,0,.25)'; rr6(146, 146, 172, 172, 6); x.stroke(); }
-    if (LS !== 'pic') { /* 그림 라벨엔 글자 없음 (형 2026-12-08) */
+    if (LS !== 'pic' && !memo) { /* 그림 라벨엔 글자 없음 (형 2026-12-08) */
     const fit = (t, f, max, nm) => { x.font = f; return cutFit(x, nm ? t : spineTitle(t), max, nm); };   /* … 없이 딱 끊음 (형 12/19) */
     x.fillStyle = ink; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
     const f1 = '700 62px Pretendard, -apple-system, sans-serif', f2 = '500 42px Pretendard, -apple-system, sans-serif';

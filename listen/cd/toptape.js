@@ -2,8 +2,8 @@
    카세트는 진짜 모형(cassette.js), 윗판·단추·볼륨·계기판은 셰이더 식(uMode 49 tpBody, uTpU.w 3 = 가로 · 4 = 세로) */
 import * as G from '../vinyl/gl-util.js';
 import * as TP from '../vinyl/topdeck.js?v=14';
-import { cassette, cassetteEnd } from './cassette.js?v=3'; import { tapeMech } from './mech.js?v=4';
-import { TAPE_FIN, TAPE_SHELL } from './render-tape.js?v=an62tmn';
+import { cassette, cassetteEnd } from './cassette.js?v=9'; import { tapeMech } from './mech.js?v=4';
+import { TAPE_FIN, TAPE_SHELL } from './render-tape.js?v=me6';
 const Z = -0.022, off = [0, 0, 0], ez = (a, b, q) => Math.abs(b - a) < 0.004 ? b : a + (b - a) * q;
 export class TopTape {
   constructor(base, t1) { this.base = base; this.t1 = t1; this.gl = base.gl; this.plate = G.mesh(this.gl, G.box(-0.7, -0.7, Z - 0.02, 0.7, 0.7, Z)); this.dn = [0, 0, 0, 0]; this.lit = 0; }

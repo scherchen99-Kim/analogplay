@@ -2,10 +2,10 @@
 // 윗면 = 유리 뚜껑(뒤쪽 경첩) 아래 카세트 · 이름 · 빨간 불 · 앞쪽에 넓은 단추 넷. 볼륨 +/−와 헤드폰은 오른쪽 옆면.
 // 크기는 그림의 카세트 폭 432px = 실제 10cm로 잼. 옛 휴대용(워크맨)은 git 기록(67d6351)에 있음.
 // 카세트 그림·릴은 TAPE 1 것을, 글자 인쇄는 CD 1 셰이더를 같이 씀 (TAPE 2·CD 3와 같은 방식).
-import { cassette, cassetteEnd } from './cassette.js?v=3'; import { tapeMech } from './mech.js?v=4';
+import { cassette, cassetteEnd } from './cassette.js?v=9'; import { tapeMech } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4';
 import * as G from '../vinyl/gl-util.js';
-import { TAPE, TAPE_SHELL } from './render-tape.js?v=an62tmn';
+import { TAPE, TAPE_SHELL } from './render-tape.js?v=me6';
 import { DayRoom } from './dayroom.js?v=50';
 
 function drawIcon(x, k, cx, cy, h) { const tri = (x0, d, w) => { x.moveTo(x0, cy - h / 2); x.lineTo(x0 + d * w, cy); x.lineTo(x0, cy + h / 2); x.closePath(); }; x.beginPath();

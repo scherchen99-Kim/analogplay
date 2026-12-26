@@ -1,6 +1,6 @@
 // 카세트테이프 (형 12/25 '한김에 카세트테이프도 다시 모델링해봐'): 상자에 그림을 붙이던 것 → 껍데기 두 쪽·라벨·릴·롤러·나사·누름 패드가 따로인 진짜 구조
 // 설계 design_versions/cassette-1225 (좌표 = 카세트 뒷면 가운데, +x 오른쪽 +y 위 +z 앞) · 옛 그림으로 보기: window.__cadCas = 0
-import * as G from '../vinyl/gl-util.js';
+import * as G from '../vinyl/gl-util.js'; import { isMemo, reelMesh } from './memo.js?v=4';
 const NG = ['hubL', 'hubR', 'label', 'labelB', 'liner', 'pad', 'pins', 'rollers', 'screws', 'shellB', 'shellF', 'spring', 'window'];
 const O = [0, 0, 0], R0 = 0.007, R1 = 0.021, HX = 0.02068, HY = 0.00162, RX = 0.0309, RY = -0.0257, RR = 0.00225, SY = -0.02268;
 const lin = (h) => [1, 3, 5].map((i) => Math.pow(parseInt(h.substr(i, 2), 16) / 255, 2.2));
@@ -19,6 +19,8 @@ export function cassette(t1, base, M, st, SHELL, glow, flat) {
   const L = tan(-1, rl), R = tan(1, rr), y = RY - RR, P = [[-RX, y], [-0.0085, y + up * 0.55], [-0.004, y + up], [0.004, y + up], [0.0085, y + up * 0.55], [RX, y]];
   const items = [...(CL ? [] : [sh('shellF'), sh('shellB'), [A.liner, M, [0.05, 0.05, 0.053], 0.6, 0, 0, O, [0.1, 0.6]]]), TP(pack(rl), G.chain(M, G.T(-HX, HY, 0))), TP(pack(rr), G.chain(M, G.T(HX, HY, 0))), WP('hubL', at(-1, -(st.spinL || 0))), WP('hubR', at(1, -(st.spinR || 0))), WP('rollers', M), ST('pins'), ST('screws'),
     [A.spring, G.chain(M, G.T(0, SY, 0), S3(1, 1 - up / 0.0043, 1), G.T(0, -SY, 0)), [0.70, 0.32, 0.12], 0.32, 0.9, 0, [0.010, 0.004, 0.001], [0.2, 1.0]], [A.pad, G.chain(M, G.T(0, up, 0)), [0.42, 0.36, 0.25], 0.9, 0, 0, O, [0, 0.8]], seg(...L), seg(...R), ...P.slice(1).map((b, i) => seg(P[i], b))];
+  if (CL && t1.reel) { const RM = X.reel || (X.reel = reelMesh(gl)), C2 = t1.reel === 'gold' ? [flat ? [0.46, 0.195, 0.030] : [0.62, 0.32, 0.055], 0.30, 1, 1, O, [0.1, 0.5]] : [flat ? [0.50, 0.495, 0.47] : [0.70, 0.69, 0.66], 0.42, 0.25, 0, O, [0.15, 0.7]], bk = (m) => G.chain(m, G.T(0, 0, -0.00675)); for (const s of [-1, 1]) { const m = G.chain(at(s, -((s < 0 ? st.spinL : st.spinR) || 0)), G.T(s * HX, HY, 0)); items.push([RM, m, ...C2], [RM, bk(m), ...C2]); } }
+  t1._casIn = !(st.lift > 0.02);
   t1._cas = { A, M, CL, col, glow: st.lift > 0.02 ? 1 : glow, flat, spin: 0 }; return items;
 }
 /* 투명 껍데기의 모서리 (형 12/25 '너무 투명해서 구조가 하나도 안보여'): 모형에서 실제로 꺾이는 모서리만 찾아 그 자리에 가는 띠를 냄 → 플라스틱 두께가 빛을 받는 자리 */
@@ -39,20 +41,21 @@ export function cassetteEnd(t1, base, common, st) {
   for (const g of window.__casG || (c.CL ? ['shellB', 'window', 'shellF'] : ['window'])) { gl.bindVertexArray(A[g].vao); gl.drawArrays(gl.TRIANGLES, 0, A[g].count); }
   if (c.CL) {   /* 뿌연 플라스틱 결(아주 옅게) + 두께 띠 + 또렷한 모서리 선: 진짜 빛을 받는 흰 재질을 옅게 겹침 */
     const X = t1._cx; if (!X.e1) { X.e1 = edges(gl, A.shellF, 0.00028, 0.00006); X.e2 = edges(gl, A.shellF, 0.0011, 0.00004); X.e3 = edges(gl, A.window, 0.00028, 0.00006); }
-    gl.uniform1f(u.uGlass, 0); gl.uniform3fv(u.uCol, [0.80, 0.81, 0.83]); gl.uniform1f(u.uRough, 0.5); gl.uniform1f(u.uCoat, 0.1); gl.uniform1f(u.uAmb, 0.8); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
-    const K = window.__casK || (c.flat ? [0.05, 0.085, 0.23] : [0.05, 0.085, 0.40]); for (const [m, a] of [[A.shellF, K[0]], [X.e2, K[1]], [X.e1, K[2]], [X.e3, K[2]]]) { if (!a) continue; gl.blendColor(0, 0, 0, a); gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.count); } }
+    gl.uniform1f(u.uGlass, 0); const AM = t1.tint === 'amber'; gl.uniform3fv(u.uCol, AM ? [0.36, 0.105, 0.010] : [0.80, 0.81, 0.83]); gl.uniform1f(u.uRough, 0.5); gl.uniform1f(u.uCoat, 0.1); gl.uniform1f(u.uAmb, 0.8); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
+    if (AM) { /* 갈색 필터: 속을 희게 덮지 않고 색만 곱함 */ gl.uniform3fv(u.uCol, O); gl.uniform1f(u.uAmb, 0); gl.uniform1f(u.uCoat, 0); gl.uniform1f(u.uRough, 1); gl.uniform3fv(u.uEmis, window.__ambF || (c.flat ? [0.95, 0.29, 0.045] : [1.1, 0.48, 0.10])); gl.blendFunc(gl.DST_COLOR, gl.ZERO); gl.bindVertexArray(A.shellF.vao); gl.drawArrays(gl.TRIANGLES, 0, A.shellF.count); gl.uniform3fv(u.uEmis, O); gl.uniform3fv(u.uCol, [0.36, 0.105, 0.010]); gl.uniform1f(u.uAmb, 0.8); gl.uniform1f(u.uCoat, 0.1); gl.uniform1f(u.uRough, 0.5); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); }
+    const K = window.__casK || (c.flat ? [0.05, 0.085, 0.23] : [0.05, 0.085, 0.40]); for (const [m, a] of [[A.shellF, AM ? (c.flat ? 0.12 : 0.22) : K[0]] /* 갈색 반투명 (형 12/26 참고 사진) */, [X.e2, AM ? 0.22 : K[1]], [X.e1, K[2]], [X.e3, K[2]]]) { if (!a) continue; gl.blendColor(0, 0, 0, a); gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.count); } }
   gl.uniform1f(u.uGlass, 0); gl.uniform1f(u.uCoat, 0); gl.uniform1f(u.uAmb, 0); gl.depthMask(true); gl.disable(gl.BLEND);
   if (t1.faceKey && t1.faceKey[0] === 'L') t1.faceKey = ''; t1.drawFace(0, 0, 0);
-  const pu = t1.prog.u, tx = t1.lstyle === 'clear', ink = t1._ink ? 1 : 0, Q = G.ident(); Q[5] = 0; Q[6] = -1; Q[9] = 1; Q[10] = 0;   /* 그림 셰이더는 (x, z)로 그림 자리를 셈 → 라벨을 세워 둔 좌표로 돌림 */
+  const pu = t1.prog.u, sp = c.CL && isMemo(t1.lstyle), tx = t1.lstyle === 'clear', ink = t1._ink ? 1 : 0, Q = G.ident(); Q[5] = 0; Q[6] = -1; Q[9] = 1; Q[10] = 0;   /* 그림 셰이더는 (x, z)로 그림 자리를 셈 → 라벨을 세워 둔 좌표로 돌림 */
   if (!c.A.lab3) { const n = 2 * 3, d = []; const x0 = -0.04325, x1 = 0.04325, y0 = -0.01275, y1 = 0.02435, z = 0.01014, k = 0.003, hw = 0.0200, hy = HY, r = 0.0088, N = 120, out = [], inn = [];   /* 라벨 앞면 한 장: 네 귀 사선, 가운데 알약 자리 비움 */
     const hl = 0.0288 - r, ang = (i) => i / (N * 4) * 2 * Math.PI, edge = (cx, cy, a) => { const dx = Math.cos(a), dy = Math.sin(a); let t = 1e9; const H = [[1, 0, x1], [-1, 0, -x0], [0, 1, y1], [0, -1, -y0], [1, 1, x1 + y1 - k], [-1, 1, -x0 + y1 - k], [1, -1, x1 - y0 - k], [-1, -1, -x0 - y0 - k]]; for (const [a1, b1, c1] of H) { const v = a1 * dx + b1 * dy; if (v > 1e-9) t = Math.min(t, (c1 - a1 * cx - b1 * cy) / v); } return [cx + dx * t, cy + dy * t]; };
     const cor = [[x1, y1 - k], [x1 - k, y1], [x0 + k, y1], [x0, y1 - k], [x0, y0 + k], [x0 + k, y0], [x1 - k, y0], [x1, y0 + k]].map(([x, y]) => Math.atan2(y - hy, x)), AN = [...Array.from({ length: N * 4 }, (_, i) => { const a = ang(i); return a > Math.PI ? a - 2 * Math.PI : a; }), ...cor].sort((a, b) => a - b);
     const pill = (a) => { const dx = Math.cos(a), dy = Math.sin(a); if (Math.abs(dy) > 1e-9) { const t = r / Math.abs(dy); if (Math.abs(dx * t) <= hl) return [dx * t, hy + dy * t]; } const s = Math.sign(dx) || 1, b = s * hl * dx, t = b + Math.sqrt(b * b - hl * hl + r * r); return [dx * t, hy + dy * t]; };
     const V = (p) => d.push(p[0], -z, p[1], 0, -1, 0); for (let i = 0; i < AN.length; i++) { const a = AN[i], b = AN[(i + 1) % AN.length], p = pill(a), q = edge(0, hy, a), p2 = pill(b), q2 = edge(0, hy, b); V(p); V(q); V(q2); V(p); V(q2); V(p2); }
     c.A.lab3 = G.mesh(gl, new Float32Array(d)); }
-  gl.useProgram(t1.prog.p); common(pu); gl.uniformMatrix4fv(pu.uM, false, G.chain(c.M, Q)); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(pu.uTex, 0); gl.bindTexture(gl.TEXTURE_2D, t1.tex.art); gl.uniform1i(pu.uKind, 1); gl.uniform4f(pu.uRect, -RT[0], -RT[1], RT[0], RT[1]); gl.uniform1f(pu.uGlow, c.glow); gl.uniform1f(pu.uTrue, c.flat && !tx ? 1 : 0);
-  const mo = !tx && st.mono && !st.mono.keepFace; gl.uniform4fv(pu.uMonoA, tx ? [ink, ink, ink, 1] : mo ? [...st.mono.labA, 1] : [0, 0, 0, 0]); gl.uniform3fv(pu.uMonoB, tx ? [ink, ink, ink] : st.mono ? st.mono.labB : [1, 1, 1]); gl.uniform1f(pu.uClr, tx ? 1 : 0);
-  if (tx) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); }
+  gl.useProgram(t1.prog.p); common(pu); gl.uniformMatrix4fv(pu.uM, false, G.chain(c.M, Q)); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(pu.uTex, 0); gl.bindTexture(gl.TEXTURE_2D, t1.tex.art); gl.uniform1i(pu.uKind, 1); gl.uniform4f(pu.uRect, -RT[0], -RT[1], RT[0], RT[1]); gl.uniform1f(pu.uGlow, c.glow); gl.uniform1f(pu.uTrue, (c.flat || isMemo(t1.lstyle)) && !tx ? 1 : 0);
+  const mo = !tx && st.mono && !st.mono.keepFace; gl.uniform4fv(pu.uMonoA, tx ? [ink, ink, ink, 1] : mo ? [...st.mono.labA, 1] : [0, 0, 0, 0]); gl.uniform3fv(pu.uMonoB, tx ? [ink, ink, ink] : st.mono ? st.mono.labB : [1, 1, 1]); gl.uniform1f(pu.uClr, tx || sp ? 1 : 0);
+  if (tx || sp) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); }
   gl.bindVertexArray(c.A.lab3.vao); gl.drawArrays(gl.TRIANGLES, 0, c.A.lab3.count);
-  if (tx) { gl.depthMask(true); gl.disable(gl.BLEND); gl.uniform1f(pu.uClr, 0); } gl.uniform1f(pu.uTrue, 0); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, base.tex.shadow); gl.useProgram(base.std.p); common(u);
+  if (tx || sp) { gl.depthMask(true); gl.disable(gl.BLEND); gl.uniform1f(pu.uClr, 0); } gl.uniform1f(pu.uTrue, 0); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, base.tex.shadow); gl.useProgram(base.std.p); common(u);
 }

@@ -74,16 +74,16 @@ function vintText(x, k) {   /* 형 2026-12-06: 글자 크게 — 3D에서 무슨
   }
 }
 /* 화이트 라벨 (형 2026-12-20 핀터레스트 'A Night in Kyoto' 라벨 사진): 아이보리 종이에 지금 듣는 앨범을 활자로 찍음 — 위 연주자(좁고 굵은 글씨) + 기울임 한 줄, 왼쪽 33RPM, 오른쪽 면, 아래 앨범 이름과 이 면의 곡목. 검정 한 색, 차이는 투명도로만. 그림 파일 없이 모두 코드 */
-let NEG = false; /* 검은 종이에 흰 글자 (형 12/26 '검정 바탕에 흰 글씨도 하나 보자') */ const INK = (a) => (NEG ? 'rgba(236,234,228,' : 'rgba(8,8,8,') + a + ')', MONO = '"SF Mono", Menlo, Consolas, "Courier New", monospace', SQ = 0.80;
+let NEG = false; /* 검은 종이에 흰 글자 (형 12/26 '검정 바탕에 흰 글씨도 하나 보자') */ const INK = (a) => (NEG === 'old' ? 'rgba(30,17,12,' : NEG ? 'rgba(236,234,228,' : 'rgba(8,8,8,') + a + ')', MONO = '"SF Mono", Menlo, Consolas, "Courier New", monospace', SQ = 0.80;
 function arcText(x, s, R, mid, fs, col, ls) { x.save(); x.font = '600 ' + fs + 'px ' + COND; x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle'; let w = 0; for (const ch of s) w += x.measureText(ch).width + ls; let a = mid - (w - ls) / R / 2;
   for (const ch of s) { const cw = x.measureText(ch).width; a += cw / 2 / R; x.save(); x.translate(C + R * Math.cos(a), C + R * Math.sin(a)); x.rotate(a + Math.PI / 2); x.fillText(ch, 0, 0); x.restore(); a += (cw / 2 + ls) / R; } x.restore(); }
 function cond(x0, s, y, maxW, size, min, lines, up, mx) { const x = x0 || mx;   /* 좁고 굵은 글씨: 가로로 눌러 그림 (한글·일본어도 같은 모양). up = y가 마지막 줄 (위로 쌓임). 쓴 높이를 돌려줌 */
-  s = String(s || '').trim(); if (!s) return 0; let z = size, rows = null; const F = '"Helvetica Neue", "Apple SD Gothic Neo", "Hiragino Sans", "PingFang SC", Arial, sans-serif', mw = maxW / SQ;
+  s = String(s || '').trim(); if (!s) return 0; let z = size, rows = null; const OLD = NEG === 'old', q = OLD ? 1 : SQ, F = (OLD ? '"DIN Condensed", "Bahnschrift Condensed", "Oswald", ' : '') + '"Helvetica Neue", "Apple SD Gothic Neo", "Hiragino Sans", "PingFang SC", Arial, sans-serif', mw = maxW / q;
   for (let n = 1; n <= lines && !rows; n++) for (z = size; z >= (n < lines ? Math.max(min, size * 0.84) : min); z -= 2) { x.font = '800 ' + z + 'px ' + F; rows = wrap(x, s, mw, n); if (rows) break; }
   if (!rows) { z = min; x.font = '800 ' + z + 'px ' + F; rows = wrap(x, s, mw, lines, true); while (rows.some((t) => x.measureText(t).width > mw * 1.01)) rows = rows.map((t) => x.measureText(t).width > mw * 1.01 ? t.replace(/…$/, '').slice(0, -1) + '…' : t); }
   const lh = z * 0.98; if (!x0) return { h: (rows.length - 1) * lh, z };   /* 재기만 */
   x.fillStyle = INK(1); x.textAlign = 'center'; x.textBaseline = 'middle'; const y0 = up ? y - (rows.length - 1) * lh : y;
-  rows.forEach((t, i) => { x.save(); x.translate(C, y0 + i * lh); x.scale(SQ, 1); x.fillText(t, 0, 0); x.restore(); }); return { h: (rows.length - 1) * lh, z }; }
+  rows.forEach((t, i) => { x.save(); x.translate(C, y0 + i * lh); x.scale(q, 1); x.fillText(t, 0, 0); x.restore(); }); return { h: (rows.length - 1) * lh, z }; }
 /* 'Symphony No. 1 in E Minor, Op. 39' → 'Symphony No. 1' (형 12/20). 번호가 없는 작품은 조성이 곧 이름이라 작품 번호만 뺌 */
 export const shortWork = (w) => { const CAT = /,?\s*\b(?:Op(?:us)?|BWV|KV|K|D|Hob|RV|HWV|WoO|Sz|BB|S|L|FP|TrV|WAB|TWV|Wq|JS|M)\b\.?\s*(?:posth\.?|[IVX]+[:a-z]*\s*\d+|\d+[a-z]?)(?:\s*[,\/]?\s*No\.\s*\d+)?/g, KEY = /\s+(?:in|en)\s+[A-H](?:[-\s]?(?:flat|sharp)|[♭♯b#])?(?:[-\s](?:major|minor))?(?=$|[\s,"“'(])|\s+[가-힣]{1,3}[장단]조|\s*[変嬰]?[イロハニホヘト][長短]調/gi;
   const nums = /\bNo\.?\s*\d|\d\s*번|第\s*\d/, a = w.replace(CAT, ''), b = nums.test(a) ? a.replace(KEY, '') : a; return b.replace(/\s*,\s*$/, '').replace(/\s+,/g, ',').replace(/\s{2,}/g, ' ').trim() || w; };
@@ -121,6 +121,12 @@ function paperLabel(x, col) {
   two(S * 0.188, '33RPM', 'STEREO'); two(S * 0.812, side ? 'SIDE ' + side : 'SIDE A', 'LONG PLAY');
   topBot(x, info, { y0: S * 0.150, y1: S * 0.334, c: 84, wc: S * 0.48, w: 76, ww: S * 0.66, ya: S * 0.748, a: 80, wa: S * 0.66, yo: S * 0.880, co: 40, wo: S * 0.37 });
   x.restore(); }
+/* 옛 종이 라벨 (형 12/26 'LP 라벨도 이런 옛날 느낌 하나 추가' + 참고 사진): 누런 종이, 갈색 잉크, 굵고 좁은 대문자, 가장자리 두 줄 테 */
+function oldLabel(x) { x.save(); x.beginPath(); x.arc(C, C, C, 0, Math.PI * 2); x.clip(); x.drawImage(vint.img, 0, 0, S, S); x.fillStyle = 'rgba(110,98,86,.80)'; x.fillRect(0, 0, S, S); /* 조명에서 밝아지므로 한 톤 낮춤 */
+  const ring = (r, a, w) => { x.beginPath(); x.arc(C, C, r, 0, Math.PI * 2); x.strokeStyle = INK(a); x.lineWidth = w; x.stroke(); }; ring(S * 0.468, 0.92, 9); ring(S * 0.452, 0.88, 3); ring(S * 0.163, 0.16, 3);
+  const two = (cx, a, b) => { x.save(); x.translate(cx - C, 0); cond(x, a, C - 31, S * 0.20, 62, 26, 1, false); cond(x, b, C + 40, S * 0.20, 62, 26, 1, false); x.restore(); x.strokeStyle = INK(0.9); x.lineWidth = 3.5; for (const y of [-70, 0]) { x.beginPath(); x.moveTo(cx - S * 0.10, C + y); x.lineTo(cx + S * 0.10, C + y); x.stroke(); } };
+  two(S * 0.296 - 18, 'STEREO', 'LP'); two(S * 0.704 + 18, '33\u2153 RPM', 'SIDE ' + (side || 'A'));
+  const U = (t) => String(t || '').toUpperCase(); topBot(x, { ...info, title: U(info.title), artist: U(info.artist), comp: U(info.comp), co: U(info.co) }, { y0: S * 0.195, y1: S * 0.375, c: 124, wc: S * 0.48, w: 112, ww: S * 0.60, ya: S * 0.752, a: 92, wa: S * 0.62, yo: S * 0.862, co: 40, wo: S * 0.40 }); x.restore(); }
 /* 흰 LP 판 (형 12/20 '이건 라벨이 아니고 LP판이야'): 같은 글자를 판 전체에 크게. 라벨 자리까지 한 장 */
 export const paperKey = () => JSON.stringify([info.title, info.artist, info.comp, info.co, side, (info.tracks || []).length]);
 export function paperLP() { const c = document.createElement('canvas'); c.width = c.height = 2048; const x = c.getContext('2d'); x.fillStyle = '#e5dfc9'; x.fillRect(0, 0, 2048, 2048); x.scale(2, 2); paperLabel(x, '#e5dfc9'); return c; }
@@ -137,6 +143,7 @@ export function drawLabel() {
   const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
   x.fillStyle = '#3a3a3c'; x.fillRect(0, 0, S, S);
   if (vint && vint.k === 'paper') { paperLabel(x); return c; }
+  if (vint && vint.k === 'old' && vint.img) { NEG = 'old'; try { oldLabel(x); } finally { NEG = false; } return c; }
   if (vint && vint.k === 'paperk') { NEG = true; try { paperLabel(x, '#111112'); } finally { NEG = false; } return c; }
   if (vint && vint.img) {   /* 그림 속 라벨 원(cx, cy, r)을 라벨 자리 전체에 맞춤 */
     const [cx, cy, r] = vint.c; x.save(); x.beginPath(); x.arc(C, C, C, 0, Math.PI * 2); x.clip();

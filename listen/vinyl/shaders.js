@@ -18,7 +18,7 @@ uniform sampler2DShadow uShadow; uniform float uZero; /* 늘 0: 윈도우가 반
 #define NN(n) n
 #endif
  uniform mat4 uLVP; uniform vec3 uEye; uniform vec4 uLamp; uniform vec3 uLampC;   // lamp: xyz, on · 불빛 색 (LP 3 DJ = 파랑, 형 2026-12-07)
-uniform vec4 uFoc, uFlA, uFlB; /* 바닥 그늘 (형 12/14 '바닥에 그림자 넣어 입체감'): uFlA 수납장 바닥 자리 x0,y0,x1,y1 · uFlB 스탠드 받침 x,y,반지름,바닥 높이 */ /* 형 12/14 'TV 방: 사방을 눌러 TV에 집중' — xyz 가운데, w 세기 */ uniform vec4 uScrA, uScrB, uScrO; uniform vec3 uScrC; uniform float uToon; uniform float uDark; uniform vec4 uAmpL; uniform vec3 uAmpO, uDeckB0, uDeckB1; uniform vec4 uLampL; uniform vec2 uLampF; uniform vec3 uLampE, uLampB; uniform vec4 uLampD; /* 스탠드 종류마다: E 길쭉한 빛의 반길이, B 받침이 가리는 바닥 그늘(안·밖 반지름·진하기), D 갓이 막아 나가는 방향과 퍼짐 */ /* 스탠드 바닥 높이, 크기 */ uniform vec3 uLampH; uniform vec3 uSpk0, uSpk1, uSpkR0, uSpkR1; uniform float uSpkRad; uniform vec4 uLedL; uniform vec4 uDay; uniform vec4 uGlb[3]; /* 형 12/16 CD 색 방 젖빛 공 조명: xyz 자리, w 세기 — 공은 광원이라 그림자 대신 벽·바닥에 은은한 빛 */ /* 형 12/14 라디오·TV 햇살 거실: xyz 해 방향, w 세기 (0 = 끔) */   // uDark: 무드 (형 12/12 진공관 앰프 — 방 불 끄고 관 불빛만)
+uniform vec4 uNrW; uniform vec4 uFoc, uFlA, uFlB; /* 바닥 그늘 (형 12/14 '바닥에 그림자 넣어 입체감'): uFlA 수납장 바닥 자리 x0,y0,x1,y1 · uFlB 스탠드 받침 x,y,반지름,바닥 높이 */ /* 형 12/14 'TV 방: 사방을 눌러 TV에 집중' — xyz 가운데, w 세기 */ uniform vec4 uScrA, uScrB, uScrO; uniform vec3 uScrC; uniform float uToon; uniform float uDark; uniform vec4 uAmpL; uniform vec3 uAmpO, uDeckB0, uDeckB1; uniform vec4 uLampL; uniform vec2 uLampF; uniform vec3 uLampE, uLampB; uniform vec4 uLampD; /* 스탠드 종류마다: E 길쭉한 빛의 반길이, B 받침이 가리는 바닥 그늘(안·밖 반지름·진하기), D 갓이 막아 나가는 방향과 퍼짐 */ /* 스탠드 바닥 높이, 크기 */ uniform vec3 uLampH; uniform vec3 uSpk0, uSpk1, uSpkR0, uSpkR1; uniform float uSpkRad; uniform vec4 uLedL; uniform vec4 uDay; uniform vec4 uGlb[3]; /* 형 12/16 CD 색 방 젖빛 공 조명: xyz 자리, w 세기 — 공은 광원이라 그림자 대신 벽·바닥에 은은한 빛 */ /* 형 12/14 라디오·TV 햇살 거실: xyz 해 방향, w 세기 (0 = 끔) */   // uDark: 무드 (형 12/12 진공관 앰프 — 방 불 끄고 관 불빛만)
 //   // uToon: 일러스트 모드 (형 2026-12-01 시안) — 같은 3D를 납작한 면 색 3단계로   // TV 화면 = 네모 면광원 (형 2026-12-01): A 화면 x0,z0,x1,z1 · B (화면 y, 세기, 앞판 y) · O 앞판 구멍 · C 빛 색
 const vec3 L1 = ${v3(KEY)}, L2 = ${v3(FILL)}, L3 = ${v3(RIM)}, LS = ${v3(STRIP)};
 const vec3 KEYC = vec3(2.5, 2.38, 2.2), RIMC = vec3(0.55, 0.62, 0.75), FILLC = vec3(0.16, 0.16, 0.18); /* 보조 조명 올림 → 그림자 속이 덜 까맣게, 경계는 그대로 (형 2026-11-29) */
@@ -631,7 +631,9 @@ void main() {
   if (uMode == 5 && uDayLP < 0.5) o.rgb *= smoothstep(0.0, 0.075, normalize(uEye - vP).z);   /* 바닥 끝이 검은 배경과 줄로 갈리지 않게 스르르 (형 12/21) */
   if (uMode == 31) o.a = ink;
   if (uMode == 28) o.a = clamp(length(vN), 0.0, 1.0);   /* 관 속 은막·검은 막: 법선 길이 = 진하기 */
-  if (uMode == 13 || uMode == 14 || uMode == 22 /* 매끈한 전원선 */ || uMode == 5) o.rgb *= mix(cordFade(), 1.0, gPool);   /* 선과 바닥을 같이 어둡게 — 선만 어두우면 검은 줄로 도드라짐 */
+  if (uMode == 13 || uMode == 14 || uMode == 22 /* 매끈한 전원선 */ || uMode == 5) o.rgb *= mix(cordFade(), 1.0, gPool);
+  if (uMode == 5 && uNrW.w > 0.0) { float r = length(vP.xy - vec2(0.05, 0.35)), g = 0.34 + 0.66 / (1.0 + r * r * 0.9);   /* 형 12/26 '조명을 켰을 땐 뒷배경 시커먼 거 없앨 수 있나': 바늘 가까이 무드 조명 — 멀리까지 같은 색 빛이 옅게 남음 */
+    o.rgb = pow(pow(max(o.rgb, vec3(0.0)), vec3(2.2)) + uNrW.rgb * uNrW.w * g * mix(smoothstep(-0.10, 0.45, vP.y), 0.8, smoothstep(0.80, 0.93, normalize(uEye - vP).z)) /* 위에서 본 가로 화면은 바닥 전체에 */, vec3(1.0 / 2.2)) + (hash(gl_FragCoord.xy) - 0.5) / 160.0; }   /* 선과 바닥을 같이 어둡게 — 선만 어두우면 검은 줄로 도드라짐 */
 }`;
 
 export const REC_VS = `#version 300 es

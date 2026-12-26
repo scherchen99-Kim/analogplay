@@ -241,7 +241,7 @@ export class Cd3Renderer {
     // 2. 본 그림
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); const PT = base.partBox(this, st, cam.vp, [[...base.ring(spin, cd.CD.R + 0.001, 0), ...base.ring(spin, cd.CD.R + 0.001, 0.006)]], this.popR); if (POP) this.popR.clear(); else gl.clearColor(0.004, 0.004, 0.005, 1); if (!PT) gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, base.tex.shadow);
-    const common = (u) => { gl.uniformMatrix4fv(u.uVP, false, cam.vp); gl.uniformMatrix4fv(u.uLVP, false, LV); this.popR.uni(u); gl.uniform3fv(u.uEye, cam.eye); gl.uniform1i(u.uShadow, 3); gl.uniform4f(u.uLamp, 0, 0, 0, 0); gl.uniform1f(u.uToon, toon); base.moodU(u, st); };
+    const common = (u) => { gl.uniformMatrix4fv(u.uVP, false, cam.vp); gl.uniformMatrix4fv(u.uLVP, false, LV); this.popR.uni(u); gl.uniform3fv(u.uEye, cam.eyeS || cam.eye); gl.uniform1i(u.uShadow, 3); gl.uniform4f(u.uLamp, 0, 0, 0, 0); gl.uniform1f(u.uToon, toon); base.moodU(u, st); };
     let u = base.std.u; gl.useProgram(base.std.p); common(u); gl.uniform2f(u.uPivot, 9, 9); gl.uniform1f(u.uBot, T.BOTTOM); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, base.tex.jk); gl.uniform1i(u.uJk, 7); gl.activeTexture(gl.TEXTURE0); base.roomTex(u, st); if (st.amp) { gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, base.woodTex('walnut')); gl.activeTexture(gl.TEXTURE0); } gl.uniform4f(u.uFoot, 0, 0, T.A, T.B);
     gl.uniform1f(u.uWoodOn, 0); gl.activeTexture(gl.TEXTURE3);
     if (st.mono) monoItems(items, st.mono, m.floor, [m.shell, m.well, m.wfloor], []);

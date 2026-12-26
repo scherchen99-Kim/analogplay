@@ -5,7 +5,7 @@
 import { cassette, cassetteEnd } from './cassette.js?v=10'; import { tapeMech } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4';
 import * as G from '../vinyl/gl-util.js';
-import { TAPE, TAPE_SHELL } from './render-tape.js?v=me7';
+import { TAPE, TAPE_SHELL } from './render-tape.js?v=me7e';
 import { DayRoom } from './dayroom.js?v=50';
 
 function drawIcon(x, k, cx, cy, h) { const tri = (x0, d, w) => { x.moveTo(x0, cy - h / 2); x.lineTo(x0 + d * w, cy); x.lineTo(x0, cy + h / 2); x.closePath(); }; x.beginPath();
@@ -218,7 +218,7 @@ export class Tape3Renderer {
     // 2. 본 그림
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); if (RM) this.dayR.clear(); else gl.clearColor(0.004, 0.004, 0.005, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, base.tex.shadow);
-    const common = (u) => { gl.uniformMatrix4fv(u.uVP, false, cam.vp); gl.uniformMatrix4fv(u.uLVP, false, LVP); this.dayR.uni(u); if (this.dayR.lampAt) base.moodU(u, st); gl.uniform3fv(u.uEye, cam.eye); gl.uniform1i(u.uShadow, 3); gl.uniform4f(u.uLamp, 0, 0, 0, 0); gl.uniform1f(u.uToon, toon); };
+    const common = (u) => { gl.uniformMatrix4fv(u.uVP, false, cam.vp); gl.uniformMatrix4fv(u.uLVP, false, LVP); this.dayR.uni(u); if (this.dayR.lampAt) base.moodU(u, st); gl.uniform3fv(u.uEye, cam.eyeS || cam.eye); gl.uniform1i(u.uShadow, 3); gl.uniform4f(u.uLamp, 0, 0, 0, 0); gl.uniform1f(u.uToon, toon); };
     let u = base.std.u; const stdOn = () => { gl.useProgram(base.std.p); common(u); gl.uniform2f(u.uPivot, 9, 9); gl.uniform1f(u.uBot, T.BOTTOM); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, base.tex.jk); gl.uniform1i(u.uJk, 7); gl.uniform4f(u.uFoot, 0, 0, T.A, T.B); gl.uniform1f(u.uWoodOn, 0); gl.activeTexture(gl.TEXTURE3); };
     stdOn();
     if (st.mono) monoItems(items, st.mono, m.floor, A ? [A.body, A.door, A.bridge] : [m.shell, m.door, m.doorEdge], []);

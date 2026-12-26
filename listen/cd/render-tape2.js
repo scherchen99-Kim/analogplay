@@ -6,7 +6,7 @@ import { cassette, cassetteEnd } from './cassette.js?v=10'; import { tapeMech, F
 import { monoItems } from './mono.js?v=4';
 import * as G from '../vinyl/gl-util.js';
 import { isMemo, lay, INK, HAND, handReady } from './memo.js?v=4'; import { bindPost } from '../vinyl/post.js?v=2'; import { DayRoom } from './dayroom.js?v=50'; import { spineTitle, cutTo } from './title.js?v=1'; import { caseNew, tapeCaseItems, tapeCaseEnd, pic, spineP, TP_CARD, tapeStack } from './cases.js?v=8'; import { mcN } from '../vinyl/boxset.js?v=24';
-import { TAPE, TAPE_SHELL, stereoBand } from './render-tape.js?v=me7';
+import { TAPE, TAPE_SHELL, stereoBand } from './render-tape.js?v=me7e';
 
 export const TAPE2 = {
   X0: -0.200, X1: 0.200, Y0: -0.140, Y1: 0.140, BOTTOM: -0.064, TOP: 0.074, FLOOR: -0.080,
@@ -277,7 +277,7 @@ export class Tape2Renderer {
     // 2. 본 그림
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); if (this.dayR.on) this.dayR.clear(); else gl.clearColor(0.004, 0.004, 0.005, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, base.tex.shadow);
-    const common = (u) => { gl.uniformMatrix4fv(u.uVP, false, cam.vp); gl.uniformMatrix4fv(u.uLVP, false, LVP); this.dayR.uni(u); gl.uniform3fv(u.uEye, cam.eye); gl.uniform1i(u.uShadow, 3); gl.uniform4f(u.uLamp, 0, 0, 0, 0); gl.uniform1f(u.uToon, toon); base.moodU(u, st); };
+    const common = (u) => { gl.uniformMatrix4fv(u.uVP, false, cam.vp); gl.uniformMatrix4fv(u.uLVP, false, LVP); this.dayR.uni(u); gl.uniform3fv(u.uEye, cam.eyeS || cam.eye); gl.uniform1i(u.uShadow, 3); gl.uniform4f(u.uLamp, 0, 0, 0, 0); gl.uniform1f(u.uToon, toon); base.moodU(u, st); };
     let u = base.std.u; const stdOn = () => { gl.useProgram(base.std.p); common(u); gl.uniform2f(u.uPivot, 9, 9); gl.uniform1f(u.uBot, T.BOTTOM); gl.uniform4f(u.uFoot, 0, 0, T.X1, T.Y1);
       const wt = wood && base.woodTex ? base.woodTex(wood) : null; gl.uniform4f(u.uWoodBox, T.X0, T.X1, T.Y0, T.TOP); gl.uniform4f(u.uWoodTint, ...(wood === 'honey' ? [1.0, 0.86, 0.78] : [1, 1, 1]), wood === 'honey' ? 0.75 : 0); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, wt); gl.uniform1i(u.uWood, 5); gl.uniform1f(u.uWoodOn, wt ? 1 : 0); gl.activeTexture(gl.TEXTURE3); };
     stdOn(); base.roomTex(u, st); gl.activeTexture(gl.TEXTURE3);

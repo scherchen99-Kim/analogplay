@@ -3,7 +3,7 @@
 import { softSlot } from '../cd/mono.js?v=6'; import { drawLed, touchIcons } from '../cd/dots.js?v=2';
 import * as G from './gl-util.js?v=wn7'; import { Acryl } from './acryl.js?v=ac2'; import { DustLid } from './dustlid.js?v=10'; import { sleeve, polyBag } from './sleeve.js?v=20'; import { boxItems, boxEnd, boxTop, isBox, slvOn, edgeCol, looseH, looseEnd } from './boxset.js?v=24'; import { DiscRefl } from './discrefl.js?v=dr9'; import { armKit } from '../armkit.js?v=ak10c'; /* LP 3 옛 톤암 (형 12/23) */ import { djKit } from '../djkit.js?v=dj3b'; /* LP 2 톤암 (형 12/23) */
 const LUX = new URLSearchParams(location.search).get('lux') !== '0';   /* 형 12/19 새 낮 방: 몬스테라 그림자 + 호두나무 책상 ('LP 낮방에서 돌은 없애고, 돌은 테이프 책상 전체로'). 옛 낮 방은 ?lux=0 */
-import { STD_VS, STD_FS, REC_VS, REC_FS, DEPTH_FS, KEY } from './shaders.js?v=nf12';
+import { STD_VS, STD_FS, REC_VS, REC_FS, DEPTH_FS, KEY } from './shaders.js?v=nf14';
 import { SolidAmp } from './amp-solid.js?v=7k'; import { ModernAmp } from './amp-modern.js?v=6';
 import { Lamps } from './lamps.js?v=57';
 import { TAU } from './dsp.js'; import { KEYK } from './keykit.js?v=1';   /* LP 3 낡은 금속 누름쇠 (형 12/26 '이 기기 디자인에 이 버튼이 맞나 … 감성코드로') */
@@ -1006,17 +1006,20 @@ export class Renderer {
   }
 
   // orbit camera: st.az (around the deck), st.el (elevation), st.zoom (0 = whole deck, 1 = at the stylus, < 0 = further away)
+  /* 형 12/26 '가로형에서 왜곡이 많이 생기는데': 넓은 가로 화면은 옆이 60도 광각이라 벌어짐 → 그때만 뒤로 물러나 좁게(망원) 찍음. 화면 속 크기는 그대로 */
+  _fov() { return (window.__apFov && window.__apFov()) || FOV; }
   camera(st) {
     if (window.__tp && st.model === 'modern') TP.cam(this._tpL = TP.layout(this.canvas.clientWidth, this.canvas.clientHeight), st);
     const c = this.canvas, asp = c.width / c.height, z = st.zoom, zi = Math.max(0, z), [sx, sy] = stylusXY(st.al);
     const ae = st.aspEff || asp; // Album Library: 양쪽 정보창 사이 폭 기준으로 크기 맞춤
     const pn = st.pan || [0, 0]; // Album Library: 화면 이동
     const at = st.at || [lerp(0.042, sx, zi) + pn[0], lerp(0, sy, zi) + pn[1], lerp(-0.015, 0, zi)], base = Math.max(1.677 / Math.sqrt(ae), 0.95 * 1.5 / ae, 1.25, PHONE_Q && ae < 1 ? 2.91 : 0) /* 형 12/13 아이패드 = 아이폰 화면: 세로가 아이폰보다 덜 길쭉해 확대돼 보이던 것 → 위아래로 보이는 범위를 아이폰(폭/높이 0.49)과 같게, 남는 폭은 양옆으로 */; /* 면적 기준 (형 2026-12-02): 쓸 수 있는 화면 넓이에 비례해 기기 넓이가 정해짐 — 형 화면(폭/높이 1.25)에서 지금 크기, 아주 좁으면 가로 폭, 아주 넓어도 위아래는 안 넘게 */
-    const dist = (st.distK || 1) * (st.dist || (z >= 0 ? lerp(base, 0.06, z) : base * Math.exp(-0.9 * z))), ce = Math.cos(st.el);   // z < 0 pulls back
+    const FV = this._fov(), dist = Math.tan(FOV / 2) / Math.tan(FV / 2) * (FV !== FOV && window.__apFovK || 1) * (st.distK || 1) * (st.dist || (z >= 0 ? lerp(base, 0.06, z) : base * Math.exp(-0.9 * z))), ce = Math.cos(st.el);   // z < 0 pulls back
     const eye = [at[0] + dist * ce * Math.sin(st.az), at[1] - dist * ce * Math.cos(st.az), at[2] + dist * Math.sin(st.el)];
     const v = G.lookAt(eye, at); globalThis.__eyeX = eye[0];
     const sh = G.ident(); sh[12] = st.shift || 0; sh[13] = st.shiftY || 0; // Album Library: 화면 안에서 덱을 옆으로 옮김(렌즈 시프트)
-    this.cam = { eye, asp, shift: st.shift || 0, shiftY: st.shiftY || 0, ...v, vp: G.mul(sh, G.mul(G.perspective(FOV, asp, lerp(0.05, 0.004, zi), 150), v.m)) };
+    this.cam = { eye, asp, shift: st.shift || 0, shiftY: st.shiftY || 0, ...v, vp: G.mul(sh, G.mul(G.perspective(FV, asp, lerp(0.05, 0.004, zi), 150), v.m)) };
+    if (FV !== FOV && !this._mir) { const k = Math.tan(FV / 2) / Math.tan(FOV / 2); this.cam.eyeS = at.map((c, i) => c + (eye[i] - c) * k); }   /* 망원일 때: 모양만 멀리서 찍고 빛 반사는 전과 같은 자리에서 봄 (윗면이 통째로 하얗게 번쩍이지 않게) */
     if (this._mir) { const z0 = this._mir.fz, Mi = G.ident(); Mi[10] = -1; Mi[14] = 2 * z0; this.cam.vp = G.mul(this.cam.vp, Mi); this.cam.eye = [eye[0], eye[1], 2 * z0 - eye[2]]; }   /* 바닥 반사: 바닥에서 뒤집은 눈 */
     return this.cam;
   }
@@ -1037,14 +1040,14 @@ export class Renderer {
     let ok = true; try { owner.draw(st); } catch (e) { ok = false; console.warn('mirror', e); } finally { for (const q of ['bindFramebuffer', 'viewport', 'clear', 'drawArrays']) delete gl[q]; floor.count = n0; }
     const cam = this.cam; this._mir = null; if (!ok) { window.__noRefl = 1; return; }
     gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, F.c); gl.generateMipmap(gl.TEXTURE_2D); gl.activeTexture(gl.TEXTURE10); gl.bindTexture(gl.TEXTURE_2D, F.d);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, F.f2); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.useProgram(F.p.p); const u = F.p.u; gl.uniform1i(u.uC, 9); gl.uniform1i(u.uD, 10); gl.uniformMatrix4fv(u.uInv, false, inv4(cam.vp)); gl.uniform3fv(u.uE, cam.eye); gl.uniform1f(u.uFz, this._fz); gl.uniform1f(u.uK, 0.5 * H / Math.tan(FOV / 2)); gl.uniform2f(u.uRes, W, H);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, F.f2); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.useProgram(F.p.p); const u = F.p.u; gl.uniform1i(u.uC, 9); gl.uniform1i(u.uD, 10); gl.uniformMatrix4fv(u.uInv, false, inv4(cam.vp)); gl.uniform3fv(u.uE, cam.eye); gl.uniform1f(u.uFz, this._fz); gl.uniform1f(u.uK, 0.5 * H / Math.tan(this._fov() / 2)); gl.uniform2f(u.uRes, W, H);
     gl.bindVertexArray(F.vao); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, F.b); gl.activeTexture(gl.TEXTURE0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.useProgram(this.std.p); gl.uniform1i(this.std.u.uRefl, 9); gl.uniform3f(this.std.u.uReflP, c.width, c.height, dk * (window.__reflK || 0.36)); this._flOn = true; }
 
   // world (x, y) on the horizontal plane at height z under a pointer position
   pickFront(clientX, clientY, y) {   /* LP 4 앞면: 세로 판(y 고정)과 만나는 곳 [x, z] */
     const cam = this.cam; if (!cam) return null;
-    const b = this.canvas.getBoundingClientRect(), t = Math.tan(FOV / 2);
+    const b = this.canvas.getBoundingClientRect(), t = Math.tan(this._fov() / 2);
     const nx = ((clientX - b.left) / b.width * 2 - 1 - (cam.shift || 0)) * t * cam.asp, ny = (1 - (clientY - b.top) / b.height * 2 - (cam.shiftY || 0)) * t;
     const d = [0, 1, 2].map((i) => cam.fwd[i] + nx * cam.right[i] + ny * cam.up[i]);
     if (d[1] <= 1e-6 || cam.eye[1] > y) return null;
@@ -1053,7 +1056,7 @@ export class Renderer {
   }
   pick(clientX, clientY, z = 0) {
     const cam = this.cam; if (!cam) return null;
-    const b = this.canvas.getBoundingClientRect(), t = Math.tan(FOV / 2);
+    const b = this.canvas.getBoundingClientRect(), t = Math.tan(this._fov() / 2);
     const nx = ((clientX - b.left) / b.width * 2 - 1 - (cam.shift || 0)) * t * cam.asp, ny = (1 - (clientY - b.top) / b.height * 2 - (cam.shiftY || 0)) * t;
     const d = [0, 1, 2].map((i) => cam.fwd[i] + nx * cam.right[i] + ny * cam.up[i]);
     if (d[2] >= -1e-6) return null;
@@ -1472,7 +1475,7 @@ void main() { ivec2 p = ivec2(gl_FragCoord.xy), sz = textureSize(uE, 0); if (tex
     const wP = !st.toon && (!st.model || st.model === 'modern') && !(st.mono && !st.mono.keepBody) && !!(st.skin && st.skin.body) && Math.min(...st.skin.body) > 0.45;   /* 흰 제품은 플래터도 흰색 (형 12/24 '흰색제품은 플레터도 흰색이 나을 듯') */
     const cartK = this.carts[st.cart] ? st.cart : 'orig', vCart = cartK !== 'orig' || st.cart === 'std';
     /* 헤드셸 바꾸기 (형 12/26 '아이폰에서 LP는 헤드셸 카트리지 교체 옵션'): LP 2·3 헤드셸은 바늘 끝 기준 같은 자리라 서로 끼워짐 (LP 1 것은 암 끝과 어긋나 뺌). shells.bin = 둘만 뽑은 묶음. st.shell = [2|3, 검정이면 1], 없으면 그 LP 것 */
-    const shellOf = (own, mesh) => { const h = st.shell ? [...st.shell] : [own, own === 2 ? 1 : 0]; if (h[0] === 4) { const R4 = this._armN('shell4.bin?v=1', ['alu', 'brass']); if (R4) return [R4.alu, head, [0.43, 0.43, 0.42], 0.38, 0.85, 0, off]; h[0] = own; h[1] = own === 2 ? 1 : 0; } /* 둥근 알루미늄 (형 12/26 실물 사진, design_versions/shell4-1226) */ const B = h[0] === own ? null : this._armN('shells.bin?v=2', ['s2', 's3']), dk = B || h[0] === own ? h[1] : own === 2; return [B ? B['s' + h[0]] : mesh, arm, ...(dk ? [[0.011, 0.011, 0.012], 0.44, 0.1] : [[0.50, 0.495, 0.48], 0.32, 0.85]), 0, off]; };
+    const shellOf = (own, mesh) => { const h = st.shell ? [...st.shell] : [own, own === 2 ? 1 : 0]; if (h[0] === 4) { const R4 = this._armN('shell4.bin?v=1', ['alu', 'brass']); if (R4) return [R4.alu, head, [0.43, 0.43, 0.42], 0.38, 0.85, 0, off]; h[0] = own; h[1] = own === 2 ? 1 : 0; } /* 둥근 알루미늄 (형 12/26 실물 사진, design_versions/shell4-1226) */ const B = h[0] === own ? null : this._armN('shells.bin?v=3', ['s2', 's3']), dk = B || h[0] === own ? h[1] : own === 2; return [B ? B['s' + h[0]] : mesh, arm, ...(dk ? [[0.011, 0.011, 0.012], 0.44, 0.1] : [[0.50, 0.495, 0.48], 0.32, 0.85]), 0, off]; };
     const cartOld = (M) => this.carts[cartK].map(([mesh, col, rough, metal, ext, off3]) => [mesh, off3 ? G.chain(M, G.T(...off3)) : M, col, rough, metal, metal >= 1 ? 1 : 0 /* 금속 부품은 크롬처럼 반사 */, off, ext || null]);
     /* 형 12/24 '바늘부분도 이 툴로 세밀하게': 3D Builds로 설계한 카트리지·바늘 (design_versions/carts-1224). 옛 모양은 window.__cadCart = 0 */
     const cadK = st.cart === 'ivory' || (st.model === 'vintage' && !vCart) ? 'vintage' : cartK, cad = window.__cadCart !== 0 && !st.toon && st.model !== 'slim' && st.model !== 'compact' && CART3[cadK] ? this._armN('cart-' + cadK + '.bin?v=1', CART3[cadK].map((q) => q[0]).concat(CART3N.map((q) => q[0]))) : null;
@@ -1544,7 +1547,7 @@ void main() { ivec2 p = ivec2(gl_FragCoord.xy), sz = textureSize(uE, 0); if (tex
         [m.vCollar, head, CHROME, 0.18, 1, 1, off], ...(vCart ? [[this.vPlate, head, [0.010, 0.010, 0.011], 0.18, 0.2, 0, off], [this.cant, head, CHROME, 0.2, 1, 0, off], ...cartItems(head)] : [[m.vShell, head, [0.010, 0.010, 0.011], 0.18, 0.2, 0, off]]), /* 형 2026-12-06: 카트리지를 고르면 헤드셸 판 + 그 카트리지 */ [m.vBadge, head, [0.75, 0.55, 0.18], 0.25, 1, 1, off], [m.vLift, head, [0.78, 0.58, 0.20], 0.25, 1, 0, off]);
       else { /* 형 12/23 '기기는 옛날 건데 암이랑 헤드셸은 현대적임' → 옛 정밀 톤암 (armkit.js). 옛 모양은 window.__vArmOld */
         const K = this._vK = this._vK || armKit(gl, { px: this._vPiv[0], py: this._vPiv[1], H: PIVOT_H, deck: DECK_Z - 0.001, rest: this._vRest, path: VTUBE }), P = (A, M) => { for (const [mm, c, ro, me] of A) items.push([mm, M, c, ro, me, 0, off]); };
-        const A3 = window.__cadTry !== 0 /* 형 12/24 '세 대 다 바꿔' */ ? this._armN('arm3.bin?v=1', ['fixN', 'fixS', 'fixB', 'swN', 'swS', 'lfB', 'tube', 'lfS', 'lfN', 'head', 'cueM', 'cueB']) : null, F3 = A3 && G.T(this._vPiv[0], this._vPiv[1], PIVOT_H), W3 = A3 && G.chain(F3, G.Rz(st.al));   /* 3D Builds로 설계한 옛 정밀 톤암 */
+        const A3 = window.__cadTry !== 0 /* 형 12/24 '세 대 다 바꿔' */ ? this._armN('arm3.bin?v=2', ['fixN', 'fixS', 'fixB', 'swN', 'swS', 'lfB', 'tube', 'lfS', 'lfN', 'head', 'cueM', 'cueB']) : null, F3 = A3 && G.T(this._vPiv[0], this._vPiv[1], PIVOT_H), W3 = A3 && G.chain(F3, G.Rz(st.al));   /* 3D Builds로 설계한 옛 정밀 톤암 */
         if (A3) { const N3 = [[0.50, 0.495, 0.48], 0.32, 0.85, 0, off], S3 = [[0.60, 0.60, 0.60], 0.17, 1, 0, off], B3 = [[0.0175, 0.0150, 0.0125], 0.56, 0, 0, off];   /* 볕에 바랜 옛 검은 수지 */
           items.push([A3.fixN, F3, ...N3], [A3.fixS, F3, ...S3], [A3.fixB, F3, ...B3], [A3.swN, W3, ...N3], [A3.swS, W3, ...S3], [A3.lfB, arm, ...B3], [A3.tube, arm, [0.62, 0.60, 0.555], 0.34, 0.90, 97, off] /* 형 12/26 '불에 그을린 느낌': 거울 대신 헤드셸과 같은 은은한 니켈, 얼룩 없음 */, [A3.lfS, arm, ...S3], [A3.lfN, arm, ...N3], shellOf(3, A3.head), [A3.cueM, cueM, ...S3], [A3.cueB, cueM, ...B3]); }
         else { P(K.W, I); P(K.L, cueM); items.push([K.tube, arm, [0.60, 0.60, 0.60], 0.16, 1, 0, off]); P(K.V, armV); }
@@ -1693,6 +1696,7 @@ void main() { ivec2 p = ivec2(gl_FragCoord.xy), sz = textureSize(uE, 0); if (tex
     const common = (u) => {
       if (u.uTpA) { const q = this._tpS; if (q) { gl.uniform4fv(u.uTpA, q.A); if (u.uTpU) { const I = this._tpI; gl.uniform4fv(u.uTpU, I ? I.U : [0, 0, 0, 0]); if (I) { gl.uniform4fv(u.uTpT, I.T); gl.uniform4fv(u.uTpW, I.W); gl.uniform4fv(u.uTpK, I.K); gl.uniformMatrix4fv(u.uTpC, false, I.C); } } gl.uniform4fv(u.uTpL, q.L); gl.uniform4fv(u.uTpR, q.R); gl.uniform3fv(u.uTpX, q.X); gl.uniform3fv(u.uTpY, q.Y); this._tpOn = 1; } else if (this._tpOn) gl.uniform4f(u.uTpA, 0, 0, 0, 0); }
       if (u.uDark) gl.uniform1f(u.uDark, Math.max(0, Math.min(0.95, st.dark || 0)));   /* 무드: 방 불 끄기 */
+      if (u.uNrW) { const w = st.near && !this._mir ? st.nrW : null; gl.uniform4f(u.uNrW, w ? w[0] : 0, w ? w[1] : 0, w ? w[2] : 0, w ? w[3] : 0); }
       if (u.uJkB) { const J = !st.toon && this._jkB; gl.uniform4fv(u.uJkA, J ? J[0] : [0, 0, 1, 0]); gl.uniform4fv(u.uJkB, J ? J[1] : [0, 0, 0, 0]); }
       if (u.uLift) gl.uniform1f(u.uLift, st.toon ? 0 : st.lift || 0); if (u.uHalo) gl.uniform1f(u.uHalo, st.toon ? 0 : st.halo || 0); if (u.uHaloC) gl.uniform3fv(u.uHaloC, st.haloC || [26, 13, 5.6]); if (u.uHaloZ) gl.uniform1f(u.uHaloZ, st.model === 'slim' ? this._hzS || -1 : this._hz1 || -1); /* 형 12/25 '후광을 벨트 위로만? 2중으로 있으니 어지러워서': 플래터 옆면 빛은 벨트 윗선에서 끝, 벨트는 원래 검은 고무 */ if (u.uHaloW) gl.uniform1f(u.uHaloW, window.__hw != null ? window.__hw : st.model === 'slim' && st.slimFin === 'white' ? 0.06 : 9); /* 흰 LP 4는 빛이 하얗게 날아가 색이 안 보여 낮춤 */ if (u.uDayLP) gl.uniform1f(u.uDayLP, this._day ? (LUX ? 2 : 1) : 0); if (u.uDay) { if (this._day) { const W = window.__lpDayO || {}; gl.uniform4f(u.uDay, this._sd[0], this._sd[1], this._sd[2], 1); if (u.uSunC) gl.uniform3fv(u.uSunC, W.c || (LUX ? [4.5, 3.75, 2.75] : [3.4, 3.12, 2.6])); if (u.uGobo) gl.uniform4f(u.uGobo, (this._gob = W.g == null ? (window.__gob || 10) : W.g) /* 창문 햇살만 (형 12/20 '나뭇잎을 빼자' — 전: 몬스테라 9, 나뭇잎 3) */, W.w == null ? 0.4 : W.w, W.o == null ? 0.6 : W.o, window.__gT != null ? window.__gT : performance.now() / 1000); if (u.uDark) gl.uniform1f(u.uDark, W.dk == null ? 0 : W.dk); } else gl.uniform4f(u.uDay, 0, 0, 0, 0); }   /* 낮 시험: 해 · 창 그림자 · 방 불 조금 */
       if (u.uAmpO && this._ampO) { gl.uniform3fv(u.uAmpO, this._ampO); gl.uniform3f(u.uDeckB0, this._deckB[0], this._deckB[1], this._deckB[2]); gl.uniform3f(u.uDeckB1, this._deckB[3], this._deckB[4], this._deckB[5]); }
@@ -1701,7 +1705,7 @@ void main() { ivec2 p = ivec2(gl_FragCoord.xy), sz = textureSize(uE, 0); if (tex
       this._lampU(u, st);   /* 탁상 조명 → 주변 (형 12/12) */
       this._lsU(u);
       if (u.uAmpL) { const L = this._ampL; gl.uniform4f(u.uAmpL, L ? L[0] : 0, L ? L[1] : 0, L ? L[2] : 0, L ? L[3] * L[3] * 10 : 0); }   /* 관 불빛 → 주변 */
-      gl.uniformMatrix4fv(u.uVP, false, cam.vp); gl.uniformMatrix4fv(u.uLVP, false, this.lvp); gl.uniform3fv(u.uEye, cam.eye);
+      gl.uniformMatrix4fv(u.uVP, false, cam.vp); gl.uniformMatrix4fv(u.uLVP, false, this.lvp); gl.uniform3fv(u.uEye, cam.eyeS || cam.eye);
       if (u.uShSoft) gl.uniform1f(u.uShSoft, !PHONE_Q && !this._day && this._clr && GLASSL ?   /* 형 12/16 '투명으로 가면 스피커 그림자도 사라져': 낮 햇살 그림자 지도는 넓어서 흐림·연하게가 그림자를 지워버림 → 낮엔 보통 그림자 */ (st.model === 'vintage' ? 2 : 1) : 0);   /* 아이폰: 49번 읽는 부드러운 그림자 뺌 */   /* 투명 기기면 그림자 흐리게·연하게 */
       gl.uniform1i(u.uShadow, 3); gl.uniform4f(u.uLamp, LAMP[0], LAMP[1], LAMP[2], st.model === 'vintage' || CPT(st) || window.__tp ? 0 : on); /* LP 3·4는 스트로브 등을 뺌 (형 2026-12-08) · LP 2는 파란 등 (형 12/20 '볼륨 있던 자리에 LP 1처럼 조명, 파란불') */ if (u.uLampC) { if (st.model === 'dj') gl.uniform3f(u.uLampC, 0.10, 0.45, 1.0); else gl.uniform3f(u.uLampC, 1.0, 0.10, 0.04); } gl.uniform1f(u.uToon, +(st.toon || 0)); /* 일러스트 모드 (형 2026-12-01 시안) */ /* 빨간 스트로브 불빛은 스타일 1에만 (형 2026-11-29: 스타일 2에 남아 있던 것) */
     };

@@ -189,13 +189,13 @@ export class DabRenderer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
   // 화면: d = { on, name, freq, title, note } — 흰 글자(어두운 바탕), 곡 제목은 길면 흘러감
-  _display(d) {
-    const now = performance.now(), key = JSON.stringify(d), c = this.dc, x = c.getContext('2d'), W = c.width, H = c.height;
+  _display(d, lcd) {
+    const now = performance.now(), key = JSON.stringify([d, lcd || 0]), c = this.dc, x = c.getContext('2d'), W = c.width, H = c.height;
     const font = '"Apple SD Gothic Neo", "Helvetica Neue", sans-serif';
-    x.font = '500 ' + Math.round(H * 0.27) + 'px ' + font; const tw = d.on && d.title ? x.measureText(d.title).width : 0, scroll = d.on && !!d.title && tw > W * 0.75;
+    x.font = '500 ' + Math.round(H * 0.27) + 'px ' + font; const tw = d.on && d.title ? x.measureText(d.title).width : 0, scroll = d.on && !!d.title && tw > W * 0.75; this.scrolling = d.on && !!d.title && tw > W * 0.9;
     if (key === this.dispKey && (!scroll || now - (this.dispAt || 0) < 33)) return; if (key !== this.dispKey) this.disp0 = now; this.dispKey = key; this.dispAt = now;
     // 파란 백라이트 창 + 또렷한 글자 두 줄 (형 2026-11-30: 도트는 못 읽음 → 바로 읽히는 게 먼저)
-    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#bda4fa'); g.addColorStop(1, '#a98cf2'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, lcd ? lcd[0] : '#bda4fa'); g.addColorStop(1, lcd ? lcd[1] : '#a98cf2'); x.fillStyle = g; x.fillRect(0, 0, W, H);
     if (d.on) {
       const P = W * 0.05; x.fillStyle = '#0d0a14'; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
       x.font = '700 ' + Math.round(H * 0.33) + 'px ' + font; let nm = d.name || ''; while (nm.length > 2 && x.measureText(nm).width > W - 2 * P) nm = nm.slice(0, -1); x.fillText(nm, P, H * 0.45);
@@ -215,7 +215,7 @@ export class DabRenderer {
   draw(st) {
     const base = this.base, gl = this.gl, c = base.canvas, m = this.m, I = G.ident(), R = DAB, FY = this.FY;
     if (this._icons) { this._icons.forEach((ic, i) => this._upload(this.tex['ico' + i], ic)); this._icons = null; this._upload(this.tex.letters, this._letters); }
-    this._display(st.disp || { on: false });
+    this._display(st.disp || { on: false }, st.lcd);
     const dpr = window.__apLite ? 1 : Math.min(2, window.__ss || window.devicePixelRatio || 1), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     const pn = st.pan || [0, 0], cam = base.camera({ ...st, zoom: 0, al: 3, at: [pn[0], pn[1], 0.005], el: Math.max(0.03, Math.min(st.el - 0.30 * Math.max(0, 1 - Math.abs(st.az || 0) / 0.785) * Math.max(0, Math.min(1, (1.2 - st.el) / 0.3)), 1.1)) /* 바닥 아래로 못 내려가게 (형 2026-11-30: TV 다음 라디오가 밑에서 보임) */ });

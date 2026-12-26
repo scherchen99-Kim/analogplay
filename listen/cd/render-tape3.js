@@ -112,7 +112,8 @@ export class Tape3Renderer {
     { const PPM = 7000, c = document.createElement('canvas'); c.width = Math.round(2 * A * PPM); c.height = Math.round(0.024 * PPM); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.textBaseline = 'middle';   /* 이름 */
       try { x.letterSpacing = Math.round(0.00075 * PPM) + 'px'; } catch (e) {} x.font = '500 ' + Math.round(0.0033 * PPM) + 'px Pretendard, "Helvetica Neue", Helvetica, sans-serif'; x.fillText('ANALOG PLAY', (T.NAME[0] + A) * PPM, (-0.0200 - T.NAME[1]) * PPM); this._topCanvas = c; }
     { const PPM = 7000, c = document.createElement('canvas'); c.width = Math.round((TR[2] - TR[0]) * PPM); c.height = Math.round((TR[3] - TR[1]) * PPM); const x = c.getContext('2d'); x.fillStyle = '#fff';
-      for (const [i, kx] of T.KEYS) drawIcon(x, { 1: 'prev', 2: 'pp', 3: 'next', 5: 'stop' }[i], (kx - TR[0]) * PPM, (TR[3] - T.KY) * PPM, 0.0032 * PPM); this._keyCanvas = c; } }; print(TR);
+      const up = this._nar ? 0.0022 : 0; for (const [i, kx] of T.KEYS) { drawIcon(x, { 1: 'prev', 2: 'pp', 3: 'next', 5: 'stop' }[i], (kx - TR[0]) * PPM, (TR[3] - T.KY - up) * PPM, 0.0032 * PPM);
+        if (up) { x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; try { x.letterSpacing = Math.round(0.00022 * PPM) + 'px'; } catch (e) {} x.font = '600 ' + Math.round(0.0022 * PPM) + 'px Pretendard, "Helvetica Neue", Helvetica, sans-serif'; x.fillText({ 1: 'REW', 2: 'PLAY', 3: 'FF', 5: 'STOP' }[i], (kx + 0.00011 - TR[0]) * PPM, (TR[3] - T.KY + 0.0046) * PPM); } } /* 형 12/26 '버튼 아이콘 약간 올리고 글자 넣어줘' (아이폰 세로만, 말은 TAPE 1과 같게) */ this._keyCanvas = c; } }; print(TR);
   }
   /* 누르는 자리들 (listen.js가 화면 좌표로 바꿔 씀) — i = listen 번호 (5 ■⏏ · 1 ◀◀ · 2 ▶ · 3 ▶▶) */
   keyPos(i) { const k = T.KEYS.find((q) => q[0] === i); if (!k) return null; return [k[1], T.KY, T.TOP + T.KUP]; }

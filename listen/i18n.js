@@ -216,6 +216,7 @@ const D = {
   'Lamp and halo light': ['스탠드와 후광 조명', 'ランプとバックライト', '台灯和背光', 'Lámpara y luz de halo', 'المصباح وإضاءة الهالة'],
   'Amp and speakers': ['앰프와 스피커', 'アンプとスピーカー', '功放和音箱', 'Amplificador y altavoces', 'مضخم ومكبرات صوت'],
   'LED meter': ['LED 레벨 미터', 'LEDレベルメーター', 'LED 电平表', 'Medidor LED', 'مقياس LED'],
+  'Mood light': ['무드 조명', 'ムードライト', '氛围灯', 'Luz ambiental', 'إضاءة هادئة'],
   'Halo light': ['후광 조명', 'バックライト', '背光', 'Luz de halo', 'إضاءة الهالة'],
   'Dust cover': ['덮개', 'ダストカバー', '防尘罩', 'Tapa antipolvo', "غطاء الغبار"],
   'Swirl': ['소용돌이', 'スワール', '漩涡', 'Remolino', "دوّامة"],

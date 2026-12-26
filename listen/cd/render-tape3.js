@@ -6,7 +6,7 @@ import { cassette, cassetteEnd } from './cassette.js?v=10'; import { tapeMech } 
 import { monoItems } from './mono.js?v=4';
 import * as G from '../vinyl/gl-util.js';
 import { TAPE, TAPE_SHELL } from './render-tape.js?v=me7e';
-import { DayRoom } from './dayroom.js?v=50';
+import { DayRoom } from './dayroom.js?v=52';
 
 function drawIcon(x, k, cx, cy, h) { const tri = (x0, d, w) => { x.moveTo(x0, cy - h / 2); x.lineTo(x0 + d * w, cy); x.lineTo(x0, cy + h / 2); x.closePath(); }; x.beginPath();
   if (k === 'stop') { const q = h * 0.86; x.rect(cx - q / 2, cy - q / 2, q, q); }
@@ -242,7 +242,7 @@ export class Tape3Renderer {
     cassetteEnd(t1, base, common, st); stdOn();
     if (CLR) { const gp = (me, M, rf, th, col) => { gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3fv(u.uCol, col); gl.uniform3fv(u.uEmis, off); gl.uniform1f(u.uRough, rf); gl.uniform1f(u.uMetal, 0.5); gl.uniform1i(u.uMode, 41); gl.uniform1f(u.uCoat, 0); gl.uniform1f(u.uAmb, th); gl.bindVertexArray(me.vao); gl.drawArrays(gl.TRIANGLES, 0, me.count); };
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); if (KG) { /* 단추 = 연기색 투명: 안이 비치면서 흰 기호가 읽힘 */ gl.uniform1i(u.uMode, 0); gl.uniform3f(u.uEmis, 0, 0, 0); gl.uniform1f(u.uRough, 0.30); gl.uniform1f(u.uMetal, 0); gl.uniform1f(u.uCoat, 0.5); gl.uniform1f(u.uAmb, 0.4); gl.uniform3f(u.uCol, 0.012, 0.012, 0.013); gl.blendColor(0, 0, 0, window.__t3k || 0.50); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); gl.enable(gl.CULL_FACE); for (const M of KG) { gl.uniformMatrix4fv(u.uM, false, M); gl.bindVertexArray(A.key.vao); gl.drawArrays(gl.TRIANGLES, 0, A.key.count); } gl.disable(gl.CULL_FACE); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); } for (const q of CLR === 2 ? [m.glMid, m.glUp, m.glLow, m.shSide] : [m.glMid]) gp(q, I, 1.0, 0.10, [0.9, 0.92, 0.95]); if (!A) gp(m.glEdge, I, 1.0, 0.45, [1, 1, 1]); gl.depthMask(true); gl.disable(gl.BLEND); }
-    if (PL && CO) { stdOn(); CO._caseClear(cst, common); } if (RM) { stdOn(); this.dayR.draw(base, base.std.u, off); this.cam = cam; base.cam = base.cam || cam; base._ampGlass(st, common); if (CO) CO._caseClear(cst, common); }   /* 방 · 바닥 그늘 · 불빛 번짐 · 케이스 투명 */
+    if (PL && CO) { stdOn(); CO._caseClear(cst, common); } if (RM) { stdOn(); this.dayR.cas = CO ? CO.caseBox(cst) : null; this.dayR.draw(base, base.std.u, off); this.cam = cam; base.cam = base.cam || cam; base._ampGlass(st, common); if (CO) CO._caseClear(cst, common); }   /* 방 · 바닥 그늘 · 불빛 번짐 · 케이스 투명 */
     // 3. 글자 (CD 1 셰이더, 윗면 인쇄): 이름 · 단추 기호(단추와 같이 눌림) · 빨간 불 번짐
     const pu = cd.prog.u; gl.useProgram(cd.prog.p); common(pu); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(pu.uTex, 0);
     if (this._topCanvas) { cd._upload(this.tex.top, this._topCanvas); cd._upload(this.tex.keys, this._keyCanvas); this._topCanvas = this._keyCanvas = null; gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, base.tex.shadow); gl.activeTexture(gl.TEXTURE0); }

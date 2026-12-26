@@ -1,11 +1,11 @@
 // WebGL2 scene: a dark direct-drive style deck, the disc (drawn from the cut geometry) and the tonearm.
 // World = physics world: origin at the spindle, +x right, +y away from the viewer, +z up, metres.
 import { softSlot } from '../cd/mono.js?v=6'; import { drawLed, touchIcons } from '../cd/dots.js?v=2';
-import * as G from './gl-util.js?v=wn7'; import { Acryl } from './acryl.js?v=ac2'; import { DustLid } from './dustlid.js?v=11'; import { sleeve, polyBag } from './sleeve.js?v=20'; import { boxItems, boxEnd, boxTop, isBox, slvOn, edgeCol, looseH, looseEnd } from './boxset.js?v=25'; import { DiscRefl } from './discrefl.js?v=dr9'; import { armKit } from '../armkit.js?v=ak10c'; /* LP 3 옛 톤암 (형 12/23) */ import { djKit } from '../djkit.js?v=dj3b'; /* LP 2 톤암 (형 12/23) */
+import * as G from './gl-util.js?v=wn7'; import { Acryl } from './acryl.js?v=ac2'; import { DustLid } from './dustlid.js?v=11'; import { sleeve, polyBag } from './sleeve.js?v=20'; import { boxItems, boxEnd, boxTop, isBox, slvOn, edgeCol, looseH, looseEnd } from './boxset.js?v=26'; import { DiscRefl } from './discrefl.js?v=dr9'; import { armKit } from '../armkit.js?v=ak10c'; /* LP 3 옛 톤암 (형 12/23) */ import { djKit } from '../djkit.js?v=dj3b'; /* LP 2 톤암 (형 12/23) */
 const LUX = new URLSearchParams(location.search).get('lux') !== '0';   /* 형 12/19 새 낮 방: 몬스테라 그림자 + 호두나무 책상 ('LP 낮방에서 돌은 없애고, 돌은 테이프 책상 전체로'). 옛 낮 방은 ?lux=0 */
-import { STD_VS, STD_FS, REC_VS, REC_FS, DEPTH_FS, KEY } from './shaders.js?v=nf33';
+import { STD_VS, STD_FS, REC_VS, REC_FS, DEPTH_FS, KEY } from './shaders.js?v=nf34';
 import { SolidAmp } from './amp-solid.js?v=7k'; import { ModernAmp } from './amp-modern.js?v=6';
-import { Lamps } from './lamps.js?v=57';
+import { Lamps } from './lamps.js?v=59';
 import { TAU } from './dsp.js'; import { KEYK } from './keykit.js?v=1';   /* LP 3 낡은 금속 누름쇠 (형 12/26 '이 기기 디자인에 이 버튼이 맞나 … 감성코드로') */
 import { POST_END, PLUG_LEN, bindPost, bananaPlug, rcaPlug, RCA_LEN, SPK_R, RCA_R, braided } from './post.js?v=2';
 import { drawLabel } from './label.js?v=vl45';
@@ -858,6 +858,7 @@ export class Renderer {
   lidMat(st) { const k = st.model === 'vintage' || st.model === 'dj' || st.model === 'compact' ? st.model : 'modern', L = (window.__oldLid !== 1 && this.LID2[k] || this.LID[k]), a = 1.25 * Math.max(0, Math.min(1, st.lid || 0)), c = Math.cos(-a), sn = Math.sin(-a), R = G.ident(); R[5] = c; R[6] = sn; R[9] = -sn; R[10] = c;
     const X = k !== 'compact' && window.__oldLid !== 1 ? this.lidAx(k) : [L[3], L[4]]; return G.chain(G.T(0, X[0], X[1]), R, G.T(0, -X[0], -X[1])); }
   lidAx(k) { const yb = k === 'vintage' ? 0.200 : 0.190; return [yb + 0.0072, this.LID2[k][4] - 0.0003, yb]; }   /* 경첩 축: 몸체 뒷면 밖 7mm, 윗판 높이 */   /* 뒤 아래 모서리를 축으로 72°까지 젖힘 */
+  lidBox(m) { const k = m === 'vintage' || m === 'dj' || m === 'compact' ? m : 'modern', L = (window.__oldLid !== 1 && this.LID2[k] || this.LID[k]), X = k !== 'compact' && window.__oldLid !== 1 ? this.lidAx(k) : [L[3], L[4]]; return { x0: L[0], y0: L[1], x1: L[2], y1: L[3], z0: L[4], z1: L[5], hy: X[0], hz: X[1] }; }   /* 뚜껑 상자와 경첩 축 — 스탠드가 비켜설 때 씀 (형 12/26) */
   lidQuad() { const st = this._lidSt; if (!st) return null; const k = st.model === 'vintage' || st.model === 'dj' || st.model === 'compact' ? st.model : 'modern', L = (window.__oldLid !== 1 && this.LID2[k] || this.LID[k]), M = this.lidMat(st), z = L[5];
     const P = (x, y, zz) => [M[0] * x + M[4] * y + M[8] * zz + M[12], M[1] * x + M[5] * y + M[9] * zz + M[13], M[2] * x + M[6] * y + M[10] * zz + M[14]], b = L[4];
     return [[P(L[0], L[1], z), P(L[2], L[1], z), P(L[2], L[3], z), P(L[0], L[3], z)], [P(L[0], L[1], b), P(L[2], L[1], b), P(L[2], L[1], z), P(L[0], L[1], z)], [P(L[0], L[1], b), P(L[0], L[3], b), P(L[0], L[3], z), P(L[0], L[1], z)], [P(L[2], L[1], b), P(L[2], L[3], b), P(L[2], L[3], z), P(L[2], L[1], z)]]; }   /* 윗면·앞면·옆면 둘 */

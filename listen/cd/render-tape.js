@@ -8,7 +8,7 @@ import { cassette, cassetteEnd } from './cassette.js?v=10'; import { isMemo, dra
 import { tapeMech, FRONT } from './mech.js?v=4';
 import { monoItems, softSlot } from './mono.js?v=6';
 import * as G from '../vinyl/gl-util.js?v=wn7';
-import { PRE, STD_VS } from '../vinyl/shaders.js?v=wn18'; import { DayRoom } from './dayroom.js?v=50'; import { spineTitle, cutFit } from './title.js?v=1';
+import { PRE, STD_VS } from '../vinyl/shaders.js?v=wn18'; import { DayRoom } from './dayroom.js?v=52'; import { spineTitle, cutFit } from './title.js?v=1';
 
 export const TAPE = {
   X0: -0.165, X1: 0.165, Y0: -0.070, Y1: 0.070, BOTTOM: -0.072, TOP: 0.118, FLOOR: -0.080,
@@ -623,7 +623,7 @@ export class TapeRenderer {
       gl.uniform1f(u.uCoat, e2 ? e2[0] : 0); gl.uniform1f(u.uAmb, e2 ? e2[1] : 0); gl.uniform1f(u.uChrome, e2 && e2[2] ? 1 : 0);
       const cs = mesh === m.shell && this.clr(st.toon); if (cs) this.clrShell(u, 1); gl.bindVertexArray(mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, mesh.count); if (cs) this.clrShell(u, 0);
     }
-    gl.uniform1f(u.uChrome, 0); if (this.dayR.on) { gl.useProgram(base.std.p); common(base.std.u); this.dayR.draw(base, base.std.u, off); u = base.std.u; gl.useProgram(base.std.p); } base._ampGlass(st, common); if (CO) CO._caseClear(cst, common); gl.useProgram(base.std.p); common(u);
+    gl.uniform1f(u.uChrome, 0); if (this.dayR.on) { gl.useProgram(base.std.p); common(base.std.u); this.dayR.cas = CO ? CO.caseBox(cst) : null; this.dayR.draw(base, base.std.u, off); u = base.std.u; gl.useProgram(base.std.p); } base._ampGlass(st, common); if (CO) CO._caseClear(cst, common); gl.useProgram(base.std.p); common(u);
     cassetteEnd(this, base, common, st);
     if (GLS && st.toon !== 2) { /* 투명 아크릴 통·앞판·뒤판·칸막이: LP 투명과 같은 유리 (정면은 맑고 모서리만 빛남), 깊이는 안 씀 */
       gl.uniform3fv(u.uEmis, [0, 0, 0]); gl.uniform1f(u.uRough, 0.04); gl.uniform1f(u.uMetal, 0); gl.uniform1f(u.uCoat, 1.0); gl.uniform1f(u.uAmb, 0.35); gl.uniform1i(u.uMode, 0); gl.uniform3fv(u.uCol, [0, 0, 0]);

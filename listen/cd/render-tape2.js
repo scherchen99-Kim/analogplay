@@ -5,7 +5,7 @@
 import { cassette, cassetteEnd } from './cassette.js?v=10'; import { tapeMech, FRONT } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4';
 import * as G from '../vinyl/gl-util.js';
-import { isMemo, lay, INK, HAND, handReady } from './memo.js?v=4'; import { bindPost } from '../vinyl/post.js?v=2'; import { DayRoom } from './dayroom.js?v=50'; import { spineTitle, cutTo } from './title.js?v=1'; import { caseNew, tapeCaseItems, tapeCaseEnd, pic, spineP, TP_CARD, tapeStack } from './cases.js?v=8'; import { mcN } from '../vinyl/boxset.js?v=24';
+import { isMemo, lay, INK, HAND, handReady } from './memo.js?v=4'; import { bindPost } from '../vinyl/post.js?v=2'; import { DayRoom } from './dayroom.js?v=52'; import { spineTitle, cutTo } from './title.js?v=1'; import { caseNew, tapeCaseItems, tapeCaseEnd, pic, spineP, TP_CARD, tapeStack } from './cases.js?v=8'; import { mcN } from '../vinyl/boxset.js?v=26';
 import { TAPE, TAPE_SHELL, stereoBand } from './render-tape.js?v=me7e';
 
 export const TAPE2 = {
@@ -86,7 +86,7 @@ export class Tape2Renderer {
       vuGlass: m(G.merge(...T.VU.map(([x, z]) => frontQuad(x - T.VU_W - 0.001, z - T.VU_H - 0.001, x + T.VU_W + 0.001, z + T.VU_H + 0.001, FY + 0.0015)))),
       recLed: m(toFront(L([[0, 0.0006], [0.0012, 0.0006], [0.0012, 0], [0, 0]], 16), (T.VU[0][0] + T.VU[1][0]) / 2, FY - 0.0002, T.VU[0][1])),
       print: m(frontQuad(PX0, PZ0, PX1, PZ1, FY - 0.00015)),
-      keyPrint: m(frontQuad(bx0 + 0.0015, bz0 + 0.003, bx1 - 0.0015, bz0 + 0.0175, FY + 0.0003)),   // 받침 아래 띠에 찍은 글자 (받침과 같이 움직임)
+      keyPrint: [0, 1, 2, 3, 4, 5].map((k) => { const t = 0.63, y = FY + 0.004 - 0.0154 * t, z = -0.0405 - 0.0105 * t, ny = -0.5633, nz = 0.8262, x = T.KEY.w / 2 - 0.0008, hy = 0.0026 * 0.8262, hz = 0.0026 * 0.5633, e = 0.00016, V = (sx, su) => [keyX(k) + sx * x, y + su * hy + ny * e, z + su * hz + nz * e, 0, ny, nz], A = V(-1, -1), B = V(1, -1), C = V(1, 1), D = V(-1, 1); return m(new Float32Array([...A, ...B, ...C, ...A, ...C, ...D])); }),   // 형 12/26 '글자 버튼면에': 문 아래 띠 → 건반 윗면 (건반과 같이 눌림)
       ...(() => { // 뒷면 (참고 사진): 검은 판 · 가운데 단자판(LINE IN · LINE OUT · DIN) · 이름판 자리 · 전원선은 고무 부싱에서 바닥으로
         const BY = T.Y1 - 0.003, ring = (r0, r1, h) => L([[r0, h], [r1, h], [r1, 0], [r0, 0]], 32), disc = (r, h) => L([[0, h], [r, h], [r, 0], [0, 0]], 28), B = (d, x, z) => toBack(d, x, BY, z);
         const rca = (x, z) => B(L([[0.0036, 0.006], [0.0036, 0.009], [0.0044, 0.009], [0.0046, 0.0085], [0.0046, 0.0015], [0.0058, 0.0015], [0.0058, 0], [0.0036, 0]], 32), x, z);
@@ -212,6 +212,7 @@ export class Tape2Renderer {
       const s2 = document.createElement('canvas'); s2.width = 2048; s2.height = 256; s2.getContext('2d').drawImage(q, 0, 0, 2048, 256); this.cd1._upload(this.tex.jspine, s2); }
     this.cd1._upload(this.tex.jcard, sq); this._jcOk = true; return true; }
   _caseP(st) { const A = st.caseAt || st.jph; return G.chain(G.T(A ? A[0] : -0.303, A ? A[1] : -0.045, TAPE2.FLOOR + 0.0002), G.Rz(A && A.length > 2 ? A[2] : 0.30), (() => { const q = G.ident(); q[0] = q[5] = q[10] = 1.1; return q; })()); }   /* 실제 크기에서 10% 크게 (형 2026-12-07) */
+  caseBox(st) { if (!st.jacket || !this.base.jkOn || st.toon) return null; const P = this._caseP(st), k = Math.hypot(P[0], P[1]), n = this._stk(st).length; return [P[12], P[13], P[0] / k, P[1] / k, 0.0540 * k, 0.0345 * k, P[14] - 0.0002, P[14] + 0.0171 * n * k]; }   /* 케이스 더미 상자 [가운데 xy, 돌림 cos·sin, 반폭, 반깊이, 아래·위] — 책상 그림자용 */
   _stk(st) { return tapeStack(this._caseP(st), caseNew(st) ? mcN(this.base) : 1); }
   _caseItems(st, off) { const base = this.base; if (!st.jacket || !base.jkOn) return []; const P = this._caseP(st), tc = this.tc, sh = TAPE_SHELL[this.t1.shell || 'black'];
     const cc = sh && sh[0] === 'clear' ? [0.30, 0.31, 0.33] /* 투명 껍데기 = 옅은 회색빛 */ : sh ? sh[0].match(/\w\w/g).map((v) => Math.pow(parseInt(v, 16) / 255, 2.2) * 0.8) : [0.03, 0.03, 0.032];   /* 안의 카세트 = 데크에 든 카세트와 같은 껍데기 색 */
@@ -307,10 +308,10 @@ export class Tape2Renderer {
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1i(pu.uKind, 2);
     const ink = black ? [0.85, 0.85, 0.85, 0.75] : [0.06, 0.06, 0.06, 0.85];
     gl.bindTexture(gl.TEXTURE_2D, this.tex.print); gl.uniform4f(pu.uRect, T.X0 + T.WOOD, T.BOTTOM + 0.004, T.X1 - T.WOOD, T.TOP - T.WOOD); gl.uniform4f(pu.uInk, ...ink); gl.bindVertexArray(m.print.vao); gl.drawArrays(gl.TRIANGLES, 0, m.print.count);
-    gl.uniformMatrix4fv(pu.uM, false, D); gl.bindTexture(gl.TEXTURE_2D, this.tex.keyPrint); gl.uniform4f(pu.uRect, T.BAY[0] + 0.0015, T.BAY[1] + 0.003, T.BAY[2] - 0.0015, T.BAY[1] + 0.0175); gl.bindVertexArray(m.keyPrint.vao); gl.drawArrays(gl.TRIANGLES, 0, m.keyPrint.count); gl.uniformMatrix4fv(pu.uM, false, I);
+    { const zc = -0.0405 - 0.0105 * 0.63 + 0.8262 * 0.00016, hz = 0.0145 / 2 * 0.5633; gl.bindTexture(gl.TEXTURE_2D, this.tex.keyPrint); gl.uniform4f(pu.uRect, T.BAY[0] + 0.0015, zc - hz, T.BAY[2] - 0.0015, zc + hz); for (const k of [0, 1, 2, 3, 5]) { gl.uniformMatrix4fv(pu.uM, false, P(k)); gl.bindVertexArray(m.keyPrint[k].vao); gl.drawArrays(gl.TRIANGLES, 0, m.keyPrint[k].count); } gl.uniformMatrix4fv(pu.uM, false, I); }
     gl.uniform1i(pu.uKind, 5); gl.bindTexture(gl.TEXTURE_2D, this.tex.rear); gl.uniform4f(pu.uRect, T.X0 + T.WOOD, T.BOTTOM + 0.004, T.X1 - T.WOOD, T.TOP - T.WOOD); gl.uniform4f(pu.uInk, 0.82, 0.82, 0.82, 0.8); gl.bindVertexArray(m.bPrint.vao); gl.drawArrays(gl.TRIANGLES, 0, m.bPrint.count);
     gl.depthMask(true); gl.disable(gl.BLEND);
-    if (this.dayR.on) { stdOn(); this.dayR.draw(base, base.std.u, off); }   /* 햇살 거실 */
+    if (this.dayR.on) { stdOn(); this.dayR.cas = this.caseBox(st); this.dayR.draw(base, base.std.u, off); }   /* 햇살 거실 */
     base._ampGlass(st, common);   /* 선 그림자 */
     this._caseClear(st, common);   /* 카세트 케이스 투명 플라스틱 (형 2026-12-07) */
     // 미터 유리: 반사만 더함

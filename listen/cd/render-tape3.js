@@ -40,7 +40,7 @@ const WIDE = { TRAY: TAPE3.TRAY, KEYS: TAPE3.KEYS, KEY_W: TAPE3.KEY_W, LED: TAPE
 const PHQ = /[?&]phone=1/.test(location.search), T = TAPE3, FY = -T.B - 0.0001;
 const FIN3P = { col: [0.0050, 0.0051, 0.0055], rough: 0.62, metal: 0, key: [0.0036, 0.0037, 0.0040] };   /* 아이폰 검정 (형 12/26 '검은색이 너무 회색 같아') */
 const FIN3 = { black: { col: [0.011, 0.0112, 0.012], rough: 0.62, metal: 0, key: [0.0085, 0.0087, 0.0092] },   /* 그림대로 무광 먹색 하나 */
-  white: { col: [0.86, 0.86, 0.85], rough: 0.62, metal: 0, key: [0.82, 0.82, 0.81] }, red: { col: [0.22, 0.003, 0.003], rough: 0.55, metal: 0, key: [0.20, 0.0028, 0.0028] }, blue: { col: [0.004, 0.028, 0.165], rough: 0.55, metal: 0, key: [0.0037, 0.026, 0.152] } };   /* 형 12/20 '색상 흰색 빨강 파랑 추가': 몸체·뚜껑 테·단추가 한 색 */
+  white: { col: [0.86, 0.86, 0.85], rough: 0.62, metal: 0, key: [0.82, 0.82, 0.81] }, red: { col: [0.22, 0.003, 0.003], rough: 0.55, metal: 0, key: [0.20, 0.0028, 0.0028] }, blue: { col: [0.004, 0.028, 0.165], rough: 0.55, metal: 0, key: [0.0037, 0.026, 0.152] }, wood: { col: [0.0060, 0.0058, 0.0056], rough: 0.62, metal: 0, key: [0.0042, 0.0041, 0.0040], wood: 'walnut' } /* 형 12/26 'tape는 몸체색 나무랑 투명 추가': 몸통만 월넛, 뚜껑 테·단추는 검정 */ };   /* 형 12/20 '색상 흰색 빨강 파랑 추가': 몸체·뚜껑 테·단추가 한 색 */
 const LUM = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 const Rx = (a) => { const m = G.ident(), c = Math.cos(a), s = Math.sin(a); m[5] = c; m[6] = s; m[9] = -s; m[10] = c; return m; };
 const Ry = (a) => { const m = G.ident(), c = Math.cos(a), s = Math.sin(a); m[0] = c; m[2] = s; m[8] = -s; m[10] = c; return m; };   // +x 쪽이 위로
@@ -180,7 +180,7 @@ export class Tape3Renderer {
     const PAP = !RM && !toon && st.paper ? this._paper(st.paper) : null;
     const items = [
       ...(PAP ? [[m.floor, I, [-2, 0, PAPER_W], 0.95, 0, 5, off], ...this._memo(st.paper)] : window.__shotBare || RM ? [] : [[m.floor, I, [0.020, 0.020, 0.022], 0.55, 0, 5, off]]), ...(CLR ? [] : [[m.feet, I, DARK, 0.7, 0, 0, off]]),
-      ...(CLR ? [...(CLR === 1 ? [[m.shSide, I, ...SH], [m.shLow, I, ...SH], [m.shUp, I, ...SH]] : [])] : [[m.shell, I, ...SH]]), [m.well, I, [0.018, 0.018, 0.020], 0.6, 0, 0, off], [m.tray, I, [0.006, 0.006, 0.007], 0.8, 0, 0, off],
+      ...(CLR ? [...(CLR === 1 ? [[m.shSide, I, ...SH], [m.shLow, I, ...SH], [m.shUp, I, ...SH]] : [])] : [F3.wood && !toon ? [m.shell, I, [1, 1, 1], 0.40, 0, 7, off, [0.10, 1.2]] : [m.shell, I, ...SH]]), [m.well, I, [0.018, 0.018, 0.020], 0.6, 0, 0, off], [m.tray, I, [0.006, 0.006, 0.007], 0.8, 0, 0, off],
       [m.spindle, I, [0.86, 0.86, 0.84], 0.45, 0, 0, off, [0.3, 1.0]], [m.head, I, [0.70, 0.70, 0.72], 0.2, 1, 0, off], [m.pinch, I, [0.02, 0.02, 0.022], 0.7, 0, 0, off], [m.capstan, I, [0.72, 0.72, 0.74], 0.2, 1, 0, off],
       [t1.m.deckLamp, lampM, [0.36, 0.095, 0.010], 0.8, 0, 0, [0.12, 0.030, 0.003]],   /* 카세트 창 아래 주황 판: 테이프 남은 양이 보이게 (TAPE 1·2와 같음) */
       ...(tapeIn ? [[t1.m.shell, CmS, [0.03, 0.03, 0.032], 0.5, 0, 0, off], 'face'] : []),
@@ -216,7 +216,7 @@ export class Tape3Renderer {
       if (it === 'jcard') { CO._drawJcard(cst, u); continue; }
       const [mesh, M, col, ro, me, mode, emis, e2] = it;
       gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3fv(u.uCol, col); gl.uniform3fv(u.uEmis, emis); gl.uniform1f(u.uRough, ro); gl.uniform1f(u.uMetal, me); gl.uniform1i(u.uMode, mode);
-      gl.uniform1f(u.uCoat, e2 ? e2[0] : 0); gl.uniform1f(u.uAmb, e2 ? e2[1] : 0); const cs = mesh === t1.m.shell && t1.clr(toon); if (cs) t1.clrShell(u, 1); gl.bindVertexArray(mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, mesh.count); if (cs) t1.clrShell(u, 0);
+      gl.uniform1f(u.uCoat, e2 ? e2[0] : 0); gl.uniform1f(u.uAmb, e2 ? e2[1] : 0); const wd = mode === 7 && mesh === m.shell ? base.woodTex(F3.wood) : null; if (wd) { gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, wd); gl.uniform1i(u.uWood, 5); gl.uniform1f(u.uWoodOn, 1); gl.uniform4f(u.uWoodBox, -T.A, T.A, -T.B, T.TOP); gl.uniform4f(u.uWoodTint, 1, 1, 1, 0); gl.activeTexture(gl.TEXTURE3); } const cs = mesh === t1.m.shell && t1.clr(toon); if (cs) t1.clrShell(u, 1); gl.bindVertexArray(mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, mesh.count); if (wd) gl.uniform1f(u.uWoodOn, 0); if (cs) t1.clrShell(u, 0);
     }
     cassetteEnd(t1, base, common, st); stdOn();
     if (CLR) { const gp = (me, M, rf, th, col) => { gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3fv(u.uCol, col); gl.uniform3fv(u.uEmis, off); gl.uniform1f(u.uRough, rf); gl.uniform1f(u.uMetal, 0.5); gl.uniform1i(u.uMode, 41); gl.uniform1f(u.uCoat, 0); gl.uniform1f(u.uAmb, th); gl.bindVertexArray(me.vao); gl.drawArrays(gl.TRIANGLES, 0, me.count); };

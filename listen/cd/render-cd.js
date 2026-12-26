@@ -31,8 +31,8 @@ export const CD = {
   PWR: [-0.150, -0.040], LBLP: [-0.165, -0.0545, -0.135, -0.0500],   // 앞면 왼쪽 전원 단추 · POWER 글자 (형 2026-12-01)
   SLOT: [0.031, -0.013, 0.090, 0.013], SLOT_D: 0.016,   // 판 밑 픽업 창 (판 가운데 기준 x0, y0, x1, y1 · 깊이) — 형 2026-12-01: 판 없을 때 픽업 구조가 보이게
 };
-const CD_SIDE = { D: CD.D, BTN_X: CD.BTN_X, DISP: CD.DISP, LBLV: CD.LBLV, LBLT: CD.LBLT, FKNOB: CD.FKNOB }, sX = (a, d, k) => a.map((v, i) => k.includes(i) ? v + d : v);
-const CD_MID = { D: [0.072, 0], BTN_X: CD.BTN_X.map((x) => x - 0.0275), DISP: sX(CD.DISP, -0.029, [0, 2]), LBLV: sX(CD.LBLV, -0.029, [0, 2]), LBLT: sX(CD.LBLT, -0.0275, [0, 2]), FKNOB: sX(CD.FKNOB, -0.029, [0]) };
+const CD_SIDE = { X1: CD.X1, D: CD.D, BTN_X: CD.BTN_X, DISP: CD.DISP, LBLV: CD.LBLV, LBLT: CD.LBLT, FKNOB: CD.FKNOB }, sX = (a, d, k) => a.map((v, i) => k.includes(i) ? v + d : v);
+const CD_MID = { X1: CD.X1 + 0.018, D: [0.072, 0], BTN_X: CD.BTN_X.map((x) => x - 0.0275), DISP: sX(CD.DISP, -0.029, [0, 2]), LBLV: sX(CD.LBLV, -0.029, [0, 2]), LBLT: sX(CD.LBLT, -0.0275, [0, 2]), FKNOB: sX(CD.FKNOB, -0.029, [0]) };
 const BLACK = [0.012, 0.012, 0.013], CHROME = [0.62, 0.63, 0.66];
 const RX90 = (() => { const m = G.ident(); m[5] = 0; m[6] = 1; m[9] = -1; m[10] = 0; return m; })();   // +z -> -y (앞을 보게)
 /* CD 케이스 바닥 (형 2026-12-06: LP 바닥 재킷처럼) — base.jacket(재킷 상자 ±0.157)을 12.5cm로 줄여 앨범 그림을 윗면에 */

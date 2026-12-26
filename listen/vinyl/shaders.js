@@ -124,6 +124,7 @@ float gQs = 1.0; /* 윈도우 번역 시간 줄이기 (12/20): PRE = 한 점에�
 #endif
 
 float pool(vec3 P) { return mix(0.05, 1.0, smoothstep(0.95, 0.20, length(P.xy - vec2(0.04, 0.0)))); }   // the key is a spot
+float gEnvK = 1.0;   /* 방이 비친 은은한 반사의 세기 (TAPE 3 검정만 낮춤, 형 12/26 '검은색이 너무 회색 같아') */
 float gSpec = 1.0;   /* 바닥에 진짜 반사가 켜지면 0: 가짜 윤기(관·스탠드 빛의 번들거림)가 앰프 앞면 자리까지 덮던 것 (형 12/12 '이 반사가 맞나') */
 vec3 brdf(vec3 N, vec3 V, vec3 L, vec3 F0, vec3 diff, float rough) {
   float nl = max(dot(N, L), 0.0); if (nl <= 0.0) return vec3(0.0);
@@ -269,7 +270,7 @@ vec3 shade(vec3 P, vec3 N, vec3 alb, float rough, float metal, float ao) {
   }
   vec3 F = F0 + (max(vec3(1.0 - rough), F0) - F0) * pow(1.0 - nv, 5.0);
   vec3 eR = reflect(-V, N), eA = env(eR, rough), eB = gCoat > 0.0 ? env(eR, 0.05) : vec3(0.0);
-  vec3 res = c + eA * F * ao * (0.45 + 0.55 * sh) * (1.0 - 0.8 * gFlat) + diff * 0.015 * ao;
+  vec3 res = c + eA * F * gEnvK * ao * (0.45 + 0.55 * sh) * (1.0 - 0.8 * gFlat) + diff * 0.015 * ao;
   if (gAmb > 0.0) {                                   // 방 안에서 튀어 온 빛: 위는 밝게, 아래는 바닥 반사로 살짝
     vec3 sky = mix(vec3(0.030, 0.030, 0.034), vec3(0.16, 0.16, 0.17), smoothstep(-0.6, 1.0, N.z));
     res += diff * sky * gAmb * ao * (0.6 + 0.4 * sh);
@@ -565,7 +566,7 @@ void main() {
     for (int i = 0; i < 4; i++) { float a = float(i) * 0.83 + 0.4 + 1.1 * vnoise(q * 160.0 + float(i) * 9.0), c = cos(a), s = sin(a); vec2 w = vec2(c * q.x + s * q.y, c * q.y - s * q.x); f = max(f, smoothstep(0.70, 0.98, vnoise(vec2(w.x * 420.0, w.y * 3400.0) + float(i) * 31.0))); }
     float m = vnoise(q * 700.0) * 0.6 + vnoise(q * 230.0 + 7.0) * 0.4; float w = step(0.2, alb.g); alb *= 1.0 + mix(1.0, 0.16, w) * (k1 * (1.9 * f - 0.35) + k2 * 0.9 * (m - 0.5)); rough = 1.0; metal = 0.0; }
   if (uMode == 45) alb *= min(1.0, length(vN));   /* 도자기 피규어: 오목한 곳 */
-  if (uMode == 44) gSpec = 0.12;   /* TAPE 3 빨강·파랑 (형 12/20): 위 조명의 흰 반사에 색이 씻겨 연해지던 것 */
+  if (uMode == 44) { gSpec = 0.12; if (max(uCol.r, max(uCol.g, uCol.b)) < 0.02) gEnvK = 0.30; }   /* TAPE 3 빨강·파랑 (형 12/20): 위 조명의 흰 반사에 색이 씻겨 연해지던 것 */
   if (uMode == 5 && uReflP.z > 0.0) gSpec = 0.0;
   if (uMode == 5) gShMin = 0.5;  /* 바닥 그림자만 연하게 (흐리게 번지지 않고 경계는 그대로) */
   if (uMode == 5) {                                     // table: occlusion under the plinth

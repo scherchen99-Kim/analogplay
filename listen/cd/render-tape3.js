@@ -2,10 +2,10 @@
 // 윗면 = 유리 뚜껑(뒤쪽 경첩) 아래 카세트 · 이름 · 빨간 불 · 앞쪽에 넓은 단추 넷. 볼륨 +/−와 헤드폰은 오른쪽 옆면.
 // 크기는 그림의 카세트 폭 432px = 실제 10cm로 잼. 옛 휴대용(워크맨)은 git 기록(67d6351)에 있음.
 // 카세트 그림·릴은 TAPE 1 것을, 글자 인쇄는 CD 1 셰이더를 같이 씀 (TAPE 2·CD 3와 같은 방식).
-import { cassette, cassetteEnd } from './cassette.js?v=9'; import { tapeMech } from './mech.js?v=4';
+import { cassette, cassetteEnd } from './cassette.js?v=10'; import { tapeMech } from './mech.js?v=4';
 import { monoItems } from './mono.js?v=4';
 import * as G from '../vinyl/gl-util.js';
-import { TAPE, TAPE_SHELL } from './render-tape.js?v=me6';
+import { TAPE, TAPE_SHELL } from './render-tape.js?v=me7';
 import { DayRoom } from './dayroom.js?v=50';
 
 function drawIcon(x, k, cx, cy, h) { const tri = (x0, d, w) => { x.moveTo(x0, cy - h / 2); x.lineTo(x0 + d * w, cy); x.lineTo(x0, cy + h / 2); x.closePath(); }; x.beginPath();
@@ -34,7 +34,8 @@ export const TAPE3 = {
   JACK: [0.0120, -0.0640],                                     // 오른쪽 옆면 헤드폰 (y, z)
 };
 const WIDE = { TRAY: TAPE3.TRAY, KEYS: TAPE3.KEYS, KEY_W: TAPE3.KEY_W, LED: TAPE3.LED, NAME: TAPE3.NAME }, NARROW = { TRAY: [-0.0478, -0.0650, 0.0478, -0.0450], KEYS: [[1, -0.03555], [2, -0.01185], [5, 0.01185], [3, 0.03555]], KEY_W: 0.0230, LED: [0.0456, -0.0304], NAME: [-0.0474, -0.0304] };
-const T = TAPE3, FY = -T.B - 0.0001;
+const PHQ = /[?&]phone=1/.test(location.search), T = TAPE3, FY = -T.B - 0.0001;
+const FIN3P = { col: [0.0050, 0.0051, 0.0055], rough: 0.62, metal: 0, key: [0.0036, 0.0037, 0.0040] };   /* 아이폰 검정 (형 12/26 '검은색이 너무 회색 같아') */
 const FIN3 = { black: { col: [0.011, 0.0112, 0.012], rough: 0.62, metal: 0, key: [0.0085, 0.0087, 0.0092] },   /* 그림대로 무광 먹색 하나 */
   white: { col: [0.86, 0.86, 0.85], rough: 0.62, metal: 0, key: [0.82, 0.82, 0.81] }, red: { col: [0.22, 0.003, 0.003], rough: 0.55, metal: 0, key: [0.20, 0.0028, 0.0028] }, blue: { col: [0.004, 0.028, 0.165], rough: 0.55, metal: 0, key: [0.0037, 0.026, 0.152] } };   /* 형 12/20 '색상 흰색 빨강 파랑 추가': 몸체·뚜껑 테·단추가 한 색 */
 const LUM = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
@@ -79,6 +80,11 @@ export class Tape3Renderer {
     const keyParts = (TR) => ({
       shell: m(G.merge(loft([Array.from({ length: K }, () => [0, 0, B0]), ring(0.0012, B0), ring(0.0003, B0 + 0.0004), ring(0, B0 + 0.0012), ring(0, TOP - 0.0012), ring(0.00035, TOP - 0.00035), ring(0.0012, TOP)]),
         plate(TOP, -T.B + 0.0012, -0.0325, wl, wr, TR, 1), plate(TOP, -0.0325, T.B - 0.0012, wl, wr, D0, 1))),
+      /* 투명 몸체 (형 12/26 '테이프 아래 버튼 위 몸체가 투명으로 될 수도'): 밑판 없는 옆벽 + 나머지 윗면 / 투명 띠(카세트 아래~단추 위) · 윗띠 */
+      shSide: m(loft([ring(0, B0 + 0.0012), ring(0, TOP - 0.0012), ring(0.00035, TOP - 0.00035), ring(0.0012, TOP)])),
+      shLow: m(plate(TOP, -T.B + 0.0012, TR[3], wl, wr, [TR[0], TR[1], TR[2], TR[3] + 0.001], 1)), shUp: m(plate(TOP, D0[1], T.B - 0.0012, wl, wr, D0, 1)),
+      glMid: m(plate(TOP, TR[3], D0[1], wl, wr, null, 1)), glUp: m(plate(TOP, D0[1], T.B - 0.0012, wl, wr, D0, 1)), glLow: m(plate(TOP, -T.B + 0.0012, TR[3], wl, wr, [TR[0], TR[1], TR[2], TR[3] + 0.001], 1)),
+      glEdge: m(G.merge(G.box(-A + 0.0012, TR[3], TOP - 0.0026, A - 0.0012, TR[3] + 0.00028, TOP), G.box(-A + 0.0012, D0[1] - 0.00028, TOP - 0.0026, A - 0.0012, D0[1], TOP))),
       tray: m(G.merge(walls(...TR, tz, TOP - 0.00005), new Float32Array(quad([TR[0], TR[1], tz], [TR[2], TR[1], tz], [TR[2], TR[3], tz], [TR[0], TR[3], tz], [0, 0, 1])))),   /* 단추 자리 검은 홈 */
       key: m(G.rbox(-T.KEY_W / 2, -T.KEY_H / 2, T.KEY_W / 2, T.KEY_H / 2, -T.TD + 0.0018, T.KUP, 0.0014, 0.0006)),
       kPrint: T.KEYS.map(([, x]) => m(new Float32Array(quad([x - T.KEY_W / 2, T.KY - T.KEY_H / 2, 0], [x + T.KEY_W / 2, T.KY - T.KEY_H / 2, 0], [x + T.KEY_W / 2, T.KY + T.KEY_H / 2, 0], [x - T.KEY_W / 2, T.KY + T.KEY_H / 2, 0], [0, 0, 1])))),
@@ -106,7 +112,7 @@ export class Tape3Renderer {
       jack: m(toX(L([[0.0022, 0.0006], [0.0040, 0.0006], [0.0040, 0], [0.0022, 0]], 32))), jackHole: m(toX(L([[0, 0.0003], [0.0022, 0.0003], [0.0022, 0], [0, 0]], 24))),
     };
     /* 아이폰 세로 가까이 (형 12/26 '사이즈에 맞춰 버튼크기 조절'): 카세트가 화면을 꽉 채우는 크기에서 단추 넷이 다 보이게 폭을 줄임. 이름·표시등도 화면 안으로. 가로·데스크탑은 원래 폭 */
-    this.fit = (n) => { n = !!n; if (n === !!this._nar) return; this._nar = n; Object.assign(T, n ? NARROW : WIDE); const R1 = T.TRAY, del = (x) => { if (!x) return; gl.bindVertexArray(x.vao); const b = gl.getVertexAttrib(0, gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING); gl.bindVertexArray(null); gl.deleteBuffer(b); gl.deleteVertexArray(x.vao); }; [this.m.shell, this.m.tray, this.m.key, ...this.m.kPrint].forEach(del); Object.assign(this.m, keyParts(R1)); print(R1); };
+    this.fit = (n) => { n = !!n; if (n === !!this._nar) return; this._nar = n; Object.assign(T, n ? NARROW : WIDE); const R1 = T.TRAY, del = (x) => { if (!x) return; gl.bindVertexArray(x.vao); const b = gl.getVertexAttrib(0, gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING); gl.bindVertexArray(null); gl.deleteBuffer(b); gl.deleteVertexArray(x.vao); }; ['shell', 'shSide', 'shLow', 'shUp', 'glMid', 'glUp', 'glLow', 'glEdge'].map((k) => this.m[k]).concat([this.m.tray, this.m.key, ...this.m.kPrint]).forEach(del); Object.assign(this.m, keyParts(R1)); print(R1); };
     this.tex = { top: gl.createTexture(), keys: gl.createTexture() };
     const print = (TR) => {
     { const PPM = 7000, c = document.createElement('canvas'); c.width = Math.round(2 * A * PPM); c.height = Math.round(0.024 * PPM); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.textBaseline = 'middle';   /* 이름 */
@@ -149,7 +155,7 @@ export class Tape3Renderer {
     const dpr = window.__apLite ? 1 : Math.min(2, window.__ss || window.devicePixelRatio || 1), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     const pn = st.pan || [0, 0], cam = base.camera({ ...st, zoom: 0, al: 3, at: [pn[0], pn[1], -0.064] });
     const off = [0, 0, 0], toon = +(st.toon || 0), DARK = [0.012, 0.012, 0.013];
-    const F3 = FIN3[st.finish] || FIN3.black, KD = LUM(F3.key) > 0.35, TD = LUM(st.mono && !st.mono.keepBody ? st.mono.body : F3.col) > 0.35 /* 밝은 몸체엔 검은 글자 */, OWN = F3 !== FIN3.black, DM = OWN && !TD ? 44 : 0, SH = [F3.col, F3.rough, F3.metal, DM, off, [0.06, 1.2]], on = st.off ? 0 : 1, LVP = this.dayR.begin(st, base.lvp), RM = this.dayR.on;   /* 형 12/21 '이 아이는 무드가 없네, 바닥은 다른 테이프랑 통일': TAPE 1·2와 같은 돌 책상 방 */
+    const F3 = FIN3[st.finish] || (PHQ ? FIN3P : FIN3.black), KD = LUM(F3.key) > 0.35, CLQ = !toon && !!st.nar && st.finish === 'clear' /* 세로 화면만: 가로 방에선 몸체가 없어 보여 검정 그대로 */, TD = CLQ ? !!st.clrInk : LUM(st.mono && !st.mono.keepBody ? st.mono.body : F3.col) > 0.35 /* 밝은 몸체엔 검은 글자 */, OWN = F3 !== FIN3.black && F3 !== FIN3P, DM = (OWN || PHQ) && (!TD || CLQ) ? 44 : 0 /* 아이폰은 검정 몸체·단추도 (형 12/26 '검은색이 너무 회색 같아') */, PB = F3 === FIN3P /* 아이폰 검정은 둘레 빛도 덜 받아 회색으로 안 뜨게 */, SH = [F3.col, F3.rough, F3.metal, DM, off, PB ? [0.03, 0.5] : [0.06, 1.2]], on = st.off ? 0 : 1, LVP = this.dayR.begin(st, base.lvp), RM = this.dayR.on;   /* 형 12/21 '이 아이는 무드가 없네, 바닥은 다른 테이프랑 통일': TAPE 1·2와 같은 돌 책상 방 */
     const door = Math.max(0, Math.min(1, st.door || 0)), lift = Math.max(0, Math.min(1, st.lift || 0)), tapeIn = lift < 0.999;
     const hy = T.DOOR[3] - 0.0006, D = this._D = G.chain(G.T(0, hy, TOP), Rx(-1.18 * door), G.T(0, -hy, -TOP));   /* 뚜껑: 뒤쪽 경첩 — 앞이 68° 들림 */
     const k = T.CAS_W / (TAPE.CAS[2] - TAPE.CAS[0]), cx1 = (TAPE.CAS[0] + TAPE.CAS[2]) / 2, cz1 = (TAPE.CAS[1] + TAPE.CAS[3]) / 2, yF1 = TAPE.Y0 + TAPE.INSET + 0.004, zF = TOP - DT - 0.0010;
@@ -160,14 +166,15 @@ export class Tape3Renderer {
     { /* 건반 눌림: 빨리 들어갔다 천천히 나옴 · 재생 중엔 ▶가 눌린 채 */ const t = performance.now(), dt = Math.min(0.1, (t - (this._kt || t)) / 1000); this._kt = t; this._ka = this._ka || {};
       for (const i of [5, 1, 2, 3, 10, 11]) { const to = i === st.press ? (i > 9 ? 0.0009 : 0.0016) : i === st.latch ? 0.0011 : 0, a = this._ka[i] || 0; this._ka[i] = a + (to - a) * (1 - Math.exp(-dt / (to > a ? 0.03 : 0.08))); } }
     const KM = (i, x) => G.T(x, T.KY, TOP - (this._ka[i] || 0)), VM = (q) => G.T(T.A - (this._ka[10 + q] || 0), T.VOLY[q], T.VZ), LM = G.T(T.LED[0], T.LED[1], TOP);
+    const CLR = CLQ ? 2 : 0;   /* 1 = 띠만 투명, 2 = 몸체 전부 투명 */
     const items = [
-      ...(window.__shotBare || RM ? [] : [[m.floor, I, [0.020, 0.020, 0.022], 0.55, 0, 5, off]]), [m.feet, I, DARK, 0.7, 0, 0, off],
-      [m.shell, I, ...SH], [m.well, I, [0.018, 0.018, 0.020], 0.6, 0, 0, off], [m.tray, I, [0.006, 0.006, 0.007], 0.8, 0, 0, off],
+      ...(window.__shotBare || RM ? [] : [[m.floor, I, [0.020, 0.020, 0.022], 0.55, 0, 5, off]]), ...(CLR ? [] : [[m.feet, I, DARK, 0.7, 0, 0, off]]),
+      ...(CLR ? [...(CLR === 1 ? [[m.shSide, I, ...SH], [m.shLow, I, ...SH], [m.shUp, I, ...SH]] : [])] : [[m.shell, I, ...SH]]), [m.well, I, [0.018, 0.018, 0.020], 0.6, 0, 0, off], [m.tray, I, [0.006, 0.006, 0.007], 0.8, 0, 0, off],
       [m.spindle, I, [0.86, 0.86, 0.84], 0.45, 0, 0, off, [0.3, 1.0]], [m.head, I, [0.70, 0.70, 0.72], 0.2, 1, 0, off], [m.pinch, I, [0.02, 0.02, 0.022], 0.7, 0, 0, off], [m.capstan, I, [0.72, 0.72, 0.74], 0.2, 1, 0, off],
       [t1.m.deckLamp, lampM, [0.36, 0.095, 0.010], 0.8, 0, 0, [0.12, 0.030, 0.003]],   /* 카세트 창 아래 주황 판: 테이프 남은 양이 보이게 (TAPE 1·2와 같음) */
       ...(tapeIn ? [[t1.m.shell, CmS, [0.03, 0.03, 0.032], 0.5, 0, 0, off], 'face'] : []),
       [m.door, D, OWN ? F3.col : [0.008, 0.008, 0.009], 0.35, 0, DM, off, [0.14, 1.0]], [m.doorEdge, D, OWN ? F3.col : [0.012, 0.012, 0.013], 0.35, 0, DM, off, [0.14, 1.0]],
-      ...T.KEYS.map(([i, x]) => [m.key, KM(i, x), F3.key, 0.60, 0, DM, off, [0.06, 1.2]]),
+      ...T.KEYS.map(([i, x]) => [m.key, KM(i, x), F3.key, 0.60, 0, DM, off, PB ? [0.03, 0.5] : [0.06, 1.2]]),
       [m.ledRing, LM, [0.30, 0.30, 0.31], 0.25, 1, 0, off], [m.led, LM, [0.20, 0.010, 0.008], 0.35, 0, 0, on ? [0.75, 0.035, 0.015] : off, [0.2, 0.6]],
       ...[0, 1].flatMap((q) => [[m.vkey, VM(q), F3.key, 0.60, 0, DM, off, [0.06, 1.2]], [q ? m.vMinus : m.vPlus, VM(q), KD ? [0.03, 0.03, 0.03] : [0.55, 0.55, 0.55], 0.6, 0, 0, off]]),
       [m.jack, G.T(T.A, T.JACK[0], T.JACK[1]), [0.72, 0.72, 0.74], 0.3, 1, 0, off], [m.jackHole, G.T(T.A + 0.0001, T.JACK[0], T.JACK[1]), [0.004, 0.004, 0.004], 0.9, 0, 0, off],
@@ -200,6 +207,8 @@ export class Tape3Renderer {
       gl.uniform1f(u.uCoat, e2 ? e2[0] : 0); gl.uniform1f(u.uAmb, e2 ? e2[1] : 0); const cs = mesh === t1.m.shell && t1.clr(toon); if (cs) t1.clrShell(u, 1); gl.bindVertexArray(mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, mesh.count); if (cs) t1.clrShell(u, 0);
     }
     cassetteEnd(t1, base, common, st); stdOn();
+    if (CLR) { const gp = (me, M, rf, th, col) => { gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3fv(u.uCol, col); gl.uniform3fv(u.uEmis, off); gl.uniform1f(u.uRough, rf); gl.uniform1f(u.uMetal, 0.5); gl.uniform1i(u.uMode, 41); gl.uniform1f(u.uCoat, 0); gl.uniform1f(u.uAmb, th); gl.bindVertexArray(me.vao); gl.drawArrays(gl.TRIANGLES, 0, me.count); };
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); for (const q of CLR === 2 ? [m.glMid, m.glUp, m.glLow, m.shSide] : [m.glMid]) gp(q, I, 1.0, 0.10, [0.9, 0.92, 0.95]); gp(m.glEdge, I, 1.0, 0.45, [1, 1, 1]); gl.depthMask(true); gl.disable(gl.BLEND); }
     if (RM) { stdOn(); this.dayR.draw(base, base.std.u, off); this.cam = cam; base.cam = base.cam || cam; base._ampGlass(st, common); if (CO) CO._caseClear(cst, common); }   /* 방 · 바닥 그늘 · 불빛 번짐 · 케이스 투명 */
     // 3. 글자 (CD 1 셰이더, 윗면 인쇄): 이름 · 단추 기호(단추와 같이 눌림) · 빨간 불 번짐
     const pu = cd.prog.u; gl.useProgram(cd.prog.p); common(pu); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(pu.uTex, 0);

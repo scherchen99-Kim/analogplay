@@ -570,6 +570,7 @@ void main() {
   if (uMode == 5 && uReflP.z > 0.0) gSpec = 0.0;
   if (uMode == 5) gShMin = 0.5;  /* 바닥 그림자만 연하게 (흐리게 번지지 않고 경계는 그대로) */
   if (uMode == 5) {                                     // table: occlusion under the plinth
+    if (uCol.r < -1.5) { vec2 pq = vP.xy / uCol.b, pe = 0.5 - abs(pq); alb = pow(texture(uWood2, vec2(pq.x, -pq.y) + 0.5).rgb, vec3(2.2)) * 0.42 * smoothstep(0.0, 0.12, min(pe.x, pe.y)) * (1.0 - 0.86 * smoothstep(0.10, 0.33, length(vP.xy))); rough = 0.95; }   /* 형 12/26 '돌려야 하는 거 감안해서 패턴처럼 추억을 꾸미자 · 무한대로 깔리는 건 막고': TAPE 바닥에 옛 종이 한 장 넓이만 깔림 (uCol.b = 한 변 m, 끝은 어둠으로) */ else
     if (uCol.r < -0.5) { vec2 fp = vP.xy; float pw = 0.085, rw = floor(fp.y / pw), sh = hash(vec2(rw, 3.0)), pl = 0.62, cx = fp.x / pl + sh * 5.0, ci = floor(cx); vec2 wuv = vec2(fp.x * 0.55 + hash(vec2(rw, ci)) * 3.1, (fp.y - rw * pw) * 0.55 + sh * 2.3); wuv = abs(fract(wuv * 0.5) * 2.0 - 1.0); vec3 wc = texture(uWood2, wuv).rgb; wc = mix(vec3(dot(wc, vec3(0.299, 0.587, 0.114))), wc, 0.9) * mix(0.93, 1.05, hash(vec2(rw, ci + 7.0))); float ey = min(fract(fp.y / pw), 1.0 - fract(fp.y / pw)) * pw, ex = min(fract(cx), 1.0 - fract(cx)) * pl; alb = pow(wc, vec3(2.2)) * 0.62 * mix(0.55, 1.0, smoothstep(0.0, 0.0011, min(ey, ex))); }   /* 형 12/16 TAPE 무드 = 책상 같은 밝은 오크 판자 바닥 (판자 폭 8.5cm, 이음매 살짝 어둡게) */
     vec2 q = abs(vP.xy - uFoot.xy) - uFoot.zw;
     ao *= mix(0.15, 1.0, smoothstep(-0.01, 0.07, length(max(q, 0.0)) + min(max(q.x, q.y), 0.0)));
